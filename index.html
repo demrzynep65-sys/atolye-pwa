@@ -23,6 +23,7 @@
       --accent-2: #38bdf8;
       --danger: #f87171;
       --ok: #34d399;
+      --warn: #fbbf24;
     }
     * { box-sizing: border-box; }
     body {
@@ -33,7 +34,7 @@
       min-height: 100dvh;
       padding: 16px;
     }
-    .app { max-width: 960px; margin: 0 auto; display: grid; gap: 14px; }
+    .app { max-width: 1020px; margin: 0 auto; display: grid; gap: 14px; }
     header {
       background: var(--panel);
       border: 1px solid var(--border);
@@ -63,8 +64,8 @@
       font-weight: 600;
     }
     button.active { border-color: var(--accent); color: var(--accent); }
-    .grid { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 14px; }
-    @media (max-width: 820px) { .grid { grid-template-columns: 1fr; } }
+    .grid { display: grid; grid-template-columns: 1.2fr 0.8fr; gap: 14px; }
+    @media (max-width: 860px) { .grid { grid-template-columns: 1fr; } }
     .card {
       background: var(--panel);
       border: 1px solid var(--border);
@@ -72,6 +73,13 @@
       padding: 14px;
       display: grid;
       gap: 12px;
+    }
+    .card-head {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      justify-content: space-between;
     }
     .card h2 { margin: 0; font-size: 0.98rem; color: var(--accent); }
     .board-wrap {
@@ -82,13 +90,15 @@
       overflow: hidden;
     }
     svg { width: 100%; height: auto; display: block; touch-action: manipulation; }
+    .link-line { stroke: var(--accent); stroke-width: 2.5; stroke-dasharray: 6 4; opacity: 0.9; }
     .node { cursor: pointer; outline: none; }
     .node circle { fill: #0d2038; stroke: var(--accent-2); stroke-width: 2; transition: stroke 0.15s ease; }
     .node:hover circle, .node:focus-visible circle { stroke: var(--accent); stroke-width: 3; }
+    .node.selected circle { stroke: var(--warn); stroke-width: 3.5; }
     .node.inspected circle { stroke: var(--ok); stroke-width: 3; }
     .node text { fill: var(--text); font-size: 11px; text-anchor: middle; pointer-events: none; user-select: none; }
-    .clues { display: grid; gap: 8px; }
-    .clue-item {
+    .clues, .statements { display: grid; gap: 8px; }
+    .clue-item, .stmt-item {
       border: 1px solid var(--border);
       border-radius: 10px;
       padding: 10px 12px;
@@ -98,11 +108,9 @@
       align-items: center;
       gap: 10px;
     }
-    .clue-item strong { display: block; font-size: 0.9rem; }
-    .clue-item span { color: var(--muted); font-size: 0.82rem; }
-    .accusation { display: grid; gap: 10px; }
-    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-    @media (max-width: 520px) { .row { grid-template-columns: 1fr; } }
+    .clue-item strong, .stmt-item strong { display: block; font-size: 0.9rem; }
+    .clue-item span, .stmt-item span { color: var(--muted); font-size: 0.82rem; }
+    .accusation { display: grid; gap: 10px; align-content: start; }
     .status {
       border-radius: 10px;
       padding: 10px 12px;
@@ -111,6 +119,7 @@
       background: #071120;
     }
     .status.ok { border-color: var(--ok); color: var(--ok); }
+    .status.warn { border-color: var(--warn); color: var(--warn); }
     .status.err { border-color: var(--danger); color: var(--danger); }
     dialog {
       background: var(--panel);
@@ -123,7 +132,16 @@
     }
     dialog::backdrop { background: rgba(2, 6, 14, 0.78); }
     .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 14px; }
-    .muted { color: var(--muted); font-size: 0.84rem; }
+    .muted { color: var(--muted); font-size: 0.84rem; margin: 0; }
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+    .chip {
+      font-size: 0.78rem;
+      padding: 4px 8px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: #081222;
+      color: var(--muted);
+    }
   </style>
 </head>
 <body>
@@ -131,7 +149,7 @@
     <header>
       <div class="title">
         <h1 id="t-title">Dosya #01: Kapanan Atölye</h1>
-        <p id="t-sub">Noir Mantık PWA • Tek Dosya • Çevrimdışı Hazır</p>
+        <p id="t-sub">Noir Mantık PWA • Adım 1 (Çapraz Sorgu &amp; Bağlantı)</p>
       </div>
       <div class="controls">
         <button id="btn-solo" class="active" type="button">Solo</button>
@@ -145,7 +163,14 @@
 
     <div class="grid">
       <section class="card">
-        <h2 id="t-board">Kanıt Panosu (SVG)</h2>
+        <div class="card-head">
+          <h2 id="t-board">Kanıt Panosu (SVG)</h2>
+          <div class="controls">
+            <button id="btn-link-mode" type="button">Bağlantı Modu: Kapalı</button>
+            <button id="btn-clear-links" type="button">Hatları Temizle</button>
+          </div>
+        </div>
+        <p class="muted" id="t-board-help">İnceleme modunda daireye tıkla. Bağlantı modunda iki kanıt seçerek çelişki hattı kur.</p>
         <div class="board-wrap">
           <svg id="board" viewBox="0 0 640 340" role="img" aria-label="Evidence board">
             <line x1="120" y1="95" x2="320" y2="70" stroke="#284b73" stroke-dasharray="5 5" />
@@ -153,6 +178,7 @@
             <line x1="120" y1="95" x2="220" y2="250" stroke="#284b73" stroke-dasharray="5 5" />
             <line x1="520" y1="105" x2="430" y2="250" stroke="#284b73" stroke-dasharray="5 5" />
             <line x1="220" y1="250" x2="430" y2="250" stroke="#284b73" stroke-dasharray="5 5" />
+            <g id="user-links"></g>
 
             <g class="node" data-id="clock" tabindex="0" role="button">
               <circle cx="120" cy="95" r="34" />
@@ -176,12 +202,17 @@
             </g>
           </svg>
         </div>
+        <div class="chips" id="link-chips"></div>
         <div class="clues" id="clue-list"></div>
       </section>
 
       <aside class="card accusation">
+        <h2 id="t-statements">Şüpheli İfadeleri</h2>
+        <div class="statements" id="statement-list"></div>
+
         <h2 id="t-accuse">İki Adımlı Suçlama</h2>
-        <p class="muted" id="t-accuse-help">1. Adım: Şüpheliyi seç. 2. Adım: Kilit kanıtı eşleştir.</p>
+        <p class="muted" id="t-accuse-help">1. Şüpheliyi seç. 2. Kilit kanıtı eşleştir.</p>
+
         <label class="muted" for="suspect-select" id="t-suspect-lbl">1. Şüpheli</label>
         <select id="suspect-select"></select>
 
@@ -204,105 +235,348 @@
   </dialog>
 
   <script>
-    const STORAGE_KEY = "atolye_pwa_state_v1";
+    const STORAGE_KEY = "atolye_pwa_state_v2";
+    const COORDS = {
+      clock: [120, 95],
+      ledger: [320, 70],
+      key: [520, 105],
+      solvent: [220, 250],
+      note: [430, 250]
+    };
 
     const DATA = {
       tr: {
         title: "Dosya #01: Kapanan Atölye",
-        sub: "Noir Mantık PWA • Tek Dosya • Çevrimdışı Hazır",
+        sub: "Noir Mantık PWA • Adım 1 (Çapraz Sorgu & Bağlantı)",
         solo: "Solo",
         group: "Grup (Pass & Play)",
         langBtn: "EN",
         reset: "Sıfırla",
         board: "Kanıt Panosu (SVG)",
+        boardHelp: "İnceleme modunda daireye tıkla. Bağlantı modunda iki kanıt seçerek çelişki hattı kur.",
+        linkOff: "Bağlantı Modu: Kapalı",
+        linkOn: (from) => from ? `Bağlantı: ${from} → ikinciyi seç` : "Bağlantı Modu: Açık",
+        clearLinks: "Hatları Temizle",
+        statements: "Şüpheli İfadeleri",
         accuseTitle: "İki Adımlı Suçlama",
-        accuseHelp: "1. Adım: Şüpheliyi seç. 2. Adım: Kilit kanıtı eşleştir.",
+        accuseHelp: "1. Şüpheliyi seç. 2. Kilit kanıtı eşleştir.",
         suspectLbl: "1. Şüpheli",
         evidenceLbl: "2. Kilit Kanıt",
         accuseBtn: "Dosyayı Kapat (Suçla)",
         inspect: "İncele",
         inspected: "İncelendi",
         close: "Kapat",
-        turnSolo: (n) => `Solo Mod • İncelenen kanıt: ${n}/5`,
-        turnGroup: (p, n) => `Sıra: Dedektif ${p} • İncelenen kanıt: ${n}/5`,
+        turnSolo: (n, l) => `Solo • Kanıt: ${n}/5 • Bağlantı: ${l}`,
+        turnGroup: (p, n, l) => `Dedektif ${p} • Kanıt: ${n}/5 • Bağlantı: ${l}`,
         needBoth: "Önce hem şüpheliyi hem kanıtı seç.",
-        wrong: (p) => `Eksik eşleşme${p ? " (Dedektif " + p + ")" : ""}. Panodaki çelişkileri tekrar kontrol et.`,
-        solved: (p) => `Vaka çözüldü${p ? " — Dedektif " + p : ""}! Kerem Demir, sahte kopya saatle defteri kapatmaya çalıştı.`,
+        partial: (p) => `Kısmi bulgu${p ? " (Dedektif " + p + ")" : ""}: Doğru kanıtı buldun ama kişi uyuşmuyor; ifadeleri yeniden oku.`,
+        wrongSuspect: (p) => `Eksik dosya${p ? " (Dedektif " + p + ")" : ""}: Kişi doğru ama kilit kanıt eksik (hattı kurup tekrar dene).`,
+        wrong: (p) => `Yanlış eşleşme${p ? " (Dedektif " + p + ")" : ""}. Çelişkileri panoda bağla.`,
+        solved: (p, linkOk) => linkOk
+          ? `Tam kapanış${p ? " — Dedektif " + p : ""}! Kerem Demir ve Çözücü↔Defter çelişkisi doğrulandı.`
+          : `Vaka çözüldü${p ? " — Dedektif " + p : ""}! İpucu: Çözücü ile Defter hattını bağlarsan tam kapanış notu açılır.`,
         suspects: [
-          { id: "kerem", name: "Kerem Demir (Usta Saatçi)" },
-          { id: "selin", name: "Selin Kaya (Muhasebeci)" },
-          { id: "mert", name: "Mert Yalçın (Gece Bekçisi)" }
+          { id: "kerem", name: "Kerem Demir (Usta Saatçi)", quote: "“Deftere hiç dokunmadım, kimyasalları sadece tezgah temizliğinde kullanırım.”" },
+          { id: "selin", name: "Selin Kaya (Muhasebeci)", quote: "“Kapanıştan bir saat önce ayrıldım; yedek kasa kayıtları bende değil.”" },
+          { id: "mert", name: "Mert Yalçın (Gece Bekçisi)", quote: "“00:40'ta ışıklar sönünce anahtarlığımla kapıları kontrol ettim.”" }
         ],
         artifacts: {
-          clock: {
-            label: "Saat",
-            short: "23:15'te durmuş cep saati.",
-            detail: "Camın altında nem izi yok; akrep ve yelkovan dışarıdan sıkıştırılmış.",
-            meta: "Adli Not: Elektrik kesintisi 00:40'ta başladı."
-          },
-          ledger: {
-            label: "Defter",
-            short: "Silinmiş iki satır kayıt.",
-            detail: "Kimyasal çözücüyle açığa çıkan satırda 'Yedek Kasa — Kerem' yazıyor.",
-            meta: "Adli Not: Son imza atölye kapanmadan önce atılmış."
-          },
-          key: {
-            label: "Anahtar",
-            short: "Yağsız pirinç anahtar.",
-            detail: "Sadece usta tezgahının alt gözünü açıyor; bekçi anahtarlığında yok.",
-            meta: "Adli Not: Üzerinde ince metal talaşı var."
-          },
-          solvent: {
-            label: "Çözücü",
-            short: "Açık cam şişe.",
-            detail: "Defterdeki mürekkebi silmek için kullanılan izopropil karışımı.",
-            meta: "Adli Not: Şişe ağzında Kerem'in atölye eldiveni lifi bulundu."
-          },
-          note: {
-            label: "Not",
-            short: "Yırtık teslim fişi.",
-            detail: "'Kapanıştan önce teslim al' notu saatçi tezgahının altında bulundu.",
-            meta: "Adli Not: Tarih damgası o geceye ait."
-          }
+          clock: { label: "Saat", short: "23:15'te durmuş cep saati.", detail: "Camın altında nem izi yok; akrep ve yelkovan dışarıdan sıkıştırılmış.", meta: "Adli Not: Elektrik kesintisi 00:40'ta başladı." },
+          ledger: { label: "Defter", short: "Silinmiş iki satır kayıt.", detail: "Kimyasal çözücüyle açığa çıkan satırda 'Yedek Kasa — Kerem' yazıyor.", meta: "Adli Not: Son imza atölye kapanmadan önce atılmış." },
+          key: { label: "Anahtar", short: "Yağsız pirinç anahtar.", detail: "Sadece usta tezgahının alt gözünü açıyor; bekçi anahtarlığında yok.", meta: "Adli Not: Üzerinde ince metal talaşı var." },
+          solvent: { label: "Çözücü", short: "Açık cam şişe.", detail: "Defterdeki mürekkebi silmek için kullanılan izopropil karışımı.", meta: "Adli Not: Şişe ağzında Kerem'in atölye eldiveni lifi bulundu." },
+          note: { label: "Not", short: "Yırtık teslim fişi.", detail: "'Kapanıştan önce teslim al' notu saatçi tezgahının altında bulundu.", meta: "Adli Not: Tarih damgası o geceye ait." }
         }
       },
       en: {
         title: "Case #01: The Closed Workshop",
-        sub: "Noir Logic PWA • Single File • Offline Ready",
+        sub: "Noir Logic PWA • Step 1 (Cross-Exam & Links)",
         solo: "Solo",
         group: "Group (Pass & Play)",
         langBtn: "TR",
         reset: "Reset",
         board: "Evidence Board (SVG)",
+        boardHelp: "Click a node to inspect. In Link mode, connect two clues to mark a contradiction.",
+        linkOff: "Link Mode: Off",
+        linkOn: (from) => from ? `Link: ${from} → pick second` : "Link Mode: On",
+        clearLinks: "Clear Links",
+        statements: "Suspect Statements",
         accuseTitle: "Two-Step Accusation",
-        accuseHelp: "Step 1: Pick a suspect. Step 2: Match the key evidence.",
+        accuseHelp: "1. Pick a suspect. 2. Match the key evidence.",
         suspectLbl: "1. Suspect",
         evidenceLbl: "2. Key Evidence",
         accuseBtn: "Close Case (Accuse)",
         inspect: "Inspect",
         inspected: "Inspected",
         close: "Close",
-        turnSolo: (n) => `Solo Mode • Evidence inspected: ${n}/5`,
-        turnGroup: (p, n) => `Turn: Detective ${p} • Evidence inspected: ${n}/5`,
+        turnSolo: (n, l) => `Solo • Clues: ${n}/5 • Links: ${l}`,
+        turnGroup: (p, n, l) => `Detective ${p} • Clues: ${n}/5 • Links: ${l}`,
         needBoth: "Select both a suspect and evidence first.",
-        wrong: (p) => `Mismatch${p ? " (Detective " + p + ")" : ""}. Re-check contradictions on the board.`,
-        solved: (p) => `Case solved${p ? " — Detective " + p : ""}! Kerem Demir tried to cover the ledger with a staged clock.`,
+        partial: (p) => `Partial lead${p ? " (Detective " + p + ")" : ""}: Key evidence matches, suspect does not.`,
+        wrongSuspect: (p) => `Incomplete${p ? " (Detective " + p + ")" : ""}: Suspect fits, but key evidence is missing.`,
+        wrong: (p) => `Mismatch${p ? " (Detective " + p + ")" : ""}. Connect contradictions on the board.`,
+        solved: (p, linkOk) => linkOk
+          ? `Full closure${p ? " — Detective " + p : ""}! Kerem Demir & Solvent↔Ledger link verified.`
+          : `Case solved${p ? " — Detective " + p : ""}! Tip: Link Solvent and Ledger for full closure.`,
         suspects: [
-          { id: "kerem", name: "Kerem Demir (Master Watchmaker)" },
-          { id: "selin", name: "Selin Kaya (Accountant)" },
-          { id: "mert", name: "Mert Yalçın (Night Guard)" }
+          { id: "kerem", name: "Kerem Demir (Master Watchmaker)", quote: "“I never touched the ledger; I only use solvents to wipe the bench.”" },
+          { id: "selin", name: "Selin Kaya (Accountant)", quote: "“I left an hour before closing; reserve safe records aren't mine.”" },
+          { id: "mert", name: "Mert Yalçın (Night Guard)", quote: "“When power dropped at 00:40, I checked the doors with my ring.”" }
         ],
         artifacts: {
-          clock: {
-            label: "Clock",
-            short: "Pocket watch stopped at 23:15.",
-            detail: "No moisture under the crystal; hands were pinched manually.",
-            meta: "Forensic Note: Power cut happened at 00:40."
-          },
-          ledger: {
-            label: "Ledger",
-            short: "Two erased entry lines.",
-            detail: "Chemical reveal shows 'Reserve Safe — Kerem'.",
-            meta: "Forensic Note: Signed before closing time."
-          },
-          key: {
+          clock: { label: "Clock", short: "Pocket watch stopped at 23:15.", detail: "No moisture under the crystal; hands were pinched manually.", meta: "Forensic Note: Power cut happened at 00:40." },
+          ledger: { label: "Ledger", short: "Two erased entry lines.", detail: "Chemical reveal shows 'Reserve Safe — Kerem'.", meta: "Forensic Note: Signed before closing time." },
+          key: { label: "Key", short: "Unoiled brass key.", detail: "Fits only the master bench drawer; absent from guard ring.", meta: "Forensic Note: Fine metal shavings attached." },
+          solvent: { label: "Solvent", short: "Uncapped glass bottle.", detail: "Isopropyl blend used to lift ink from the ledger.", meta: "Forensic Note: Fibers match Kerem's workshop glove." },
+          note: { label: "Note", short: "Torn delivery slip.", detail: "'Collect before shutdown' found under the watchmaker bench.", meta: "Forensic Note: Timestamped for that night." }
+        }
+      }
+    };
+
+    const SOLUTION = { suspect: "kerem", evidence: "solvent" };
+
+    const defaultState = () => ({
+      lang: "tr",
+      mode: "solo",
+      player: 1,
+      inspected: [],
+      links: [],
+      suspect: "",
+      evidence: "",
+      outcome: null
+    });
+
+    let linkMode = false;
+    let pendingFrom = null;
+    let state = loadState();
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return defaultState();
+        const parsed = JSON.parse(raw);
+        return {
+          ...defaultState(),
+          ...parsed,
+          inspected: Array.isArray(parsed.inspected) ? parsed.inspected : [],
+          links: Array.isArray(parsed.links) ? parsed.links : []
+        };
+      } catch {
+        return defaultState();
+      }
+    }
+
+    function saveState() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
+    }
+
+    function hasKeyLink() {
+      return state.links.some(([a, b]) =>
+        (a === "solvent" && b === "ledger") || (a === "ledger" && b === "solvent")
+      );
+    }
+
+    function toggleLink(a, b) {
+      if (a === b) return;
+      const exists = state.links.some(([x, y]) => (x === a && y === b) || (x === b && y === a));
+      if (!exists) {
+        state.links.push([a, b]);
+        saveState();
+      }
+    }
+
+    function openDialog(id) {
+      const d = DATA[state.lang];
+      const art = d.artifacts[id];
+      if (!art) return;
+      if (!state.inspected.includes(id)) {
+        state.inspected.push(id);
+        saveState();
+      }
+      document.getElementById("dlg-title").textContent = `${art.label} (#${id.toUpperCase()})`;
+      document.getElementById("dlg-body").textContent = art.detail;
+      document.getElementById("dlg-meta").textContent = art.meta;
+      document.getElementById("dlg-close").textContent = d.close;
+      const dlg = document.getElementById("artifact-dialog");
+      if (typeof dlg.showModal === "function") dlg.showModal();
+      else dlg.setAttribute("open", "");
+      render();
+    }
+
+    function closeDialog() {
+      const dlg = document.getElementById("artifact-dialog");
+      if (typeof dlg.close === "function" && dlg.open) dlg.close();
+      else dlg.removeAttribute("open");
+    }
+
+    function handleNodeAction(id) {
+      if (!linkMode) {
+        openDialog(id);
+        return;
+      }
+      if (!pendingFrom) {
+        pendingFrom = id;
+        render();
+        return;
+      }
+      toggleLink(pendingFrom, id);
+      pendingFrom = null;
+      render();
+    }
+
+    function render() {
+      const d = DATA[state.lang];
+      document.documentElement.lang = state.lang;
+      document.getElementById("t-title").textContent = d.title;
+      document.getElementById("t-sub").textContent = d.sub;
+      document.getElementById("btn-solo").textContent = d.solo;
+      document.getElementById("btn-group").textContent = d.group;
+      document.getElementById("btn-lang").textContent = d.langBtn;
+      document.getElementById("btn-reset").textContent = d.reset;
+      document.getElementById("t-board").textContent = d.board;
+      document.getElementById("t-board-help").textContent = d.boardHelp;
+      document.getElementById("btn-clear-links").textContent = d.clearLinks;
+      document.getElementById("t-statements").textContent = d.statements;
+      document.getElementById("t-accuse").textContent = d.accuseTitle;
+      document.getElementById("t-accuse-help").textContent = d.accuseHelp;
+      document.getElementById("t-suspect-lbl").textContent = d.suspectLbl;
+      document.getElementById("t-evidence-lbl").textContent = d.evidenceLbl;
+      document.getElementById("btn-accuse").textContent = d.accuseBtn;
+
+      const linkBtn = document.getElementById("btn-link-mode");
+      linkBtn.classList.toggle("active", linkMode);
+      linkBtn.textContent = linkMode ? d.linkOn(pendingFrom ? d.artifacts[pendingFrom].label : null) : d.linkOff;
+
+      document.getElementById("btn-solo").classList.toggle("active", state.mode === "solo");
+      document.getElementById("btn-group").classList.toggle("active", state.mode === "group");
+
+      document.getElementById("turn-bar").textContent = state.mode === "solo"
+        ? d.turnSolo(state.inspected.length, state.links.length)
+        : d.turnGroup(state.player, state.inspected.length, state.links.length);
+
+      const linkGroup = document.getElementById("user-links");
+      linkGroup.innerHTML = state.links.map(([a, b]) => {
+        const [x1, y1] = COORDS[a] || [0, 0];
+        const [x2, y2] = COORDS[b] || [0, 0];
+        return `<line class="link-line" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" />`;
+      }).join("");
+
+      const chips = document.getElementById("link-chips");
+      chips.innerHTML = state.links.map(([a, b]) =>
+        `<span class="chip">${d.artifacts[a].label} ↔ ${d.artifacts[b].label}</span>`
+      ).join("");
+
+      document.querySelectorAll(".node").forEach((node) => {
+        const id = node.dataset.id;
+        node.classList.toggle("inspected", state.inspected.includes(id));
+        node.classList.toggle("selected", pendingFrom === id);
+        node.querySelector("text").textContent = d.artifacts[id].label;
+      });
+
+      const list = document.getElementById("clue-list");
+      list.innerHTML = "";
+      Object.entries(d.artifacts).forEach(([id, art]) => {
+        const done = state.inspected.includes(id);
+        const row = document.createElement("div");
+        row.className = "clue-item";
+        row.innerHTML = `<div><strong>${art.label}</strong><span>${art.short}</span></div>`;
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.textContent = done ? d.inspected : d.inspect;
+        if (done) btn.classList.add("active");
+        btn.addEventListener("click", () => openDialog(id));
+        row.appendChild(btn);
+        list.appendChild(row);
+      });
+
+      const stmts = document.getElementById("statement-list");
+      stmts.innerHTML = d.suspects.map((s) =>
+        `<div class="stmt-item"><div><strong>${s.name}</strong><span>${s.quote}</span></div></div>`
+      ).join("");
+
+      const sSel = document.getElementById("suspect-select");
+      sSel.innerHTML = `<option value="">--</option>` + d.suspects
+        .map((s) => `<option value="${s.id}" ${state.suspect === s.id ? "selected" : ""}>${s.name}</option>`)
+        .join("");
+
+      const eSel = document.getElementById("evidence-select");
+      eSel.innerHTML = `<option value="">--</option>` + Object.entries(d.artifacts)
+        .map(([id, a]) => `<option value="${id}" ${state.evidence === id ? "selected" : ""}>${a.label}</option>`)
+        .join("");
+
+      const res = document.getElementById("result-box");
+      if (!state.outcome) {
+        res.hidden = true;
+      } else {
+        res.hidden = false;
+        res.className = `status ${state.outcome.type}`;
+        res.textContent = state.outcome.text;
+      }
+    }
+
+    document.querySelectorAll(".node").forEach((n) => {
+      n.addEventListener("click", () => handleNodeAction(n.dataset.id));
+      n.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          handleNodeAction(n.dataset.id);
+        }
+      });
+    });
+
+    document.getElementById("btn-link-mode").addEventListener("click", () => {
+      linkMode = !linkMode;
+      pendingFrom = null;
+      render();
+    });
+    document.getElementById("btn-clear-links").addEventListener("click", () => {
+      state.links = [];
+      pendingFrom = null;
+      saveState();
+      render();
+    });
+    document.getElementById("dlg-close").addEventListener("click", closeDialog);
+    document.getElementById("btn-solo").addEventListener("click", () => { state.mode = "solo"; saveState(); render(); });
+    document.getElementById("btn-group").addEventListener("click", () => { state.mode = "group"; saveState(); render(); });
+    document.getElementById("btn-lang").addEventListener("click", () => { state.lang = state.lang === "tr" ? "en" : "tr"; saveState(); render(); });
+    document.getElementById("btn-reset").addEventListener("click", () => {
+      state = defaultState();
+      pendingFrom = null;
+      saveState();
+      render();
+    });
+
+    document.getElementById("suspect-select").addEventListener("change", (e) => { state.suspect = e.target.value; saveState(); });
+    document.getElementById("evidence-select").addEventListener("change", (e) => { state.evidence = e.target.value; saveState(); });
+
+    document.getElementById("btn-accuse").addEventListener("click", () => {
+      const d = DATA[state.lang];
+      const actor = state.mode === "group" ? state.player : null;
+      if (!state.suspect || !state.evidence) {
+        state.outcome = { type: "err", text: d.needBoth };
+      } else if (state.suspect === SOLUTION.suspect && state.evidence === SOLUTION.evidence) {
+        state.outcome = { type: "ok", text: d.solved(actor, hasKeyLink()) };
+      } else if (state.evidence === SOLUTION.evidence) {
+        state.outcome = { type: "warn", text: d.partial(actor) };
+        if (state.mode === "group") state.player = state.player === 1 ? 2 : 1;
+      } else if (state.suspect === SOLUTION.suspect) {
+        state.outcome = { type: "warn", text: d.wrongSuspect(actor) };
+        if (state.mode === "group") state.player = state.player === 1 ? 2 : 1;
+      } else {
+        state.outcome = { type: "err", text: d.wrong(actor) };
+        if (state.mode === "group") state.player = state.player === 1 ? 2 : 1;
+      }
+      saveState();
+      render();
+    });
+
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./service-worker.js").catch(() => {});
+      });
+    }
+
+    render();
+  </script>
+</body>
+</html>
