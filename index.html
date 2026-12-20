@@ -143,26 +143,27 @@
       color: var(--muted);
     }
 
-    /* Olay Yeri Açılış Katmanı */
+    /* Sinematik Etkileşimli Giriş Katmanı */
     .intro-overlay {
       position: fixed;
       inset: 0;
       z-index: 40;
-      background: radial-gradient(circle at center, #0a192f 0%, #03070e 78%);
+      background: radial-gradient(circle at center, #0a192f 0%, #03070e 82%);
       display: grid;
       place-items: center;
-      padding: 18px;
+      padding: 14px;
+      overflow-y: auto;
     }
     .intro-overlay[hidden] { display: none; }
     .intro-card {
-      width: min(780px, 100%);
+      width: min(860px, 100%);
       background: rgba(11, 20, 36, 0.97);
       border: 1px solid var(--border);
       border-radius: 16px;
-      padding: 18px;
+      padding: 16px;
       display: grid;
-      gap: 12px;
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.72);
+      gap: 10px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.78);
     }
     .intro-meta {
       display: flex;
@@ -172,77 +173,100 @@
       justify-content: space-between;
     }
     .intro-tag {
-      font-size: 0.78rem;
+      font-size: 0.76rem;
       letter-spacing: 0.08em;
       text-transform: uppercase;
       color: var(--accent);
-      opacity: 0;
-      animation: fadeIn 0.5s ease forwards;
     }
     .victim-pill {
-      font-size: 0.82rem;
+      font-size: 0.78rem;
       padding: 4px 10px;
       border-radius: 999px;
-      border: 1px solid rgba(248, 113, 113, 0.55);
-      background: rgba(127, 29, 29, 0.25);
+      border: 1px solid rgba(248, 113, 113, 0.6);
+      background: rgba(127, 29, 29, 0.28);
       color: #fecaca;
-      opacity: 0;
-      animation: fadeIn 0.6s ease 0.25s forwards;
     }
-    .scene-lamp {
-      transform-origin: 260px 24px;
-      animation: lampFlicker 3.4s ease-in-out infinite;
-    }
-    .scan-ring {
-      transform-box: fill-box;
-      transform-origin: center;
-      animation: pulseRing 2.2s ease-out infinite;
-    }
-    .spill-line {
-      stroke-dasharray: 160;
-      stroke-dashoffset: 160;
-      animation: drawSpill 1.7s ease-out 0.55s forwards;
-    }
-    .body-outline {
-      stroke-dasharray: 280;
-      stroke-dashoffset: 280;
-      animation: drawSpill 1.5s ease-out 0.2s forwards;
-    }
-    .intro-caption {
-      border-left: 3px solid var(--danger);
-      padding: 9px 12px;
+    .intro-story {
+      margin: 0;
+      font-size: 0.88rem;
+      line-height: 1.48;
+      color: #dbeafe;
       background: #071120;
-      border-radius: 0 10px 10px 0;
-      font-size: 0.92rem;
-      line-height: 1.5;
-      opacity: 0;
-      animation: fadeIn 0.75s ease 0.65s forwards;
+      border-left: 3px solid var(--danger);
+      padding: 8px 12px;
+      border-radius: 0 8px 8px 0;
     }
+    .scene-stage {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: #040811;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      overflow: hidden;
+    }
+    .scene-photo {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .scene-vignette {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: radial-gradient(circle at center, transparent 52%, rgba(3, 7, 14, 0.68) 100%);
+    }
+    .hotspot {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      width: 28px;
+      height: 28px;
+      padding: 0;
+      border-radius: 999px;
+      border: 2px solid var(--accent);
+      background: rgba(6, 11, 20, 0.72);
+      color: var(--accent);
+      font-size: 0.74rem;
+      font-weight: 700;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      box-shadow: 0 0 0 4px rgba(94, 234, 212, 0.18);
+      transition: transform 0.15s ease, background 0.15s ease, border-color 0.15s ease;
+    }
+    .hotspot:hover, .hotspot:focus-visible, .hotspot.active {
+      transform: translate(-50%, -50%) scale(1.18);
+      background: rgba(15, 118, 110, 0.92);
+      border-color: #fff;
+      color: #fff;
+      outline: none;
+    }
+    .hotspot.danger {
+      border-color: var(--danger);
+      color: #fecaca;
+      box-shadow: 0 0 0 4px rgba(248, 113, 113, 0.22);
+    }
+    .hotspot.danger.active, .hotspot.danger:hover {
+      background: rgba(185, 28, 28, 0.92);
+    }
+    .scene-readout {
+      border: 1px solid var(--border);
+      background: #071120;
+      border-radius: 10px;
+      padding: 10px 12px;
+      min-height: 54px;
+      display: grid;
+      gap: 2px;
+    }
+    .scene-readout strong { color: var(--accent); font-size: 0.9rem; }
+    .scene-readout span { color: var(--text); font-size: 0.85rem; line-height: 1.4; }
     .intro-actions {
       display: flex;
-      justify-content: flex-end;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
       gap: 8px;
-      opacity: 0;
-      animation: fadeIn 0.6s ease 1.1s forwards;
-    }
-    @keyframes fadeIn { to { opacity: 1; } }
-    @keyframes lampFlicker {
-      0%, 16%, 20%, 54%, 58%, 100% { opacity: 1; }
-      18%, 56% { opacity: 0.22; }
-    }
-    @keyframes pulseRing {
-      0% { transform: scale(0.75); opacity: 0.92; }
-      100% { transform: scale(1.65); opacity: 0; }
-    }
-    @keyframes drawSpill {
-      to { stroke-dashoffset: 0; }
-    }
-    @media (prefers-reduced-motion: reduce) {
-      .intro-tag, .victim-pill, .intro-caption, .intro-actions, .scene-lamp, .scan-ring, .spill-line, .body-outline {
-        animation: none !important;
-        opacity: 1 !important;
-        stroke-dashoffset: 0 !important;
-      }
     }
   </style>
 </head>
@@ -250,86 +274,39 @@
   <div id="intro-overlay" class="intro-overlay" role="dialog" aria-modal="true" aria-labelledby="intro-title" hidden>
     <div class="intro-card">
       <div class="intro-meta">
-        <div class="intro-tag" id="intro-tag">DOSYA #01 // 00:40 OLAY YERİ KROKİSİ</div>
+        <div class="intro-tag" id="intro-tag">DOSYA #01 // 00:40 OLAY YERİ İNCELEMESİ</div>
         <div class="victim-pill" id="intro-victim">MAKTUL: HALUK ARSLAN (ATÖLYE SAHİBİ)</div>
       </div>
-      <h2 id="intro-title" style="margin:0; font-size:1.15rem;">Atölye Kapanmadan Hemen Önce</h2>
-      <div class="board-wrap">
-        <svg viewBox="0 0 640 270" role="img" aria-label="Detailed crime scene layout">
-          <!-- Oda ve grid -->
-          <rect x="20" y="18" width="600" height="232" rx="10" fill="#060f1d" stroke="#1e3a5f" />
-          <line x1="20" y1="74" x2="620" y2="74" stroke="#132943" stroke-dasharray="4 6" />
-          <line x1="20" y1="138" x2="620" y2="138" stroke="#1d3b5e" />
-          <line x1="208" y1="18" x2="208" y2="250" stroke="#132943" stroke-dasharray="4 6" />
+      <h2 id="intro-title" style="margin:0; font-size:1.12rem;">Atölye Kapanmadan Hemen Önce</h2>
+      <p class="intro-story" id="intro-story">
+        <strong>Maktul:</strong> Haluk Arslan (58), atölyenin sahibi ve baş saatçi. <strong>Nasıl bulundu:</strong> 00:40'ta şalterler inince gece bekçisi Mert Yalçın fenerle içeri girdi; yedek kasa kapağını açık, Haluk Arslan'ı ise kasanın önünde hareketsiz halde buldu. Resimdeki numaralı noktalara dokunarak eşyaları incele.
+      </p>
 
-          <!-- Arka duvar kasa & raf -->
-          <rect x="38" y="30" width="96" height="36" rx="4" fill="#0a182c" stroke="#38bdf8" stroke-width="1.2" />
-          <text x="86" y="52" fill="#8ea8c3" font-size="10" text-anchor="middle">YEDEK KASA</text>
+      <div class="scene-stage">
+        <img src="./scene-intro.jpg" alt="00:40 olay yeri — Haluk Arslan ve atölye" class="scene-photo" />
+        <div class="scene-vignette" aria-hidden="true"></div>
 
-          <!-- Saatçi tezgahı -->
-          <rect x="216" y="122" width="234" height="22" rx="3" fill="#0e223b" stroke="#5eead4" stroke-width="1.4" />
-          <text x="333" y="137" fill="#e6f1ff" font-size="10" text-anchor="middle">USTA TEZGAHI</text>
-
-          <!-- Titreyen masa lambası -->
-          <g class="scene-lamp">
-            <line x1="260" y1="18" x2="260" y2="56" stroke="#8ea8c3" stroke-width="2" />
-            <polygon points="236,56 284,56 298,78 222,78" fill="#132c4a" stroke="#5eead4" stroke-width="1.5" />
-            <polygon points="222,78 298,78 395,144 175,144" fill="#38bdf8" opacity="0.10" />
-          </g>
-
-          <!-- Ceset konumu (Sol alt / kasa önü) -->
-          <g>
-            <path class="body-outline"
-              d="M 118 164 C 134 164, 142 174, 138 188 L 154 224 C 157 232, 146 238, 139 231 L 122 204 L 96 234 C 89 239, 80 231, 86 223 L 106 196 L 78 184 C 71 180, 75 168, 84 170 L 106 174 Z"
-              fill="rgba(248, 113, 113, 0.14)" stroke="#f87171" stroke-width="2" stroke-dasharray="6 4" />
-            <circle cx="118" cy="176" r="11" fill="none" stroke="#f87171" stroke-width="1.8" />
-            <text x="118" y="246" fill="#fca5a5" font-size="10" text-anchor="middle">CESET #01 • HALUK ARSLAN</text>
-          </g>
-
-          <!-- Materyaller -->
-          <!-- Çözücü + sızıntı -->
-          <path class="spill-line" d="M 244 178 Q 305 190 370 176" fill="none" stroke="#5eead4" stroke-width="3" stroke-linecap="round" />
-          <g>
-            <rect x="228" y="160" width="22" height="30" rx="4" transform="rotate(-18 239 175)" fill="#0d2038" stroke="#5eead4" stroke-width="1.8" />
-            <circle class="scan-ring" cx="242" cy="174" r="13" fill="none" stroke="#5eead4" stroke-width="1.6" />
-            <text x="242" y="210" fill="#5eead4" font-size="10" text-anchor="middle">ÇÖZÜCÜ</text>
-          </g>
-
-          <!-- Defter -->
-          <g>
-            <rect x="358" y="162" width="58" height="26" rx="3" fill="#0d2038" stroke="#38bdf8" stroke-width="1.6" />
-            <circle class="scan-ring" cx="387" cy="175" r="15" fill="none" stroke="#38bdf8" stroke-width="1.6" />
-            <text x="387" y="205" fill="#38bdf8" font-size="10" text-anchor="middle">DEFTER</text>
-          </g>
-
-          <!-- Not -->
-          <g>
-            <polygon points="300,214 338,210 344,234 304,238" fill="#0d2038" stroke="#fbbf24" stroke-width="1.4" />
-            <text x="322" y="252" fill="#fbbf24" font-size="10" text-anchor="middle">NOT</text>
-          </g>
-
-          <!-- Anahtar -->
-          <g>
-            <circle cx="486" cy="196" r="8" fill="#0d2038" stroke="#5eead4" stroke-width="1.6" />
-            <line x1="494" y1="196" x2="520" y2="196" stroke="#5eead4" stroke-width="2" />
-            <text x="503" y="220" fill="#8ea8c3" font-size="10" text-anchor="middle">ANAHTAR</text>
-          </g>
-
-          <!-- Cep Saati -->
-          <g>
-            <circle cx="536" cy="76" r="22" fill="#0a182c" stroke="#38bdf8" stroke-width="1.8" />
-            <line x1="536" y1="76" x2="536" y2="61" stroke="#e6f1ff" stroke-width="2" />
-            <line x1="536" y1="76" x2="523" y2="83" stroke="#5eead4" stroke-width="2" />
-            <text x="536" y="114" fill="#5eead4" font-size="10" text-anchor="middle">SAAT: 23:15</text>
-          </g>
-        </svg>
+        <!-- Etkileşimli eşya noktaları (resme göre hizalı) -->
+        <button type="button" class="hotspot danger" style="left:21%; top:69%;" data-hs="body" aria-label="Haluk Arslan">1</button>
+        <button type="button" class="hotspot" style="left:16%; top:46%;" data-hs="safe" aria-label="Yedek Kasa">2</button>
+        <button type="button" class="hotspot" style="left:36%; top:91%;" data-hs="note" aria-label="Yırtık Not">3</button>
+        <button type="button" class="hotspot" style="left:59%; top:56%;" data-hs="ledger" aria-label="Açık Defter">4</button>
+        <button type="button" class="hotspot" style="left:75%; top:51%;" data-hs="solvent" aria-label="Çözücü Şişesi">5</button>
+        <button type="button" class="hotspot" style="left:74%; top:65%;" data-hs="key" aria-label="Pirinç Anahtar">6</button>
+        <button type="button" class="hotspot" style="left:85%; top:66%;" data-hs="clock" aria-label="Cep Saati">7</button>
       </div>
-      <div class="intro-caption" id="intro-caption">
-        00:40 kesintisinde Haluk Arslan yedek kasa ile usta tezgâhı arasındaki zeminde bulundu. Açık çözücü şişesi deftere doğru sızmış, yırtık not tezgâh dibine düşmüş, anahtar sağda kalmış, cep saati 23:15'te durmuştu.
+
+      <div class="scene-readout" id="scene-readout" aria-live="polite">
+        <strong id="readout-title">Eşya İncelemesi</strong>
+        <span id="readout-desc">Yukarıdaki numaralı noktalara tıkla veya dokun; ne olduğunu burada göreceksin.</span>
       </div>
+
       <div class="intro-actions">
-        <button id="btn-intro-skip" type="button">Atla</button>
-        <button id="btn-intro-start" class="primary" type="button">Soruşturmaya Başla</button>
+        <span class="muted" id="intro-hint">İpucu: Klavye ile Tab → Enter veya Esc kullanabilirsin.</span>
+        <div class="controls">
+          <button id="btn-intro-skip" type="button">Atla</button>
+          <button id="btn-intro-start" class="primary" type="button">Soruşturmaya Başla</button>
+        </div>
       </div>
     </div>
   </div>
@@ -338,7 +315,7 @@
     <header>
       <div class="title">
         <h1 id="t-title">Dosya #01: Kapanan Atölye</h1>
-        <p id="t-sub">Noir Mantık PWA • Maktul: Haluk Arslan • Olay Yeri Açılışı</p>
+        <p id="t-sub">Noir Mantık PWA • Maktul: Haluk Arslan • Sinematik Olay Yeri</p>
       </div>
       <div class="controls">
         <button id="btn-intro" type="button">Girişi İzle</button>
@@ -434,15 +411,39 @@
       note: [430, 250]
     };
 
+    const HOTSPOTS = {
+      tr: {
+        body: { title: "1 • Maktul: Haluk Arslan", desc: "Atölye sahibi ve baş saatçi (58). Gece bekçisi 00:40 kesintisinde kasanın önünde hareketsiz buldu." },
+        safe: { title: "2 • Yedek Kasa (Açık)", desc: "Kasa kapağı aralık bırakılmış; içerideki eski hesap defteri dışarı alınıp tezgâha konmuş." },
+        note: { title: "3 • Yırtık Teslim Fişi", desc: "Yerdeki notta 'Kapanıştan önce teslim al' yazıyor; tarih damgası o geceye ait." },
+        ledger: { title: "4 • Açık Hesap Defteri", desc: "İki satır silinmiş; çözücü lekesinin altında 'Yedek Kasa — Kerem' kaydı seçiliyor." },
+        solvent: { title: "5 • Devrilen Çözücü Şişesi", desc: "Kapağı açık izopropil şişesi deftere doğru akmış; ağız kısmında atölye eldiveni lifi var." },
+        key: { title: "6 • Pirinç Anahtar", desc: "Yağsız pirinç anahtar yalnızca usta tezgâhının alt gözünü açıyor; bekçi anahtarlığında yok." },
+        clock: { title: "7 • Cep Saati (23:15)", desc: "00:40 kesintisinden önce, 23:15'te durmuş görünüyor; ancak akrep ve yelkovan dışarıdan sıkıştırılmış." }
+      },
+      en: {
+        body: { title: "1 • Victim: Haluk Arslan", desc: "Workshop owner and master watchmaker (58). Found motionless by the safe during the 00:40 power outage." },
+        safe: { title: "2 • Reserve Safe (Open)", desc: "Left ajar; the old ledger inside was taken out and placed on the bench." },
+        note: { title: "3 • Torn Delivery Slip", desc: "Reads 'Collect before closing'; timestamped for that same night." },
+        ledger: { title: "4 • Open Ledger", desc: "Two lines erased; beneath the solvent stain, 'Reserve Safe — Kerem' is visible." },
+        solvent: { title: "5 • Spilled Solvent Bottle", desc: "Uncapped isopropyl bottle leaking toward the ledger; workshop glove fibers found on the rim." },
+        key: { title: "6 • Brass Key", desc: "Unoiled brass key that only opens the master bench drawer; not on the guard's ring." },
+        clock: { title: "7 • Pocket Watch (23:15)", desc: "Stopped at 23:15—before the 00:40 outage—with hands pinched manually." }
+      }
+    };
+
     const DATA = {
       tr: {
         title: "Dosya #01: Kapanan Atölye",
-        sub: "Noir Mantık PWA • Maktul: Haluk Arslan • Olay Yeri Açılışı",
+        sub: "Noir Mantık PWA • Maktul: Haluk Arslan • Sinematik Olay Yeri",
         introBtn: "Girişi İzle",
-        introTag: "DOSYA #01 // 00:40 OLAY YERİ KROKİSİ",
+        introTag: "DOSYA #01 // 00:40 OLAY YERİ İNCELEMESİ",
         introVictim: "MAKTUL: HALUK ARSLAN (ATÖLYE SAHİBİ)",
         introTitle: "Atölye Kapanmadan Hemen Önce",
-        introCaption: "00:40 kesintisinde Haluk Arslan yedek kasa ile usta tezgâhı arasındaki zeminde bulundu. Açık çözücü şişesi deftere doğru sızmış, yırtık not tezgâh dibine düşmüş, anahtar sağda kalmış, cep saati 23:15'te durmuştu.",
+        introStory: "<strong>Maktul:</strong> Haluk Arslan (58), atölyenin sahibi ve baş saatçi. <strong>Nasıl bulundu:</strong> 00:40'ta şalterler inince gece bekçisi Mert Yalçın fenerle içeri girdi; yedek kasa kapağını açık, Haluk Arslan'ı ise kasanın önünde hareketsiz halde buldu. Resimdeki numaralı noktalara dokunarak eşyaları incele.",
+        introHint: "İpucu: Klavye ile Tab → Enter veya Esc kullanabilirsin.",
+        readoutTitle: "Eşya İncelemesi",
+        readoutDesc: "Yukarıdaki numaralı noktalara tıkla veya dokun; ne olduğunu burada göreceksin.",
         introSkip: "Atla",
         introStart: "Soruşturmaya Başla",
         solo: "Solo",
@@ -487,12 +488,15 @@
       },
       en: {
         title: "Case #01: The Closed Workshop",
-        sub: "Noir Logic PWA • Victim: Haluk Arslan • Crime Scene Intro",
+        sub: "Noir Logic PWA • Victim: Haluk Arslan • Cinematic Crime Scene",
         introBtn: "Watch Intro",
-        introTag: "CASE #01 // 00:40 CRIME SCENE LAYOUT",
+        introTag: "CASE #01 // 00:40 CRIME SCENE INSPECTION",
         introVictim: "VICTIM: HALUK ARSLAN (WORKSHOP OWNER)",
         introTitle: "Just Before the Workshop Closed",
-        introCaption: "At the 00:40 outage, Haluk Arslan was found between the reserve safe and master bench. Solvent leaked toward the ledger, the torn note lay by the bench, the key stayed right, and the watch read 23:15.",
+        introStory: "<strong>Victim:</strong> Haluk Arslan (58), workshop owner and master watchmaker. <strong>How he was found:</strong> When power dropped at 00:40, night guard Mert Yalçın entered with a flashlight and found the reserve safe ajar with Haluk Arslan motionless on the floor. Tap the numbered markers to inspect the items.",
+        introHint: "Tip: Use Tab → Enter or Esc on keyboard.",
+        readoutTitle: "Item Inspection",
+        readoutDesc: "Click or tap any numbered marker on the photo to see what it is.",
         introSkip: "Skip",
         introStart: "Start Investigation",
         solo: "Solo",
@@ -553,6 +557,7 @@
 
     let linkMode = false;
     let pendingFrom = null;
+    let activeHotspot = null;
     let state = loadState();
 
     function loadState() {
@@ -575,13 +580,25 @@
       try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
     }
 
-    function openIntro(forceReplay = false) {
-      const overlay = document.getElementById("intro-overlay");
-      if (!forceReplay && state.introSeen) {
-        overlay.hidden = true;
-        return;
+    function updateHotspotReadout() {
+      const d = DATA[state.lang];
+      const titleEl = document.getElementById("readout-title");
+      const descEl = document.getElementById("readout-desc");
+      if (activeHotspot && HOTSPOTS[state.lang][activeHotspot]) {
+        titleEl.textContent = HOTSPOTS[state.lang][activeHotspot].title;
+        descEl.textContent = HOTSPOTS[state.lang][activeHotspot].desc;
+      } else {
+        titleEl.textContent = d.readoutTitle;
+        descEl.textContent = d.readoutDesc;
       }
-      overlay.hidden = false;
+      document.querySelectorAll(".hotspot").forEach((b) => {
+        b.classList.toggle("active", b.dataset.hs === activeHotspot);
+      });
+    }
+
+    function openIntro() {
+      document.getElementById("intro-overlay").hidden = false;
+      updateHotspotReadout();
       document.getElementById("btn-intro-start").focus();
     }
 
@@ -654,7 +671,8 @@
       document.getElementById("intro-tag").textContent = d.introTag;
       document.getElementById("intro-victim").textContent = d.introVictim;
       document.getElementById("intro-title").textContent = d.introTitle;
-      document.getElementById("intro-caption").textContent = d.introCaption;
+      document.getElementById("intro-story").innerHTML = d.introStory;
+      document.getElementById("intro-hint").textContent = d.introHint;
       document.getElementById("btn-intro-skip").textContent = d.introSkip;
       document.getElementById("btn-intro-start").textContent = d.introStart;
       document.getElementById("btn-solo").textContent = d.solo;
@@ -670,6 +688,7 @@
       document.getElementById("t-suspect-lbl").textContent = d.suspectLbl;
       document.getElementById("t-evidence-lbl").textContent = d.evidenceLbl;
       document.getElementById("btn-accuse").textContent = d.accuseBtn;
+      updateHotspotReadout();
 
       const linkBtn = document.getElementById("btn-link-mode");
       linkBtn.classList.toggle("active", linkMode);
@@ -742,6 +761,13 @@
       }
     }
 
+    document.querySelectorAll(".hotspot").forEach((btn) => {
+      const show = () => { activeHotspot = btn.dataset.hs; updateHotspotReadout(); };
+      btn.addEventListener("click", show);
+      btn.addEventListener("mouseenter", show);
+      btn.addEventListener("focus", show);
+    });
+
     document.querySelectorAll(".node").forEach((n) => {
       n.addEventListener("click", () => handleNodeAction(n.dataset.id));
       n.addEventListener("keydown", (e) => {
@@ -752,7 +778,7 @@
       });
     });
 
-    document.getElementById("btn-intro").addEventListener("click", () => openIntro(true));
+    document.getElementById("btn-intro").addEventListener("click", openIntro);
     document.getElementById("btn-intro-skip").addEventListener("click", closeIntro);
     document.getElementById("btn-intro-start").addEventListener("click", closeIntro);
     window.addEventListener("keydown", (e) => {
@@ -779,9 +805,10 @@
     document.getElementById("btn-reset").addEventListener("click", () => {
       state = defaultState();
       pendingFrom = null;
+      activeHotspot = null;
       saveState();
       render();
-      openIntro(true);
+      openIntro();
     });
 
     document.getElementById("suspect-select").addEventListener("change", (e) => { state.suspect = e.target.value; saveState(); });
@@ -815,7 +842,7 @@
     }
 
     render();
-    openIntro(false);
+    openIntro();
   </script>
 </body>
 </html>
