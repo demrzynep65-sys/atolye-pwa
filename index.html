@@ -126,11 +126,11 @@
       color: var(--text);
       border: 1px solid var(--accent);
       border-radius: 14px;
-      max-width: 480px;
+      max-width: 520px;
       width: calc(100% - 24px);
       padding: 18px;
     }
-    dialog::backdrop { background: rgba(2, 6, 14, 0.78); }
+    dialog::backdrop { background: rgba(2, 6, 14, 0.82); }
     .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 14px; }
     .muted { color: var(--muted); font-size: 0.84rem; margin: 0; }
     .chips { display: flex; flex-wrap: wrap; gap: 6px; }
@@ -142,16 +142,130 @@
       background: #081222;
       color: var(--muted);
     }
+
+    /* Olay Yeri Açılış Katmanı */
+    .intro-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 40;
+      background: radial-gradient(circle at center, #0a192f 0%, #03070e 78%);
+      display: grid;
+      place-items: center;
+      padding: 18px;
+    }
+    .intro-overlay[hidden] { display: none; }
+    .intro-card {
+      width: min(720px, 100%);
+      background: rgba(11, 20, 36, 0.96);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+      display: grid;
+      gap: 12px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+    }
+    .intro-tag {
+      font-size: 0.78rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--accent);
+      opacity: 0;
+      animation: fadeIn 0.6s ease forwards;
+    }
+    .scene-lamp {
+      transform-origin: 320px 44px;
+      animation: lampFlicker 3.2s ease-in-out infinite;
+    }
+    .scan-ring {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: pulseRing 2.1s ease-out infinite;
+    }
+    .spill-line {
+      stroke-dasharray: 120;
+      stroke-dashoffset: 120;
+      animation: drawSpill 1.8s ease-out 0.6s forwards;
+    }
+    .intro-caption {
+      border-left: 3px solid var(--accent-2);
+      padding: 8px 12px;
+      background: #071120;
+      border-radius: 0 10px 10px 0;
+      font-size: 0.92rem;
+      line-height: 1.45;
+      opacity: 0;
+      animation: fadeIn 0.8s ease 0.7s forwards;
+    }
+    .intro-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      opacity: 0;
+      animation: fadeIn 0.6s ease 1.2s forwards;
+    }
+    @keyframes fadeIn { to { opacity: 1; } }
+    @keyframes lampFlicker {
+      0%, 16%, 20%, 54%, 58%, 100% { opacity: 1; }
+      18%, 56% { opacity: 0.22; }
+    }
+    @keyframes pulseRing {
+      0% { transform: scale(0.75); opacity: 0.95; }
+      100% { transform: scale(1.65); opacity: 0; }
+    }
+    @keyframes drawSpill {
+      to { stroke-dashoffset: 0; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .intro-tag, .intro-caption, .intro-actions, .scene-lamp, .scan-ring, .spill-line {
+        animation: none !important;
+        opacity: 1 !important;
+        stroke-dashoffset: 0 !important;
+      }
+    }
   </style>
 </head>
 <body>
+  <div id="intro-overlay" class="intro-overlay" role="dialog" aria-modal="true" aria-labelledby="intro-title" hidden>
+    <div class="intro-card">
+      <div class="intro-tag" id="intro-tag">DOSYA #01 // 00:40 ELEKTRİK KESİNTİSİ</div>
+      <h2 id="intro-title" style="margin:0; font-size:1.15rem;">Atölye Kapanmadan Hemen Önce</h2>
+      <div class="board-wrap">
+        <svg viewBox="0 0 640 250" role="img" aria-label="Crime scene opening">
+          <rect x="30" y="24" width="580" height="202" rx="10" fill="#060f1d" stroke="#1e3a5f" />
+          <line x1="30" y1="168" x2="610" y2="168" stroke="#17304d" />
+          <g class="scene-lamp">
+            <line x1="320" y1="24" x2="320" y2="66" stroke="#8ea8c3" stroke-width="2" />
+            <polygon points="296,66 344,66 360,92 280,92" fill="#132c4a" stroke="#5eead4" stroke-width="1.5" />
+            <polygon points="280,92 360,92 435,168 205,168" fill="#38bdf8" opacity="0.11" />
+          </g>
+          <path class="spill-line" d="M 248 164 Q 300 176 355 165" fill="none" stroke="#5eead4" stroke-width="3" stroke-linecap="round" />
+          <circle cx="240" cy="160" r="10" fill="#0d2038" stroke="#5eead4" stroke-width="2" />
+          <circle class="scan-ring" cx="240" cy="160" r="14" fill="none" stroke="#5eead4" stroke-width="2" />
+          <rect x="360" y="144" width="66" height="24" rx="4" fill="#0d2038" stroke="#38bdf8" stroke-width="1.5" />
+          <circle class="scan-ring" cx="393" cy="156" r="16" fill="none" stroke="#38bdf8" stroke-width="1.8" />
+          <text x="240" y="198" fill="#8ea8c3" font-size="11" text-anchor="middle">ÇÖZÜCÜ</text>
+          <text x="393" y="198" fill="#8ea8c3" font-size="11" text-anchor="middle">DEFTER</text>
+          <text x="528" y="64" fill="#5eead4" font-size="11" text-anchor="end">SAAT: 23:15 (DURMUŞ)</text>
+        </svg>
+      </div>
+      <div class="intro-caption" id="intro-caption">
+        00:40'ta şalterler indi. Masa lambası sönerken açık bir çözücü şişesi defterin kenarına devrildi; yine de cep saati 23:15'te durmuştu.
+      </div>
+      <div class="intro-actions">
+        <button id="btn-intro-skip" type="button">Atla</button>
+        <button id="btn-intro-start" class="primary" type="button">Soruşturmaya Başla</button>
+      </div>
+    </div>
+  </div>
+
   <div class="app">
     <header>
       <div class="title">
         <h1 id="t-title">Dosya #01: Kapanan Atölye</h1>
-        <p id="t-sub">Noir Mantık PWA • Adım 1 (Çapraz Sorgu &amp; Bağlantı)</p>
+        <p id="t-sub">Noir Mantık PWA • Adım 1.5 (Olay Yeri Açılışı)</p>
       </div>
       <div class="controls">
+        <button id="btn-intro" type="button">Girişi İzle</button>
         <button id="btn-solo" class="active" type="button">Solo</button>
         <button id="btn-group" type="button">Grup (Pass &amp; Play)</button>
         <button id="btn-lang" type="button">EN</button>
@@ -247,7 +361,13 @@
     const DATA = {
       tr: {
         title: "Dosya #01: Kapanan Atölye",
-        sub: "Noir Mantık PWA • Adım 1 (Çapraz Sorgu & Bağlantı)",
+        sub: "Noir Mantık PWA • Adım 1.5 (Olay Yeri Açılışı)",
+        introBtn: "Girişi İzle",
+        introTag: "DOSYA #01 // 00:40 ELEKTRİK KESİNTİSİ",
+        introTitle: "Atölye Kapanmadan Hemen Önce",
+        introCaption: "00:40'ta şalterler indi. Masa lambası sönerken açık bir çözücü şişesi defterin kenarına devrildi; yine de cep saati 23:15'te durmuştu.",
+        introSkip: "Atla",
+        introStart: "Soruşturmaya Başla",
         solo: "Solo",
         group: "Grup (Pass & Play)",
         langBtn: "EN",
@@ -290,7 +410,13 @@
       },
       en: {
         title: "Case #01: The Closed Workshop",
-        sub: "Noir Logic PWA • Step 1 (Cross-Exam & Links)",
+        sub: "Noir Logic PWA • Step 1.5 (Crime Scene Intro)",
+        introBtn: "Watch Intro",
+        introTag: "CASE #01 // 00:40 POWER OUTAGE",
+        introTitle: "Just Before the Workshop Closed",
+        introCaption: "Breakers dropped at 00:40. As the lamp flickered out, an uncapped solvent bottle tipped beside the ledger—yet the pocket watch read 23:15.",
+        introSkip: "Skip",
+        introStart: "Start Investigation",
         solo: "Solo",
         group: "Group (Pass & Play)",
         langBtn: "TR",
@@ -339,6 +465,7 @@
       lang: "tr",
       mode: "solo",
       player: 1,
+      introSeen: false,
       inspected: [],
       links: [],
       suspect: "",
@@ -368,6 +495,22 @@
 
     function saveState() {
       try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch {}
+    }
+
+    function openIntro(forceReplay = false) {
+      const overlay = document.getElementById("intro-overlay");
+      if (!forceReplay && state.introSeen) {
+        overlay.hidden = true;
+        return;
+      }
+      overlay.hidden = false;
+      document.getElementById("btn-intro-start").focus();
+    }
+
+    function closeIntro() {
+      state.introSeen = true;
+      saveState();
+      document.getElementById("intro-overlay").hidden = true;
     }
 
     function hasKeyLink() {
@@ -429,6 +572,12 @@
       document.documentElement.lang = state.lang;
       document.getElementById("t-title").textContent = d.title;
       document.getElementById("t-sub").textContent = d.sub;
+      document.getElementById("btn-intro").textContent = d.introBtn;
+      document.getElementById("intro-tag").textContent = d.introTag;
+      document.getElementById("intro-title").textContent = d.introTitle;
+      document.getElementById("intro-caption").textContent = d.introCaption;
+      document.getElementById("btn-intro-skip").textContent = d.introSkip;
+      document.getElementById("btn-intro-start").textContent = d.introStart;
       document.getElementById("btn-solo").textContent = d.solo;
       document.getElementById("btn-group").textContent = d.group;
       document.getElementById("btn-lang").textContent = d.langBtn;
@@ -524,6 +673,15 @@
       });
     });
 
+    document.getElementById("btn-intro").addEventListener("click", () => openIntro(true));
+    document.getElementById("btn-intro-skip").addEventListener("click", closeIntro);
+    document.getElementById("btn-intro-start").addEventListener("click", closeIntro);
+    window.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && !document.getElementById("intro-overlay").hidden) {
+        closeIntro();
+      }
+    });
+
     document.getElementById("btn-link-mode").addEventListener("click", () => {
       linkMode = !linkMode;
       pendingFrom = null;
@@ -544,6 +702,7 @@
       pendingFrom = null;
       saveState();
       render();
+      openIntro(true);
     });
 
     document.getElementById("suspect-select").addEventListener("change", (e) => { state.suspect = e.target.value; saveState(); });
@@ -577,6 +736,7 @@
     }
 
     render();
+    openIntro(false);
   </script>
 </body>
 </html>
