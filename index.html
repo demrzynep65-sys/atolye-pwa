@@ -14,7 +14,6 @@
       --ink: #eef1f5;
       --muted: #9aa6b8;
       --ok: #38b27b;
-      --crimson: #c93838;
     }
 
     * { box-sizing: border-box; }
@@ -73,16 +72,16 @@
       border-radius: 12px;
       border: 1px solid rgba(255, 255, 255, 0.14);
       box-shadow: 0 24px 60px rgba(0, 0, 0, 0.75);
-      background: #05070a;
+      background: #040507;
+      perspective: 1800px;
     }
 
-    /* Master Kilit Kuralı: üst-sol kehribar ışık, sağ-alt arduvaz gölge */
     .stage-wrap::after {
       content: "";
       position: absolute;
       inset: 0;
       pointer-events: none;
-      z-index: 30;
+      z-index: 40;
       background:
         radial-gradient(circle at 12% 10%, rgba(235, 166, 74, 0.14), transparent 44%),
         linear-gradient(135deg, transparent 54%, rgba(9, 15, 26, 0.74) 100%);
@@ -94,77 +93,85 @@
       width: 100%;
       height: 100%;
       object-fit: cover;
-      transition: opacity 0.55s ease, transform 1.4s cubic-bezier(0.22, 1, 0.36, 1);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 1.4s ease, transform 3.4s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
-    .plate.cinema-zoom {
-      transform: scale(1.03);
-    }
-
-    .hidden-plate { opacity: 0; pointer-events: none; }
-
-    /* Sinema Kapı Açılış Katmanı */
-    .door-layer {
-      position: absolute;
-      inset: 0;
-      z-index: 22;
-      transform-origin: 18% center;
-      transform: perspective(1500px) rotateY(0deg) scale(1);
+    .plate.active-plate {
       opacity: 1;
-      transition: transform 1.85s cubic-bezier(0.22, 1, 0.36, 1), opacity 1.1s ease 0.45s;
     }
 
-    .door-layer.instant-hide {
-      transition: none;
-      opacity: 0;
-      pointer-events: none;
+    .plate.scene-reveal {
+      opacity: 1;
+      transform: scale(1.04);
     }
 
-    .door-layer.open {
-      transform: perspective(1500px) rotateY(-78deg) scale(1.08);
-      opacity: 0;
-      pointer-events: none;
+    .hidden-layer {
+      opacity: 0 !important;
+      pointer-events: none !important;
     }
 
-    .door-vignette {
+    /* Ağır Çekim Kapı Sahnesi */
+    .door-stage {
       position: absolute;
       inset: 0;
-      z-index: 23;
-      pointer-events: none;
-      background: linear-gradient(90deg, rgba(4, 6, 10, 0.65) 0%, transparent 28%, transparent 78%, rgba(4, 6, 10, 0.55) 100%);
-      transition: opacity 0.9s ease;
+      z-index: 25;
+      background: #030406;
+      overflow: hidden;
+      transition: opacity 1.2s ease;
     }
 
-    .door-vignette.hidden-plate { opacity: 0; }
+    .door-panel {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transform-origin: 18% 50%;
+      transform: rotateY(0deg) scale(1);
+      box-shadow: 24px 0 60px rgba(0, 0, 0, 0.9);
+      transition: transform 3.2s cubic-bezier(0.16, 1, 0.3, 1), filter 2.8s ease;
+    }
 
-    /* Sinema Letterbox Çubukları */
+    .door-stage.swinging .door-panel {
+      transform: rotateY(-74deg) translateX(-6%) scale(1.06);
+      filter: brightness(0.45);
+    }
+
+    .door-shadow {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: linear-gradient(90deg, rgba(0, 0, 0, 0.72) 0%, transparent 26%, transparent 74%, rgba(0, 0, 0, 0.65) 100%);
+    }
+
     .cinema-bars {
       position: absolute;
       inset: 0;
-      z-index: 28;
+      z-index: 32;
       pointer-events: none;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      transition: opacity 0.7s ease;
     }
 
     .cinema-bars::before,
     .cinema-bars::after {
       content: "";
-      height: 11%;
-      background: #030406;
-      transition: height 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+      position: absolute;
+      left: 0;
+      right: 0;
+      height: 12%;
+      background: #020304;
+      transition: transform 1.2s ease;
     }
 
-    .cinema-bars.done::before,
-    .cinema-bars.done::after {
-      height: 0%;
-    }
+    .cinema-bars::before { top: 0; transform: translateY(0); }
+    .cinema-bars::after { bottom: 0; transform: translateY(0); }
+    .cinema-bars.bars-out::before { transform: translateY(-100%); }
+    .cinema-bars.bars-out::after { transform: translateY(100%); }
 
     .hotspot {
       position: absolute;
-      z-index: 26;
+      z-index: 28;
       width: 34px;
       height: 34px;
       margin: -17px 0 0 -17px;
@@ -182,13 +189,13 @@
       border-color: var(--ok);
     }
 
-    /* Sorgu Odası: Şüpheliyi arka sandalyeye oturtma ve masa ön kenarı maskesi */
     .suspect-layer {
       position: absolute;
       inset: 0;
       z-index: 12;
       pointer-events: none;
       overflow: hidden;
+      transition: opacity 0.4s ease;
     }
 
     .suspect-bust {
@@ -210,7 +217,6 @@
         radial-gradient(ellipse 66% 74% at 50% 46%, #000 56%, rgba(0, 0, 0, 0.5) 80%, transparent 100%);
       mask-composite: intersect;
       filter: contrast(1.08) sepia(0.16) hue-rotate(-8deg) brightness(0.92);
-      transition: left 0.35s ease, top 0.35s ease, transform 0.35s ease, opacity 0.25s ease;
     }
 
     .desk-occlusion {
@@ -218,16 +224,10 @@
       inset: 0;
       z-index: 14;
       pointer-events: none;
-      background: linear-gradient(
-        to top,
-        rgba(8, 11, 16, 0.96) 0%,
-        rgba(12, 16, 22, 0.72) 24%,
-        transparent 44%
-      );
+      background: linear-gradient(to top, rgba(8, 11, 16, 0.96) 0%, rgba(12, 16, 22, 0.72) 24%, transparent 44%);
       clip-path: polygon(25% 63%, 68% 58%, 84% 88%, 22% 100%);
     }
 
-    /* Pano Katmanı */
     .board-strings, .board-cards {
       position: absolute;
       inset: 0;
@@ -235,6 +235,7 @@
       height: 100%;
       z-index: 16;
       pointer-events: none;
+      transition: opacity 0.4s ease;
     }
 
     .pin-card {
@@ -249,7 +250,6 @@
       pointer-events: auto;
     }
 
-    /* Laboratuvar Parmak İzi / Tozlama */
     .lab-overlay {
       position: absolute;
       inset: 0;
@@ -259,6 +259,7 @@
       justify-content: space-between;
       padding: 16px;
       background: rgba(5, 9, 14, 0.52);
+      transition: opacity 0.4s ease;
     }
 
     .lab-toolbar {
@@ -281,21 +282,8 @@
       border: 1px solid rgba(226, 154, 59, 0.35);
     }
 
-    .lab-canvas-wrap img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      filter: contrast(1.12) saturate(0.75);
-    }
-
-    #printCanvas {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      cursor: crosshair;
-      touch-action: none;
-    }
+    .lab-canvas-wrap img { width: 100%; height: 100%; object-fit: cover; filter: contrast(1.12) saturate(0.75); }
+    #printCanvas { position: absolute; inset: 0; width: 100%; height: 100%; cursor: crosshair; touch-action: none; }
 
     .hud-drawer {
       width: min(1280px, 100%);
@@ -323,27 +311,11 @@
     }
 
     .macro-modal.open { display: grid; }
-
-    .macro-card {
-      width: min(920px, 100%);
-      background: #0d1219;
-      border: 1px solid rgba(226, 154, 59, 0.4);
-      border-radius: 12px;
-      overflow: hidden;
-    }
-
+    .macro-card { width: min(920px, 100%); background: #0d1219; border: 1px solid rgba(226, 154, 59, 0.4); border-radius: 12px; overflow: hidden; }
     .macro-view { position: relative; aspect-ratio: 16 / 9; overflow: hidden; }
     .macro-view img { width: 100%; height: 100%; object-fit: cover; transition: filter 0.3s ease; }
     .macro-view.uv-active img { filter: hue-rotate(195deg) saturate(2.1) contrast(1.35) brightness(0.82); }
-
-    .macro-bar {
-      padding: 10px 14px;
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-    }
+    .macro-bar { padding: 10px 14px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; }
   </style>
 </head>
 <body>
@@ -360,38 +332,36 @@
   </header>
 
   <main class="stage-wrap" id="stage">
-    <!-- Sabit Zemin Katmanları -->
     <img id="plate-scene" class="plate" src="./scene-intro.jpeg" alt="Olay Yeri" />
-    <img id="plate-office" class="plate hidden-plate" src="./scence-office.jpeg" alt="Ofis Girişi" />
-    <img id="plate-board" class="plate hidden-plate" src="./image_7d4fe9.jpg" alt="Mantar Pano" />
-    <img id="plate-interrogation" class="plate hidden-plate" src="./scene-interrogation.jpeg" alt="Sorgu Odası" />
-    <img id="plate-autopsy" class="plate hidden-plate" src="./scene-autopsy.jpeg" alt="Otopsi" />
-    <img id="plate-lab" class="plate hidden-plate" src="./scene-lab.jpeg" alt="Laboratuvar" />
+    <img id="plate-office" class="plate" src="./scence-office.jpeg" alt="Ofis Girişi" />
+    <img id="plate-board" class="plate" src="./image_7d4fe9.jpg" alt="Mantar Pano" />
+    <img id="plate-interrogation" class="plate" src="./scene-interrogation.jpeg" alt="Sorgu Odası" />
+    <img id="plate-autopsy" class="plate" src="./scene-autopsy.jpeg" alt="Otopsi" />
+    <img id="plate-lab" class="plate" src="./scene-lab.jpeg" alt="Laboratuvar" />
 
-    <!-- Otomatik Sinema Kapı Katmanı -->
-    <img id="doorLayer" class="plate door-layer" src="./scene-intro-entry.jpeg" alt="Giriş Kapısı" />
-    <div id="doorVignette" class="door-vignette"></div>
+    <!-- Ağır Çekim Kapı Katmanı -->
+    <div id="doorStage" class="door-stage">
+      <img class="door-panel" src="./scene-intro-entry.jpeg" alt="Atölye Kapısı" />
+      <div class="door-shadow"></div>
+    </div>
     <div id="cinemaBars" class="cinema-bars"></div>
 
-    <!-- Sorgu Şüpheli Büstü + Masa Ön Kenarı Maskesi -->
-    <div id="suspectLayer" class="suspect-layer hidden-plate">
+    <div id="suspectLayer" class="suspect-layer hidden-layer">
       <img id="suspectBust" class="suspect-bust" src="./suspect-mert.png" alt="Şüpheli" />
       <div class="desk-occlusion"></div>
     </div>
 
-    <!-- Pano Katmanı -->
-    <svg id="boardStrings" class="board-strings hidden-plate" viewBox="0 0 1280 720">
+    <svg id="boardStrings" class="board-strings hidden-layer" viewBox="0 0 1280 720">
       <line x1="340" y1="260" x2="640" y2="210" stroke="#c93838" stroke-width="3" />
       <line x1="640" y1="210" x2="940" y2="330" stroke="#c93838" stroke-width="3" />
     </svg>
-    <div id="boardCards" class="board-cards hidden-plate">
+    <div id="boardCards" class="board-cards hidden-layer">
       <div class="pin-card" style="left: 18%; top: 28%;"><strong>00:40 Saat</strong><br/>Duvar saati ve kasa kilidi aynı zaman diliminde.</div>
       <div class="pin-card" style="left: 44%; top: 20%;"><strong>Çözücü İzleri</strong><br/>Şişe boynu makrosu lab raporuyla çaprazlanacak.</div>
       <div class="pin-card" style="left: 69%; top: 38%;"><strong>Teslim Fişi</strong><br/>No. 4018 yırtık fiş UV altında kontrol edilmeli.</div>
     </div>
 
-    <!-- Laboratuvar: Delil Toplama & Parmak İzi Ekleme/Tozlama -->
-    <div id="labOverlay" class="lab-overlay hidden-plate">
+    <div id="labOverlay" class="lab-overlay hidden-layer">
       <div class="lab-toolbar">
         <strong>Delil Kiti:</strong>
         <select id="labEvidenceSelect">
@@ -410,8 +380,7 @@
       </div>
     </div>
 
-    <!-- Olay Yeri Hotspot'ları -->
-    <div id="hotspots" class="hidden-plate">
+    <div id="hotspots" class="hidden-layer">
       <button class="hotspot" style="left: 67%; top: 77%;" data-evidence="solvent" title="Çözücü Şişesi">1</button>
       <button class="hotspot" style="left: 59%; top: 41%;" data-evidence="safe" title="Duvar Kasası">2</button>
       <button class="hotspot" style="left: 66%; top: 89%;" data-evidence="note" title="Yırtık Fiş">3</button>
@@ -420,11 +389,11 @@
 
   <section class="hud-drawer">
     <div>
-      <strong id="hudTitle">Sinema Açılışı // 00:40</strong>
-      <div class="hud-meta" id="hudDesc">Kapı otomatik açılıyor ve kamera olay yerine iniyor...</div>
+      <strong id="hudTitle">Kapı Önü // 00:40</strong>
+      <div class="hud-meta" id="hudDesc">Atölye kapısı ağır çekim açılmak üzere...</div>
     </div>
     <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
-      <button id="replayCinemaBtn" class="primary">Sinema Sahnesini Tekrar İzle</button>
+      <button id="replayCinemaBtn" class="primary">Kapı Sahnesini Tekrar İzle</button>
       <div id="suspectControls" style="display:none; gap:6px;">
         <button data-suspect="suspect-mert.png" class="active">Mert</button>
         <button data-suspect="suspect-kerem.png">Kerem</button>
@@ -481,19 +450,21 @@
     };
 
     const collected = new Set();
-    let cinemaTimer = null;
-    let cinemaDone = false;
+    const timers = [];
+    let cinemaFinished = false;
     let currentEvidence = 'solvent';
     let currentSuspect = 'suspect-mert.png';
     let labMode = 'dust';
 
-    const doorLayer = document.getElementById('doorLayer');
-    const doorVignette = document.getElementById('doorVignette');
+    const doorStage = document.getElementById('doorStage');
     const cinemaBars = document.getElementById('cinemaBars');
     const hotspots = document.getElementById('hotspots');
-    const labOverlay = document.getElementById('labOverlay');
     const suspectBust = document.getElementById('suspectBust');
     const navButtons = [...document.querySelectorAll('#sceneNav button')];
+
+    function clearTimers() {
+      while (timers.length) clearTimeout(timers.pop());
+    }
 
     function applySuspect(file) {
       currentSuspect = file;
@@ -504,72 +475,89 @@
       suspectBust.style.transform = `translate(-50%, -50%) scale(${pose.scale})`;
     }
 
-    function playIntroCinema() {
-      clearTimeout(cinemaTimer);
-      cinemaDone = false;
-      setScene('scene', { skipDoorHide: true });
-
-      hotspots.classList.add('hidden-plate');
-      plates.scene.classList.remove('cinema-zoom');
-      cinemaBars.classList.remove('done');
-      doorLayer.classList.remove('instant-hide', 'open');
-      doorVignette.classList.remove('hidden-plate');
-
-      document.getElementById('hudTitle').textContent = 'Sinema Açılışı // 00:40';
-      document.getElementById('hudDesc').textContent = 'Kapı otomatik açılıyor ve kamera olay yerine iniyor...';
-
-      requestAnimationFrame(() => {
-        requestAnimationFrame(() => {
-          doorLayer.classList.add('open');
-          doorVignette.classList.add('hidden-plate');
-          plates.scene.classList.add('cinema-zoom');
-        });
+    function showPlateOnly(key) {
+      Object.entries(plates).forEach(([k, el]) => {
+        el.classList.toggle('active-plate', k === key);
+        if (k !== key) el.classList.remove('scene-reveal');
       });
+    }
 
-      cinemaTimer = setTimeout(() => {
-        cinemaDone = true;
-        cinemaBars.classList.add('done');
-        doorLayer.classList.add('instant-hide');
-        hotspots.classList.remove('hidden-plate');
+    function playSlowDoorCinema() {
+      clearTimers();
+      cinemaFinished = false;
+
+      navButtons.forEach((b) => b.classList.toggle('active', b.dataset.scene === 'scene'));
+      showPlateOnly('scene');
+      plates.scene.classList.remove('scene-reveal');
+
+      hotspots.classList.add('hidden-layer');
+      document.getElementById('suspectLayer').classList.add('hidden-layer');
+      document.getElementById('suspectControls').style.display = 'none';
+      document.getElementById('boardStrings').classList.add('hidden-layer');
+      document.getElementById('boardCards').classList.add('hidden-layer');
+      document.getElementById('labOverlay').classList.add('hidden-layer');
+
+      cinemaBars.classList.remove('bars-out');
+      doorStage.style.transition = 'none';
+      doorStage.classList.remove('swinging', 'hidden-layer');
+      doorStage.style.opacity = '1';
+      void doorStage.offsetWidth;
+      doorStage.style.transition = 'opacity 1.2s ease';
+
+      document.getElementById('hudTitle').textContent = 'Kapı Önü // 00:40';
+      document.getElementById('hudDesc').textContent = 'Kapı kapalı... ağır çekim açılış başlıyor.';
+
+      timers.push(setTimeout(() => {
+        doorStage.classList.add('swinging');
+        document.getElementById('hudDesc').textContent = 'Menteşe aralanıyor, olay yeri görünür oluyor...';
+      }, 1300));
+
+      timers.push(setTimeout(() => {
+        plates.scene.classList.add('scene-reveal');
+        doorStage.style.opacity = '0';
+      }, 3300));
+
+      timers.push(setTimeout(() => {
+        doorStage.classList.add('hidden-layer');
+        cinemaBars.classList.add('bars-out');
+        cinemaFinished = true;
+        hotspots.classList.remove('hidden-layer');
         const [title, desc] = sceneMeta.scene;
         document.getElementById('hudTitle').textContent = title;
         document.getElementById('hudDesc').textContent = desc;
-      }, 2100);
+      }, 4600));
     }
 
-    function setScene(key, opts = {}) {
-      if (key !== 'scene') {
-        clearTimeout(cinemaTimer);
-        cinemaBars.classList.add('done');
-        doorLayer.classList.add('instant-hide');
-        doorVignette.classList.add('hidden-plate');
-      } else if (!opts.skipDoorHide && cinemaDone) {
-        doorLayer.classList.add('instant-hide');
-        doorVignette.classList.add('hidden-plate');
-        cinemaBars.classList.add('done');
+    function setScene(key) {
+      if (key === 'scene' && !cinemaFinished) {
+        playSlowDoorCinema();
+        return;
       }
 
-      Object.entries(plates).forEach(([k, el]) => el.classList.toggle('hidden-plate', k !== key));
+      clearTimers();
+      doorStage.classList.add('hidden-layer');
+      cinemaBars.classList.add('bars-out');
+      showPlateOnly(key);
       navButtons.forEach((b) => b.classList.toggle('active', b.dataset.scene === key));
 
-      hotspots.classList.toggle('hidden-plate', !(key === 'scene' && cinemaDone));
-      labOverlay.classList.toggle('hidden-plate', key !== 'lab');
+      hotspots.classList.toggle('hidden-layer', key !== 'scene');
+      document.getElementById('labOverlay').classList.toggle('hidden-layer', key !== 'lab');
 
       const isInterrogation = key === 'interrogation';
-      document.getElementById('suspectLayer').classList.toggle('hidden-plate', !isInterrogation);
+      document.getElementById('suspectLayer').classList.toggle('hidden-layer', !isInterrogation);
       document.getElementById('suspectControls').style.display = isInterrogation ? 'flex' : 'none';
       if (isInterrogation) applySuspect(currentSuspect);
 
       const isBoard = key === 'board';
-      document.getElementById('boardStrings').classList.toggle('hidden-plate', !isBoard);
-      document.getElementById('boardCards').classList.toggle('hidden-plate', !isBoard);
+      document.getElementById('boardStrings').classList.toggle('hidden-layer', !isBoard);
+      document.getElementById('boardCards').classList.toggle('hidden-layer', !isBoard);
 
       const [title, desc] = sceneMeta[key];
       document.getElementById('hudTitle').textContent = title;
       document.getElementById('hudDesc').textContent = desc;
     }
 
-    document.getElementById('replayCinemaBtn').addEventListener('click', playIntroCinema);
+    document.getElementById('replayCinemaBtn').addEventListener('click', playSlowDoorCinema);
     navButtons.forEach((btn) => btn.addEventListener('click', () => setScene(btn.dataset.scene)));
 
     document.querySelectorAll('#suspectControls button').forEach((btn) => {
@@ -684,9 +672,7 @@
       document.getElementById('labEvidenceImg').src = evidenceMap[e.target.value][0];
     });
 
-    window.addEventListener('DOMContentLoaded', () => {
-      setTimeout(playIntroCinema, 220);
-    });
+    window.addEventListener('DOMContentLoaded', playSlowDoorCinema);
 
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => navigator.serviceWorker.register('./service-worker.js'));
