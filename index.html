@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Atölye Dosyası — 3D Dedektif Simülatörü</title>
+  <title>Atölye Dosyası — Dedektif Simülatörü</title>
   <link rel="icon" href="./icon-192.png" />
   <link rel="manifest" href="./manifest.webmanifest" />
   <style>
@@ -16,6 +16,7 @@
       --muted: #9aa6b8;
       --ok: #38b27b;
       --crimson: #c93838;
+      --uv: #a78bfa;
     }
     * { box-sizing: border-box; }
     body {
@@ -71,13 +72,13 @@
       box-shadow: 0 24px 60px rgba(0,0,0,0.82);
       background: #07090d;
     }
-    #threeCanvas {
+    #worldCanvas {
       width: 100%;
       height: 100%;
       display: block;
       cursor: grab;
     }
-    #threeCanvas.dragging { cursor: grabbing; }
+    #worldCanvas.dragging { cursor: grabbing; }
 
     .hud-ev-bar {
       position: absolute;
@@ -88,7 +89,7 @@
       gap: 8px;
       align-items: center;
       flex-wrap: wrap;
-      background: rgba(8,12,18,0.88);
+      background: rgba(8,12,18,0.9);
       border: 1px solid rgba(226,154,59,0.35);
       border-radius: 9px;
       padding: 6px 10px;
@@ -96,39 +97,22 @@
     .ev-btn.selected { outline: 2px solid #fff; background: rgba(226,154,59,0.45); }
     .ev-btn.stored { border-color: var(--ok); color: #c8f7e1; }
 
-    .pickup-card {
-      position: absolute;
-      right: 16px;
-      top: 16px;
-      width: 310px;
-      z-index: 22;
-      background: rgba(10,14,21,0.95);
-      border: 1px solid var(--amber);
-      border-radius: 10px;
-      padding: 12px;
-      display: none;
-      flex-direction: column;
-      gap: 8px;
-    }
-    .pickup-card.open { display: flex; }
-    .pickup-card img { width: 100%; height: 112px; object-fit: cover; border-radius: 6px; }
-
-    .lab-hud {
+    .card-side {
       position: absolute;
       right: 16px;
       top: 16px;
       width: 325px;
       z-index: 24;
+      background: rgba(10,14,21,0.95);
+      border: 1px solid rgba(226,154,59,0.55);
+      border-radius: 10px;
+      padding: 12px;
       display: none;
       flex-direction: column;
       gap: 8px;
-      background: rgba(10,14,21,0.94);
-      border: 1px solid rgba(167,139,250,0.55);
-      border-radius: 10px;
-      padding: 12px;
     }
-    .lab-hud.open { display: flex; }
-    .lab-hud img { width: 100%; height: 84px; object-fit: cover; border-radius: 6px; }
+    .card-side.open { display: flex; }
+    .card-side img { width: 100%; height: 96px; object-fit: cover; border-radius: 6px; }
 
     .panel-overlay {
       position: absolute;
@@ -136,7 +120,7 @@
       z-index: 25;
       display: none;
       padding: 18px 18px 76px;
-      background: rgba(6,9,14,0.9);
+      background: rgba(6,9,14,0.92);
       overflow: auto;
     }
     .panel-overlay.open { display: block; }
@@ -187,7 +171,7 @@
       right: 16px;
       bottom: 16px;
       z-index: 30;
-      background: rgba(8,12,18,0.93);
+      background: rgba(8,12,18,0.94);
       border: 1px solid rgba(226,154,59,0.35);
       border-radius: 10px;
       padding: 10px 14px;
@@ -204,67 +188,77 @@
       inset: 0;
       z-index: 50;
       display: none;
-      background: rgba(5,7,10,0.86);
-      align-items: center;
-      justify-content: center;
-      transition: opacity 0.45s ease;
+      pointer-events: none;
+      overflow: hidden;
     }
-    .door-layer.open { display: flex; }
-    .door-layer.fade { opacity: 0; pointer-events: none; }
+    .door-layer.open { display: block; pointer-events: auto; }
+    .door-leaf {
+      position: absolute; top: 0; bottom: 0; width: 50%; overflow: hidden;
+      transition: transform 0.75s cubic-bezier(0.22,1,0.36,1), opacity 0.65s ease;
+    }
+    .door-leaf img { position: absolute; top: 0; bottom: 0; width: 200%; height: 100%; object-fit: cover; }
+    .door-leaf.left { left: 0; transform-origin: left center; }
+    .door-leaf.left img { left: 0; }
+    .door-leaf.right { right: 0; transform-origin: right center; }
+    .door-leaf.right img { right: 0; }
+    .door-layer.go .door-leaf.left { transform: rotateY(-95deg) translateX(-16%); opacity: 0; }
+    .door-layer.go .door-leaf.right { transform: rotateY(95deg) translateX(16%); opacity: 0; }
+    .door-layer.done { display: none !important; pointer-events: none !important; }
   </style>
 </head>
 <body>
   <header>
     <div class="brand">
-      <span>ATÖLYE DOSYASI // 3D</span>
+      <span>ATÖLYE DOSYASI // 00:40</span>
       <span class="pill" id="statusPill">Seçili: 1 · Depo: 0/3 · Kayıt: 0/3</span>
     </div>
     <nav>
-      <button data-scene="workshop" class="active" type="button">Atölye (3D)</button>
-      <button data-scene="autopsy" type="button">Otopsi (3D)</button>
-      <button data-scene="lab" type="button">Adli Lab (3D)</button>
+      <button data-scene="workshop" class="active" type="button">Atölye</button>
+      <button data-scene="autopsy" type="button">Otopsi</button>
+      <button data-scene="lab" type="button">Adli Lab</button>
       <button data-scene="office" type="button">Ofis / Pano</button>
-      <button data-scene="interrogation" type="button">Sorgu (3D)</button>
+      <button data-scene="interrogation" type="button">Sorgu Odası</button>
       <button data-scene="archive" type="button">İfadeler</button>
-      <button id="btnDoorAnim" class="primary" type="button">Kapı Girişi</button>
+      <button id="btnDoor" class="primary" type="button">Kapı Girişi</button>
     </nav>
   </header>
 
   <main class="stage" id="stage">
-    <canvas id="threeCanvas"></canvas>
+    <canvas id="worldCanvas"></canvas>
 
-    <div class="hud-ev-bar" id="evSelectBar">
+    <div class="hud-ev-bar" id="evBar">
       <span class="muted">Delil:</span>
       <button class="ev-btn selected" data-ev="safe" type="button">1 · Kasa</button>
       <button class="ev-btn" data-ev="solvent" type="button">2 · Çözücü</button>
       <button class="ev-btn" data-ev="note" type="button">3 · Not/Fiş</button>
     </div>
 
-    <div class="pickup-card" id="pickupCard">
+    <!-- Atölye / Otopsi Delil Kartı -->
+    <div class="card-side" id="pickupCard">
       <img id="pickupImg" src="./evidence-safe.jpeg" alt="Delil" />
-      <strong id="pickupTitle">1 · Kasa (Saç &amp; Lif)</strong>
+      <strong id="pickupTitle"></strong>
       <div class="muted" id="pickupDesc"></div>
       <div style="display:flex;gap:8px;">
         <button id="btnStore" class="ok" type="button">Depoya Kaldır</button>
-        <button id="btnGoLabFromCard" class="primary" type="button">3D Lab'a Git</button>
+        <button id="btnGoLab" class="primary" type="button">Lab'a Git</button>
       </div>
     </div>
 
-    <!-- 3D ADLİ LAB KONTROL HUD -->
-    <div class="lab-hud" id="labHud">
-      <strong id="labTitle">1 · Kasa (Saç &amp; Lif)</strong>
+    <!-- Adli Lab Tarama Kartı -->
+    <div class="card-side" id="labCard" style="border-color:rgba(167,139,250,0.65);">
+      <strong id="labTitle"></strong>
       <img id="labImg" src="./evidence-safe.jpeg" alt="Örnek" />
       <div style="display:flex;gap:6px;flex-wrap:wrap;">
         <button id="btnToolMicro" class="active" type="button">Mikroskop</button>
         <button id="btnToolSpec" type="button">Spektrometre</button>
         <button id="btnToolUv" type="button">UV Lamba</button>
       </div>
-      <button id="btnScanPulse" class="primary" type="button">3D Cihazla Tara</button>
-      <div class="muted" id="labFinding">Tarama: %0 · Örneğe veya 3D cihaza tıkla.</div>
-      <button id="btnSaveFinding" class="ok" type="button">Bulguyu Kaydet</button>
+      <button id="btnScanStep" class="primary" type="button">Cihazla Tara (+25%)</button>
+      <div class="muted" id="labFinding"></div>
+      <button id="btnSaveLab" class="ok" type="button">Bulguyu Kaydet</button>
     </div>
 
-    <!-- OFİS PANOSU -->
+    <!-- Ofis / Pano -->
     <section class="panel-overlay" id="panelOffice">
       <div class="board-wrap" id="boardWrap">
         <svg id="boardSvg"></svg>
@@ -277,224 +271,19 @@
       </div>
     </section>
 
-    <!-- İFADELER -->
+    <!-- İfadeler -->
     <section class="panel-overlay" id="panelArchive">
       <div class="archive-grid" id="archiveGrid"></div>
     </section>
 
-    <div class="bottom-bar" id="bottomBar">
-      <span id="hudMsg">WASD/Ok: 3D odada yürü · Sürükle: Bakış · 1/2/3 veya 3D küre: Delil seç</span>
+    <div class="bottom-bar">
+      <span id="hudMsg">WASD/Ok: Odada yürü · Sürükle: Bakış · 1/2/3 veya 3D nokta: Delil seç</span>
       <div id="interrogationActions" style="display:none;gap:8px;">
         <button id="btnSwitchSuspect" type="button">Şüpheli Değiştir</button>
         <button id="btnSaveStatement" class="ok" type="button">İfadeyi Arşivle</button>
       </div>
     </div>
 
-    <div class="door-layer" id="doorLayer">
-      <div class="card" style="text-align:center;">
-        <strong>Kapı Açılıyor…</strong>
-        <div class="muted" style="margin-top:6px;">3D sahneye geçiliyor</div>
-        <button id="btnSkipDoor" style="margin-top:10px;" type="button">Geç</button>
-      </div>
-    </div>
-  </main>
-
-  <script type="module">
-    import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js';
-
-    const EVIDENCE = {
-      safe: {
-        num: '1',
-        img: './evidence-safe.jpeg',
-        name: '1 · Kasa (Saç & Lif)',
-        desc: 'Kasa menteşesinde saç teli / lif kalıntısı.',
-        finding: 'Koyu keratin saç teli tespit edildi.',
-        pos: [-1.8, -0.55, -2.6]
-      },
-      solvent: {
-        num: '2',
-        img: './evidence-solvent.jpeg',
-        name: '2 · Çözücü / Şişe',
-        desc: 'Yerdeki şişede uçucu çözücü izi.',
-        finding: 'Aseton/tiner bazlı çözücü kalıntısı bulundu.',
-        pos: [0.0, -0.95, -2.1]
-      },
-      note: {
-        num: '3',
-        img: './evidence-note.jpeg',
-        name: '3 · Not / Fiş',
-        desc: 'Masadaki belgede gizli saat damgası.',
-        finding: '00:42 UV mürekkep damgası doğrulandı.',
-        pos: [1.85, -0.55, -2.6]
-      }
-    };
-
-    const SUSPECTS = [
-      { id: 'k', name: 'Kenan D.', quote: '"00:40\'ta kasanın yanına bile yaklaşmadım."' },
-      { id: 'm', name: 'Mert K.', quote: '"Çözücü ve not eski sevkiyattan kalma."' },
-      { id: 's', name: 'Selin T.', quote: '"00:40 fişini ben onaylamadım; kasa kaydı uyuşmuyor."' }
-    ];
-
-    const state = {
-      scene: 'workshop',
-      selectedEv: 'safe',
-      tool: 'micro',
-      stored: new Set(),
-      findings: new Set(),
-      scan: { safe: 0, solvent: 0, note: 0 },
-      suspectIdx: 0,
-      statements: [],
-      links: [['safe', 'suspect_s'], ['solvent', 'suspect_m'], ['note', 'suspect_k']],
-      selPin: null,
-      keys: new Set(),
-      yaw: 0,
-      pitch: -0.05,
-      drag: null,
-      doorTimer: null,
-      scanBeamTime: 0
-    };
-
-    const $ = (id) => document.getElementById(id);
-    const loader = new THREE.TextureLoader();
-
-    const canvas = $('threeCanvas');
-    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-
-    const threeScene = new THREE.Scene();
-    threeScene.background = new THREE.Color(0x07090d);
-    threeScene.fog = new THREE.FogExp2(0x07090d, 0.065);
-
-    const camera = new THREE.PerspectiveCamera(62, 16 / 9, 0.1, 60);
-    camera.position.set(0, 0.45, 3.8);
-
-    // Gerçek 3D aydınlatma
-    const ambient = new THREE.AmbientLight(0x8fa4c4, 1.15);
-    const keyLight = new THREE.DirectionalLight(0xffcf8b, 1.7);
-    keyLight.position.set(4, 7, 5);
-    const uvLight = new THREE.PointLight(0xa78bfa, 0, 12);
-    uvLight.position.set(0, 1.8, -1.6);
-    threeScene.add(ambient, keyLight, uvLight);
-
-    // Gerçek 3D oda mimarisi (zemin, duvarlar, tavan)
-    const roomGroup = new THREE.Group();
-    const floorMat = new THREE.MeshStandardMaterial({ color: 0x1b212b, roughness: 0.72, metalness: 0.15 });
-    const wallMat = new THREE.MeshStandardMaterial({ color: 0x141a23, roughness: 0.85, metalness: 0.08 });
-    const floor = new THREE.Mesh(new THREE.PlaneGeometry(12, 12), floorMat);
-    floor.rotation.x = -Math.PI / 2;
-    floor.position.y = -1.35;
-    const ceiling = new THREE.Mesh(new THREE.PlaneGeometry(12, 12), wallMat);
-    ceiling.rotation.x = Math.PI / 2;
-    ceiling.position.y = 4.2;
-    const backWall = new THREE.Mesh(new THREE.PlaneGeometry(12, 5.6), wallMat);
-    backWall.position.set(0, 1.4, -6);
-    const leftWall = new THREE.Mesh(new THREE.PlaneGeometry(12, 5.6), wallMat);
-    leftWall.rotation.y = Math.PI / 2;
-    leftWall.position.set(-6, 1.4, 0);
-    const rightWall = new THREE.Mesh(new THREE.PlaneGeometry(12, 5.6), wallMat);
-    rightWall.rotation.y = -Math.PI / 2;
-    rightWall.position.set(6, 1.4, 0);
-    roomGroup.add(floor, ceiling, backWall, leftWall, rightWall);
-
-    // Duvara gömülü sahne referans posteri (kutu çarpıtması olmadan)
-    const refMat = new THREE.MeshStandardMaterial({ roughness: 0.7 });
-    const refPoster = new THREE.Mesh(new THREE.PlaneGeometry(6.8, 3.3), refMat);
-    refPoster.position.set(0, 1.55, -5.92);
-    roomGroup.add(refPoster);
-    threeScene.add(roomGroup);
-
-    // Sahne mobilya grupları
-    const workshopProps = new THREE.Group();
-    const bench = new THREE.Mesh(new THREE.BoxGeometry(5.6, 0.2, 1.8), new THREE.MeshStandardMaterial({ color: 0x3b2d22, roughness: 0.6 }));
-    bench.position.set(0, -0.5, -2.5);
-    const safeBox = new THREE.Mesh(new THREE.BoxGeometry(1.1, 1.0, 0.9), new THREE.MeshStandardMaterial({ color: 0x4b5563, metalness: 0.65, roughness: 0.35 }));
-    safeBox.position.set(-1.85, 0.1, -2.6);
-    workshopProps.add(bench, safeBox);
-    threeScene.add(workshopProps);
-
-    const autopsyProps = new THREE.Group();
-    const table = new THREE.Mesh(new THREE.BoxGeometry(4.4, 0.18, 1.6), new THREE.MeshStandardMaterial({ color: 0x64748b, metalness: 0.7, roughness: 0.3 }));
-    table.position.set(0, -0.55, -2.3);
-    const sheet = new THREE.Mesh(new THREE.CapsuleGeometry(0.32, 2.2, 8, 16), new THREE.MeshStandardMaterial({ color: 0xdbe2ea, roughness: 0.8 }));
-    sheet.rotation.z = Math.PI / 2;
-    sheet.position.set(0.25, -0.22, -2.3);
-    const head = new THREE.Mesh(new THREE.SphereGeometry(0.32, 20, 20), new THREE.MeshStandardMaterial({ color: 0xc2a592, roughness: 0.65 }));
-    head.position.set(-1.45, -0.2, -2.3);
-    autopsyProps.add(table, sheet, head);
-    autopsyProps.visible = false;
-    threeScene.add(autopsyProps);
-
-    // 3D Adli Lab tezgahı + mikroskop/tarayıcı ışını
-    const labProps = new THREE.Group();
-    const labBench = new THREE.Mesh(new THREE.BoxGeometry(6.4, 0.22, 2.2), new THREE.MeshStandardMaterial({ color: 0x1e293b, metalness: 0.45, roughness: 0.4 }));
-    labBench.position.set(0, -0.55, -2.4);
-    const scopeStand = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.32, 1.2, 16), new THREE.MeshStandardMaterial({ color: 0x94a3b8, metalness: 0.8, roughness: 0.25 }));
-    scopeStand.position.set(0, 0.15, -2.4);
-    const scopeHead = new THREE.Mesh(new THREE.BoxGeometry(0.75, 0.38, 0.55), new THREE.MeshStandardMaterial({ color: 0xe29a3b, metalness: 0.4, roughness: 0.35 }));
-    scopeHead.position.set(0, 0.82, -2.4);
-    const beamMat = new THREE.MeshBasicMaterial({ color: 0xa78bfa, transparent: true, opacity: 0.28 });
-    const scanBeam = new THREE.Mesh(new THREE.ConeGeometry(0.95, 1.35, 24, 1, true), beamMat);
-    scanBeam.position.set(0, 0.15, -2.4);
-    labProps.add(labBench, scopeStand, scopeHead, scanBeam);
-    labProps.visible = false;
-    threeScene.add(labProps);
-
-    const interrogationProps = new THREE.Group();
-    const desk = new THREE.Mesh(new THREE.BoxGeometry(3.8, 0.18, 1.4), new THREE.MeshStandardMaterial({ color: 0x3f2e21, roughness: 0.6 }));
-    desk.position.set(0, -0.55, -2.2);
-    const lampCone = new THREE.Mesh(new THREE.ConeGeometry(0.55, 0.45, 18), new THREE.MeshStandardMaterial({ color: 0xe29a3b, emissive: 0x7c4a12, roughness: 0.4 }));
-    lampCone.position.set(0, 1.25, -2.2);
-    interrogationProps.add(desk, lampCone);
-    interrogationProps.visible = false;
-    threeScene.add(interrogationProps);
-
-    // 3D Delil İşaretçileri (1, 2, 3)
-    const markerMeshes = {};
-    function makeNumberTexture(num, stored, selected) {
-      const c = document.createElement('canvas');
-      c.width = 128; c.height = 128;
-      const ctx = c.getContext('2d');
-      ctx.fillStyle = stored ? '#1e6f4c' : (selected ? '#e29a3b' : '#182232');
-      ctx.beginPath(); ctx.arc(64, 64, 54, 0, Math.PI * 2); ctx.fill();
-      ctx.lineWidth = selected ? 10 : 6;
-      ctx.strokeStyle = selected ? '#ffffff' : '#e29a3b';
-      ctx.stroke();
-      ctx.fillStyle = '#ffffff';
-      ctx.font = 'bold 58px system-ui';
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      ctx.fillText(num, 64, 67);
-      return new THREE.CanvasTexture(c);
-    }
-
-    Object.entries(EVIDENCE).forEach(([ev, spec]) => {
-      const m = new THREE.Mesh(
-        new THREE.SphereGeometry(0.32, 22, 22),
-        new THREE.MeshBasicMaterial({ map: makeNumberTexture(spec.num, false, ev === state.selectedEv) })
-      );
-      m.position.set(...spec.pos);
-      m.userData.ev = ev;
-      threeScene.add(m);
-      markerMeshes[ev] = m;
-    });
-
-    function refreshMarkers() {
-      Object.entries(markerMeshes).forEach(([ev, m]) => {
-        const tex = makeNumberTexture(EVIDENCE[ev].num, state.stored.has(ev), state.selectedEv === ev);
-        m.material.map.dispose();
-        m.material.map = tex;
-        m.material.needsUpdate = true;
-        const s = state.selectedEv === ev ? 1.25 : 1;
-        m.scale.set(s, s, s);
-      });
-    }
-
-    function applyPosterTexture(sceneName) {
-      const map = {
-        workshop: './scene-intro-entry.jpeg',
-        autopsy: './scene-autopsy.jpeg',
-        lab: './scene-lab.jpeg',
-        interrogation: './scene-interrogation.jpeg'
-      };
-      loader.load(map[sceneName] || map.workshop, (tex) => {
-        refMat
+    <div class="door-layer done" id="doorLayer">
+      <div class="door-leaf left"><img src="./scene-intro.jpeg" alt="Sol Kapı" /></div>
+      <div class="door-leaf right"><img src="./scene-intro.jpeg" alt="Sa
