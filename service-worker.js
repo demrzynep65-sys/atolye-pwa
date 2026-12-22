@@ -1,80 +1,41 @@
-const CACHE_NAME = "atolye-pwa-v4";
-const CORE_ASSETS = [
-  "./",
-  "./index.html",
-  "./scene-intro.jpg",
-  "./manifest.webmanifest",
-  "./icon-192.png",
-  "./icon-512.png"
+const CACHE_NAME = 'atolye-pwa-v5';
+const ASSETS = [
+  './',
+  './index.html',
+  './manifest.json',
+  './scene-intro-entry.jpeg',
+  './scene-intro.jpeg',
+  './scence-office.jpeg',
+  './scene-interrogation.jpeg',
+  './scene-autopsy.jpeg',
+  './scene-lab.jpeg',
+  './image_7d4fe9.jpg',
+  './suspect-mert.png',
+  './suspect-kerem.png',
+  './suspect-selin.png',
+  './evidence-solvent.jpeg',
+  './evidence-safe.jpeg',
+  './evidence-note.jpeg'
 ];
 
-self.addEventListener("install", (event) => {
-  event.waitUntil(
-    caches.open(CACHE_NAME).then(async (cache) => {
-      for (const asset of CORE_ASSETS) {
-        try {
-          await cache.add(asset);
-        } catch {
-          // Eksik veya opsiyonel bir ikon/dosya kurulumun tamamını düşürmesin
-        }
-      }
-    })
+self.addEventListener('install', (e) => {
+  e.waitUntil(
+    caches.open(CACHE_NAME).then((cache) => cache.addAll(ASSETS))
   );
   self.skipWaiting();
 });
 
-self.addEventListener("activate", (event) => {
-  event.waitUntil(
+self.addEventListener('activate', (e) => {
+  e.waitUntil(
     caches.keys().then((keys) =>
-      Promise.all(
-        keys
-          .filter((key) => key.startsWith("atolye-pwa-") && key !== CACHE_NAME)
-          .map((key) => caches.delete(key))
-      )
+      Promise.all(keys.map((key) => (key !== CACHE_NAME ? caches.delete(key) : null)))
     )
   );
   self.clients.claim();
 });
 
-self.addEventListener("fetch", (event) => {
-  if (event.request.method !== "GET") return;
-
-  const url = new URL(event.request.url);
-  if (url.origin !== self.location.origin) return;
-
-  const isHtml =
-    event.request.mode === "navigate" ||
-    url.pathname.endsWith("/") ||
-    url.pathname.endsWith("/index.html");
-
-  if (isHtml) {
-    event.respondWith(
-      fetch(event.request)
-        .then((response) => {
-          if (response && response.ok) {
-            const copy = response.clone();
-            caches.open(CACHE_NAME).then((cache) => cache.put("./index.html", copy));
-          }
-          return response;
-        })
-        .catch(() => caches.match("./index.html").then((cached) => cached || caches.match("./")))
-    );
-    return;
-  }
-
-  event.respondWith(
-    caches.match(event.request).then((cached) => {
-      const networkFetch = fetch(event.request)
-        .then((response) => {
-          if (response && response.ok && response.type === "basic") {
-            const copy = response.clone();
-            caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
-          }
-          return response;
-        })
-        .catch(() => cached);
-
-      return cached || networkFetch;
-    })
+self.addEventListener('fetch', (e) => {
+  e.respondWith(
+    caches.match(e.request).then((res) => res || fetch(e.request))
   );
 });
