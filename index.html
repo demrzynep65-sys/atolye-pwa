@@ -77,10 +77,6 @@
     .scene { position: absolute; inset: 0; display: none; }
     .scene.active { display: block; }
     .bg-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
-    .bg-fallback {
-      position: absolute; inset: 0; pointer-events: none;
-      background: radial-gradient(circle at 50% 35%, rgba(226,154,59,0.16), #080b10 75%);
-    }
 
     /* Atölye */
     .hotspot {
@@ -90,12 +86,13 @@
     }
     .hotspot.stored { background: rgba(56,178,123,0.42); border-color: var(--ok); }
     .pickup-modal {
-      position: absolute; right: 20px; top: 20px; width: 320px; z-index: 18;
+      position: absolute; right: 20px; top: 20px; width: 330px; z-index: 18;
       background: rgba(10,14,21,0.96); border: 1px solid var(--amber); border-radius: 10px;
-      padding: 14px; display: none; flex-direction: column; gap: 8px;
+      padding: 12px; display: none; flex-direction: column; gap: 8px;
       box-shadow: 0 18px 40px rgba(0,0,0,0.75);
     }
     .pickup-modal.open { display: flex; }
+    .pickup-modal img { width: 100%; height: 138px; object-fit: cover; border-radius: 7px; border: 1px solid rgba(255,255,255,0.12); }
 
     .bar {
       position: absolute; left: 16px; right: 16px; bottom: 16px; z-index: 15;
@@ -104,21 +101,17 @@
       justify-content: space-between; align-items: center; gap: 10px;
     }
 
-    /* Kapı açılışı: tam sahne genişliğinde sol-sağ perspektif açılım */
+    /* Kapı açılışı */
     .door-layer {
       position: absolute; inset: 0; z-index: 40; display: none; pointer-events: none;
       perspective: 1400px;
     }
     .door-layer.open { display: block; pointer-events: auto; }
-    .door-panel {
-      position: absolute; top: 0; bottom: 0; width: 50%;
-      background: linear-gradient(180deg, #2b1d13, #120c08);
-      transition: transform 1.1s cubic-bezier(0.22,1,0.36,1), opacity 0.9s ease;
+    .door-layer img.door-bg {
+      position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;
+      transition: transform 1.2s cubic-bezier(0.22,1,0.36,1), opacity 1s ease;
     }
-    .door-panel.l { left: 0; transform-origin: left center; border-right: 2px solid rgba(226,154,59,0.5); }
-    .door-panel.r { right: 0; transform-origin: right center; border-left: 2px solid rgba(226,154,59,0.5); }
-    .door-layer.go .door-panel.l { transform: rotateY(-92deg); opacity: 0; }
-    .door-layer.go .door-panel.r { transform: rotateY(92deg); opacity: 0; }
+    .door-layer.go img.door-bg { transform: scale(1.12); opacity: 0; }
     .door-skip { position: absolute; right: 18px; top: 18px; z-index: 42; }
 
     /* Otopsi */
@@ -138,7 +131,7 @@
     .lab-wrap {
       position: relative; z-index: 5; height: 100%; padding: 16px;
       display: grid; grid-template-columns: 1.35fr 1fr; gap: 14px;
-      background: rgba(6,9,14,0.78);
+      background: rgba(6,9,14,0.72);
     }
     @media (max-width: 900px) { .lab-wrap { grid-template-columns: 1fr; overflow-y: auto; } }
     .scope-box {
@@ -147,9 +140,10 @@
     }
     .scope-box canvas { width: 100%; height: 100%; display: block; cursor: crosshair; }
     .lab-side {
-      background: rgba(12,17,25,0.94); border: 1px solid rgba(255,255,255,0.14);
+      background: rgba(12,17,25,0.95); border: 1px solid rgba(255,255,255,0.14);
       border-radius: 10px; padding: 14px; display: flex; flex-direction: column; gap: 9px;
     }
+    .lab-thumb { width: 100%; height: 92px; object-fit: cover; border-radius: 7px; border: 1px solid rgba(255,255,255,0.12); }
 
     /* Ofis + Pano */
     .office-cam {
@@ -167,30 +161,18 @@
     .board-panel.open { display: block; }
     .board-panel svg { position: absolute; inset: 0; width: 100%; height: 100%; }
     .pin {
-      position: absolute; width: 190px; background: #ede3cc; color: #16181d;
+      position: absolute; width: 196px; background: #ede3cc; color: #16181d;
       padding: 8px 10px; border-radius: 5px; font-size: 0.76rem; border-top: 5px solid var(--crimson);
       cursor: grab; user-select: none; z-index: 2;
     }
     .pin.suspect { background: #121924; color: var(--ink); border-top-color: var(--amber); }
-    .pin img { width: 100%; height: 70px; object-fit: cover; object-position: center 20%; border-radius: 3px; margin-bottom: 4px; }
+    .pin img { width: 100%; height: 68px; object-fit: cover; border-radius: 3px; margin-bottom: 4px; }
     .pin.sel { outline: 2px solid var(--amber); }
 
-    /* Sorgu Odası (kutu yok, doğrudan sahne + sandalye + büst) */
-    .chair-back {
-      position: absolute; left: 50%; top: 43%; width: 230px; height: 215px;
-      transform: translate(-50%,-25%); z-index: 5; border-radius: 26px 26px 8px 8px;
-      background: linear-gradient(180deg,#1d1612,#0b0908); border: 1px solid rgba(255,255,255,0.08);
-    }
-    .suspect-img {
-      position: absolute; left: 50%; top: 48%; width: 260px; height: 290px;
-      transform: translate(-50%,-36%); z-index: 7; object-fit: contain; object-position: center bottom;
-      -webkit-mask-image: linear-gradient(to bottom,#000 0%,#000 85%,transparent 100%);
-      mask-image: linear-gradient(to bottom,#000 0%,#000 85%,transparent 100%);
-    }
-    .desk-front {
-      position: absolute; left: 0; right: 0; bottom: 0; height: 26%; z-index: 9;
-      background: linear-gradient(180deg,rgba(25,18,13,0.92),#07080b 90%);
-      border-top: 2px solid rgba(226,154,59,0.4); pointer-events: none;
+    /* Sorgu Odası */
+    .interrogation-hud {
+      position: relative; z-index: 8; height: 100%;
+      display: flex; flex-direction: column; justify-content: flex-end; padding: 16px;
     }
 
     /* İfadeler */
@@ -223,13 +205,13 @@
   <main class="stage">
     <!-- ATÖLYE -->
     <section class="scene active" id="sceneWorkshop">
-      <div class="bg-fallback"></div>
-      <img class="bg-img" data-src="./scene-intro-entry.jpeg" alt="Atölye" />
+      <img class="bg-img" src="./scene-intro-entry.jpeg" alt="Atölye" />
       <button class="hotspot" data-ev="safe" style="left:55%;top:47%;" type="button">1</button>
       <button class="hotspot" data-ev="solvent" style="left:56%;top:77%;" type="button">2</button>
-      <button class="hotspot" data-ev="receipt" style="left:75%;top:52%;" type="button">3</button>
+      <button class="hotspot" data-ev="note" style="left:75%;top:52%;" type="button">3</button>
 
       <div class="pickup-modal" id="pickupModal">
+        <img id="pickupImg" src="./evidence-safe.jpeg" alt="Delil" />
         <strong id="pickupTitle">Delil</strong>
         <div class="muted" id="pickupDesc"></div>
         <div style="display:flex;gap:8px;margin-top:4px;">
@@ -239,15 +221,14 @@
       </div>
 
       <div class="bar">
-        <span id="workshopMsg">1 Kasa (Saç/Lif) · 2 Çözücü &amp; Anahtar · 3 Fiş — Dokun, incele ve Lab Deposuna kaldır.</span>
+        <span id="workshopMsg">1 Kasa (Lif/Saç) · 2 Çözücü · 3 Not/Fiş — Dokun, incele ve Lab Deposuna kaldır.</span>
         <button id="btnGoLab" class="primary" type="button">Adli Lab'a Git</button>
       </div>
     </section>
 
     <!-- OTOPSİ -->
     <section class="scene" id="sceneAutopsy">
-      <div class="bg-fallback" style="background:radial-gradient(circle at 50% 45%,rgba(94,234,212,0.14),#060b10 75%);"></div>
-      <img class="bg-img" data-src="./autopsy-table.jpeg" alt="Otopsi" />
+      <img class="bg-img" src="./scene-autopsy.jpeg" alt="Otopsi" />
       <div class="uv-overlay" id="autopsyUv"></div>
       <button class="spot active" data-body="head" style="left:34%;top:48%;" type="button">1</button>
       <button class="spot" data-body="hand" style="left:56%;top:66%;" type="button">2</button>
@@ -266,19 +247,19 @@
 
     <!-- ADLİ LAB -->
     <section class="scene" id="sceneLab">
-      <div class="bg-fallback" style="background:radial-gradient(circle at 40% 35%,rgba(167,139,250,0.16),#05080f 75%);"></div>
-      <img class="bg-img" data-src="./lab-scene.jpeg" alt="Adli Lab" style="opacity:0.32;" />
+      <img class="bg-img" src="./scene-lab.jpeg" alt="Adli Lab" style="opacity:0.35;" />
       <div class="lab-wrap">
         <div class="scope-box">
           <canvas id="labCanvas"></canvas>
         </div>
         <div class="lab-side">
           <div style="display:flex;gap:6px;flex-wrap:wrap;" id="labTabs">
-            <button data-ev="safe" class="active" type="button">1 · Kasa (Lif/Saç)</button>
+            <button data-ev="safe" class="active" type="button">1 · Kasa</button>
             <button data-ev="solvent" type="button">2 · Çözücü</button>
-            <button data-ev="receipt" type="button">3 · Fiş</button>
+            <button data-ev="note" type="button">3 · Not</button>
             <button data-ev="print" type="button">Parmak İzi Modu</button>
           </div>
+          <img class="lab-thumb" id="labThumb" src="./evidence-safe.jpeg" alt="Örnek" />
           <strong id="labTitle">Kasa Lif &amp; Saç Analizi</strong>
           <div class="muted" id="labDesc"></div>
           <div id="labOptions" style="display:flex;gap:6px;flex-wrap:wrap;"></div>
@@ -291,16 +272,15 @@
     <!-- OFİS + PANOYA YÜRÜYÜŞ -->
     <section class="scene" id="sceneOffice">
       <div class="office-cam z1" id="officeCam">
-        <div class="bg-fallback" style="background:radial-gradient(circle at 50% 35%,rgba(226,154,59,0.18),#0c0a09 75%);"></div>
-        <img class="bg-img" data-src="./office-scene.jpeg" alt="Ofis" />
+        <img class="bg-img" src="./scence-office.jpeg" alt="Ofis" />
       </div>
       <div class="board-panel" id="boardPanel">
         <svg id="boardSvg"></svg>
-        <div class="pin" data-id="safe" style="left:5%;top:12%;"><strong>#1 Kasa (Lif/Saç)</strong><div class="muted" style="color:#333">Akrilik / keratin</div></div>
-        <div class="pin" data-id="solvent" style="left:5%;top:44%;"><strong>#2 Çözücü</strong><div class="muted" style="color:#333">Uçucu kalıntı</div></div>
-        <div class="pin" data-id="receipt" style="left:5%;top:74%;"><strong>#3 Fiş</strong><div class="muted" style="color:#333">UV mürekkep</div></div>
-        <div class="pin suspect" data-id="suspect_k" style="left:69%;top:12%;"><img data-photo="k" alt="Kenan D." /><strong>Kenan D.</strong><div class="muted">Vardiya amiri</div></div>
-        <div class="pin suspect" data-id="suspect_m" style="left:69%;top:54%;"><img data-photo="m" alt="Mert K." /><strong>Mert K.</strong><div class="muted">Gece kuryesi</div></div>
+        <div class="pin" data-id="safe" style="left:5%;top:12%;"><img src="./evidence-safe.jpeg" alt="Kasa" /><strong>#1 Kasa (Lif/Saç)</strong></div>
+        <div class="pin" data-id="solvent" style="left:5%;top:54%;"><img src="./evidence-solvent.jpeg" alt="Çözücü" /><strong>#2 Çözücü</strong></div>
+        <div class="pin" data-id="note" style="left:36%;top:54%;"><img src="./evidence-note.jpeg" alt="Not" /><strong>#3 Not</strong></div>
+        <div class="pin suspect" data-id="suspect_k" style="left:70%;top:12%;"><strong>Kenan D.</strong><div class="muted">Vardiya amiri</div></div>
+        <div class="pin suspect" data-id="suspect_m" style="left:70%;top:54%;"><strong>Mert K.</strong><div class="muted">Gece kuryesi</div></div>
       </div>
       <div class="bar">
         <span id="officeMsg">Ofis girişi (1/3) — Panoya yürümek için Adımla.</span>
@@ -310,19 +290,17 @@
 
     <!-- SORGU ODASI -->
     <section class="scene" id="sceneInterrogation">
-      <div class="bg-fallback" style="background:radial-gradient(circle at 50% 32%,rgba(226,154,59,0.22),#05070b 70%);"></div>
-      <img class="bg-img" data-src="./interrogation-scene.jpeg" alt="Sorgu Odası" style="opacity:0.45;" />
-      <div class="chair-back"></div>
-      <img class="suspect-img" data-src="./suspect-bust.png" alt="Şüpheli" />
-      <div class="desk-front"></div>
-      <div class="bar">
-        <div>
-          <strong id="suspectTitle">Kenan D.</strong>
-          <div class="muted" id="suspectQuote">"00:40'ta kasanın yanına bile yaklaşmadım."</div>
-        </div>
-        <div style="display:flex;gap:8px;">
-          <button id="btnSwitchSuspect" type="button">Şüpheli Değiştir</button>
-          <button id="btnSaveStatement" class="ok" type="button">İfadeyi Arşivle</button>
+      <img class="bg-img" src="./scene-interrogation.jpeg" alt="Sorgu Odası" />
+      <div class="interrogation-hud">
+        <div class="bar" style="position:static;">
+          <div>
+            <strong id="suspectTitle">Kenan D.</strong>
+            <div class="muted" id="suspectQuote">"00:40'ta kasanın yanına bile yaklaşmadım."</div>
+          </div>
+          <div style="display:flex;gap:8px;">
+            <button id="btnSwitchSuspect" type="button">Şüpheli Değiştir</button>
+            <button id="btnSaveStatement" class="ok" type="button">İfadeyi Arşivle</button>
+          </div>
         </div>
       </div>
     </section>
@@ -334,36 +312,46 @@
 
     <!-- KAPI GİRİŞİ -->
     <div class="door-layer open" id="doorLayer">
-      <div class="door-panel l"></div>
-      <div class="door-panel r"></div>
+      <img class="door-bg" src="./scene-intro.jpeg" alt="Kapı" />
       <button class="door-skip" id="btnSkipDoor" type="button">Geç</button>
     </div>
   </main>
 
   <script type="module">
+    let AudioEngineClass = class { toggle() { return false; } playClick() {} };
+    try {
+      const mod = await import('./audio-engine.js');
+      if (mod?.NoirAudioEngine) AudioEngineClass = mod.NoirAudioEngine;
+    } catch {}
+    const audio = new AudioEngineClass();
+
     const EVIDENCE = {
       safe: {
-        name: '1 · Kasa (Saç & Lif)',
+        img: './evidence-safe.jpeg',
+        name: '1 · Kasa (Lif & Saç)',
         tool: 'Cımbız & Optik Lif Tarayıcı',
         desc: 'Kasa menteşesinde sıkışmış tek tel lif/saç örneği.',
         choices: ['Akrilik Lif', 'İnsan Saçı', 'Bakır Teli'],
         ok: 'Akrilik Lif'
       },
       solvent: {
+        img: './evidence-solvent.jpeg',
         name: '2 · Çözücü & Anahtar',
         tool: 'Buhar / Kromatografi Sensörü',
         desc: 'Yerdeki şişe ve anahtarda uçucu kalıntı.',
         choices: ['Aseton / Tiner', 'Makine Yağı', 'Saf Su'],
         ok: 'Aseton / Tiner'
       },
-      receipt: {
-        name: '3 · Fiş',
+      note: {
+        img: './evidence-note.jpeg',
+        name: '3 · Not / Fiş',
         tool: 'UV & Mürekkep Dedektörü',
-        desc: 'Masadaki fişte ikinci saat damgası.',
+        desc: 'Belgede 365nm UV altında ortaya çıkan ikinci kayıt.',
         choices: ['UV Damga Var', 'Tek Baskı'],
         ok: 'UV Damga Var'
       },
       print: {
+        img: './evidence-safe.jpeg',
         name: 'Parmak İzi Modu',
         tool: 'Daktiloskopi Karşılaştırma',
         desc: 'Yalnızca parmak izi analizi seçildiğinde açılan ek mod.',
@@ -375,7 +363,7 @@
     const BODY_MAP = {
       head: { title: '1 · Şakak (Kasa Bağlantısı)', text: 'Küt darbe izi; 00:35–00:50 aralığı.', ev: 'safe' },
       hand: { title: '2 · El (Çözücü Bağlantısı)', text: 'Avuçta uçucu kimyasal kalıntısı.', ev: 'solvent' },
-      neck: { title: '3 · Yaka (Fiş Bağlantısı)', text: 'Kağıt/mürekkep lifi izi.', ev: 'receipt' }
+      neck: { title: '3 · Yaka (Not Bağlantısı)', text: 'Kağıt/mürekkep lifi izi.', ev: 'note' }
     };
 
     const SUSPECTS = [
@@ -390,30 +378,17 @@
       uvOn: false,
       stored: new Set(),
       verified: new Set(),
-      scan: { safe: 0, solvent: 0, receipt: 0, print: 0 },
-      pick: { safe: null, solvent: null, receipt: null, print: null },
+      scan: { safe: 0, solvent: 0, note: 0, print: 0 },
+      pick: { safe: null, solvent: null, note: null, print: null },
       walk: 1,
       suspectIdx: 0,
       statements: [],
-      links: [['safe', 'suspect_m'], ['receipt', 'suspect_k']],
+      links: [['safe', 'suspect_m'], ['note', 'suspect_k']],
       selPin: null,
       doorTimer: null
     };
 
     const $ = (id) => document.getElementById(id);
-
-    // Görselleri sessizce yükle; yoksa fallback arka planı bırak
-    document.querySelectorAll('img[data-src]').forEach((img) => {
-      const src = img.dataset.src;
-      img.addEventListener('error', () => { img.remove(); }, { once: true });
-      img.src = src;
-    });
-
-    const bustFallback = 'data:image/svg+xml;utf8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="240" height="110"><rect width="240" height="110" fill="#101622"/><circle cx="120" cy="42" r="22" fill="#9ca3af"/><path d="M58 110 Q120 64 182 110 Z" fill="#334155"/></svg>');
-    document.querySelectorAll('.pin.suspect img').forEach((img) => {
-      img.src = './suspect-bust.png';
-      img.onerror = () => { img.src = bustFallback; };
-    });
 
     function openDoor() {
       clearTimeout(state.doorTimer);
@@ -427,8 +402,8 @@
     $('btnSkipDoor').addEventListener('click', () => { clearTimeout(state.doorTimer); $('doorLayer').classList.remove('open', 'go'); });
 
     function updatePill() {
-      const coreStored = ['safe', 'solvent', 'receipt'].filter((k) => state.stored.has(k)).length;
-      const coreVer = ['safe', 'solvent', 'receipt'].filter((k) => state.verified.has(k)).length;
+      const coreStored = ['safe', 'solvent', 'note'].filter((k) => state.stored.has(k)).length;
+      const coreVer = ['safe', 'solvent', 'note'].filter((k) => state.verified.has(k)).length;
       $('storePill').textContent = `Lab Deposu: ${coreStored}/3 · Doğrulanmış: ${coreVer}/3`;
       document.querySelectorAll('.hotspot').forEach((b) => b.classList.toggle('stored', state.stored.has(b.dataset.ev)));
     }
@@ -442,13 +417,14 @@
       if (id === 'sceneArchive') renderArchive();
     }
 
-    // Atölye delil yakalama & depolama
     document.querySelectorAll('.hotspot').forEach((b) => b.addEventListener('click', () => {
       const ev = b.dataset.ev;
       state.pickupEv = ev;
+      $('pickupImg').src = EVIDENCE[ev].img;
       $('pickupTitle').textContent = EVIDENCE[ev].name;
       $('pickupDesc').textContent = EVIDENCE[ev].desc;
       $('pickupModal').classList.add('open');
+      audio.playClick?.();
     }));
     $('btnStoreEvidence').addEventListener('click', () => {
       state.stored.add(state.pickupEv);
@@ -459,7 +435,6 @@
     $('btnClosePickup').addEventListener('click', () => $('pickupModal').classList.remove('open'));
     $('btnGoLab').addEventListener('click', () => { state.ev = state.stored.has('safe') ? 'safe' : (Array.from(state.stored)[0] || 'safe'); showScene('sceneLab'); });
 
-    // Otopsi
     document.querySelectorAll('.spot').forEach((b) => b.addEventListener('click', () => {
       state.body = b.dataset.body;
       document.querySelectorAll('.spot').forEach((x) => x.classList.toggle('active', x === b));
@@ -481,10 +456,10 @@
       state.stored.add(ev); state.ev = ev; updatePill(); showScene('sceneLab');
     });
 
-    // Adli Lab (delile özel aletler)
     function renderLab() {
       const ev = state.ev, spec = EVIDENCE[ev];
       $('labTabs').querySelectorAll('button').forEach((b) => b.classList.toggle('active', b.dataset.ev === ev));
+      $('labThumb').src = spec.img;
       $('labTitle').textContent = `${spec.name} — ${spec.tool}`;
       $('labDesc').textContent = spec.desc;
       $('labOptions').innerHTML = spec.choices.map((c) => `<button type="button" class="${state.pick[ev] === c ? 'active' : ''}" data-c="${c}">${c}</button>`).join('');
@@ -501,13 +476,11 @@
       ctx.fillStyle = '#05080f'; ctx.fillRect(0, 0, c.width, c.height);
 
       if (state.ev === 'safe') {
-        // Kasa üzerindeki saç/lif optik görünümü
         ctx.strokeStyle = '#e29a3b'; ctx.lineWidth = 3;
         ctx.beginPath(); ctx.moveTo(0, c.height * 0.55);
         ctx.bezierCurveTo(c.width * 0.3, c.height * 0.2, c.width * 0.7, c.height * 0.85, c.width, c.height * 0.45);
         ctx.stroke();
       } else if (state.ev === 'solvent') {
-        // Kromatografi / buhar dalgaları
         ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2;
         for (let i = 0; i < 6; i++) {
           ctx.beginPath();
@@ -517,15 +490,13 @@
           }
           ctx.stroke();
         }
-      } else if (state.ev === 'receipt') {
-        // Fiş kağıdı ve UV mürekkep satırları
+      } else if (state.ev === 'note') {
         ctx.fillStyle = '#e8dec8'; ctx.fillRect(c.width * 0.22, c.height * 0.16, c.width * 0.56, c.height * 0.68);
         ctx.fillStyle = '#1e293b'; ctx.font = '16px monospace';
-        ctx.fillText('SEVKIYAT 00:40', c.width * 0.28, c.height * 0.34);
-        ctx.fillStyle = 'rgba(167,139,250,0.85)';
+        ctx.fillText('KAYIT 00:40', c.width * 0.28, c.height * 0.34);
+        ctx.fillStyle = 'rgba(167,139,250,0.9)';
         ctx.fillText('UV-STAMP: [OK]', c.width * 0.28, c.height * 0.52);
       } else {
-        // Ayrı Parmak İzi Modu
         ctx.strokeStyle = 'rgba(226,154,59,0.75)'; ctx.lineWidth = 2;
         for (let i = 1; i <= 5; i++) {
           ctx.beginPath(); ctx.ellipse(c.width * 0.5, c.height * 0.5, i * 24, i * 36, 0.2, 0, Math.PI * 2); ctx.stroke();
@@ -553,7 +524,6 @@
       $('labStatus').textContent = `${spec.name} doğrulandı.`;
     });
 
-    // Ofis yürüyüş + pano
     $('btnWalk').addEventListener('click', () => {
       state.walk = state.walk < 3 ? state.walk + 1 : 1;
       $('officeCam').className = `office-cam z${state.walk}`;
@@ -595,7 +565,6 @@
       });
     });
 
-    // Sorgu & İfadeler
     function syncSuspect() { const s = SUSPECTS[state.suspectIdx]; $('suspectTitle').textContent = s.name; $('suspectQuote').textContent = s.quote; }
     $('btnSwitchSuspect').addEventListener('click', () => { state.suspectIdx = (state.suspectIdx + 1) % SUSPECTS.length; syncSuspect(); });
     $('btnSaveStatement').addEventListener('click', () => {
