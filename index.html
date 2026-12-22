@@ -4,7 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Atölye Dosyası — Noir Dedektif Simülatörü</title>
-  <link rel="icon" href="data:," />
+  <link rel="icon" href="./icon-192.png" />
+  <link rel="manifest" href="./manifest.webmanifest" />
   <style>
     :root {
       --bg-noir: #07090d;
@@ -91,7 +92,7 @@
       border-radius: 12px;
       border: 1px solid rgba(255, 255, 255, 0.14);
       box-shadow: 0 24px 60px rgba(0, 0, 0, 0.75);
-      background: #0c1017;
+      background: #07090d;
     }
 
     .stage-vignette {
@@ -110,14 +111,18 @@
       width: 100%;
       height: 100%;
       object-fit: cover;
-      display: none;
+      opacity: 0;
       z-index: 1;
-      transform: translate3d(0, 0, 0) scale(1);
-      transition: transform 3.8s cubic-bezier(0.22, 1, 0.36, 1);
+      transform: translate3d(0, 0, 0) scale(1.04);
+      transition: opacity 0.65s ease, transform 4.4s cubic-bezier(0.22, 1, 0.36, 1);
+      pointer-events: none;
     }
 
-    .plate.active-plate { display: block; }
-    .plate.dolly-in { transform: translate3d(0, 0, 0) scale(1.03); }
+    .plate.active-plate {
+      opacity: 1;
+      z-index: 2;
+      transform: translate3d(0, 0, 0) scale(1);
+    }
 
     .door-fade {
       position: absolute;
@@ -125,14 +130,14 @@
       z-index: 25;
       background: #07090d;
       opacity: 1;
-      transform: translate3d(0, 0, 0) scale(1);
-      transition: opacity 2.2s cubic-bezier(0.22, 1, 0.36, 1), transform 3.2s cubic-bezier(0.22, 1, 0.36, 1);
+      transform: translate3d(0, 0, 0) scale(1.05);
+      transition: opacity 2.8s cubic-bezier(0.22, 1, 0.36, 1), transform 3.8s cubic-bezier(0.22, 1, 0.36, 1);
       will-change: opacity, transform;
     }
 
     .door-fade.fade-out {
       opacity: 0;
-      transform: translate3d(-2.5%, 0, 0) scale(1.04);
+      transform: translate3d(0, 0, 0) scale(1);
     }
 
     .door-fade img {
@@ -156,8 +161,11 @@
       font-size: 0.82rem;
       letter-spacing: 0.04em;
       pointer-events: none;
-      transition: opacity 0.6s ease;
+      opacity: 1;
+      transition: opacity 0.7s ease;
     }
+
+    .cinema-caption.fade-caption { opacity: 0; }
 
     .cinema-bars {
       position: absolute;
@@ -174,7 +182,7 @@
       right: 0;
       height: 10%;
       background: #020304;
-      transition: transform 0.9s ease;
+      transition: transform 1.1s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
     .cinema-bars::before { top: 0; transform: translateY(0); }
@@ -353,7 +361,7 @@
 
     <img id="plate-scene" class="plate active-plate" src="./scene-intro.jpeg" alt="Olay Yeri" />
     <img id="plate-office" class="plate" src="./scence-office.jpeg" alt="Ofis Girişi" />
-    <img id="plate-board" class="plate" src="./image_7d4fe9.jpg" alt="Mantar Pano" />
+    <img id="plate-board" class="plate" src="./scene-lab.jpeg" alt="Mantar Pano" />
     <img id="plate-interrogation" class="plate" src="./scene-interrogation.jpeg" alt="Sorgu Odası" />
     <img id="plate-autopsy" class="plate" src="./scene-autopsy.jpeg" alt="Otopsi" />
     <img id="plate-lab" class="plate" src="./scene-lab.jpeg" alt="Laboratuvar" />
@@ -524,18 +532,16 @@
       suspectBust.style.transform = `translate(-50%, -50%) scale(${pose.scale})`;
     }
 
-    function showPlateOnly(key) {
+    function showPlateSmooth(key) {
       Object.entries(plates).forEach(([k, el]) => {
         el.classList.toggle('active-plate', k === key);
-        if (k !== key) el.classList.remove('dolly-in');
       });
     }
 
     function playDoorCinema() {
       clearTimers();
       navButtons.forEach((b) => b.classList.toggle('active', b.dataset.scene === 'scene'));
-      showPlateOnly('scene');
-      plates.scene.classList.remove('dolly-in');
+      showPlateSmooth('scene');
 
       hotspots.classList.add('hidden-layer');
       document.getElementById('suspectLayer').classList.add('hidden-layer');
@@ -545,35 +551,40 @@
       document.getElementById('labOverlay').classList.add('hidden-layer');
 
       cinemaBars.classList.remove('hidden-layer', 'bars-out');
-      cinemaCaption.classList.remove('hidden-layer');
+      cinemaCaption.classList.remove('hidden-layer', 'fade-caption');
       cinemaCaption.textContent = '00:40 — ATÖLYE KAPISI';
 
+      doorFade.style.transition = 'none';
       doorFade.classList.remove('hidden-layer', 'fade-out');
-      void doorFade.offsetWidth;
 
       document.getElementById('hudTitle').textContent = 'Kapı Önü // 00:40';
-      document.getElementById('hudDesc').textContent = 'Kapı sahnesi başladı...';
+      document.getElementById('hudDesc').textContent = 'Kapı sahnesi başlıyor...';
+
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          doorFade.style.transition = '';
+          timers.push(setTimeout(() => {
+            doorFade.classList.add('fade-out');
+            cinemaCaption.textContent = 'OLAY YERİNE GEÇİŞ';
+            document.getElementById('hudDesc').textContent = 'Ağır çekim geçiş sürüyor...';
+          }, 500));
+        });
+      });
 
       timers.push(setTimeout(() => {
-        doorFade.classList.add('fade-out');
-        plates.scene.classList.add('dolly-in');
-        cinemaCaption.textContent = 'OLAY YERİNE GEÇİŞ';
-        document.getElementById('hudDesc').textContent = 'Ağır çekim geçiş sürüyor...';
-      }, 1200));
-
-      timers.push(setTimeout(() => {
-        cinemaCaption.classList.add('hidden-layer');
+        cinemaCaption.classList.add('fade-caption');
         cinemaBars.classList.add('bars-out');
-      }, 3400));
+      }, 3100));
 
       timers.push(setTimeout(() => {
         doorFade.classList.add('hidden-layer');
         cinemaBars.classList.add('hidden-layer');
+        cinemaCaption.classList.add('hidden-layer');
         hotspots.classList.remove('hidden-layer');
         const [title, desc] = sceneMeta.scene;
         document.getElementById('hudTitle').textContent = title;
         document.getElementById('hudDesc').textContent = desc;
-      }, 4200));
+      }, 4000));
     }
 
     function setScene(key) {
@@ -581,7 +592,7 @@
       doorFade.classList.add('hidden-layer');
       cinemaBars.classList.add('hidden-layer');
       cinemaCaption.classList.add('hidden-layer');
-      showPlateOnly(key);
+      showPlateSmooth(key);
       navButtons.forEach((b) => b.classList.toggle('active', b.dataset.scene === key));
 
       hotspots.classList.toggle('hidden-layer', key !== 'scene');
@@ -734,7 +745,7 @@
       window.addEventListener('load', async () => {
         try {
           const reg = await navigator.serviceWorker.register('./service-worker.js');
-          reg.update();
+          await reg.update().catch(() => {});
           swStatus.textContent = 'SW: aktif';
         } catch {
           swStatus.textContent = 'SW: pasif';
