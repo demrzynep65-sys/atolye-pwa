@@ -2,6 +2,9 @@ const CACHE_NAME = 'atolye-pwa-v6';
 const CORE_ASSETS = [
   './',
   './index.html',
+  './manifest.webmanifest',
+  './icon-192.png',
+  './icon-512.png',
   './scene-intro.jpeg',
   './scene-intro-entry.jpeg',
   './scence-office.jpeg',
@@ -23,7 +26,7 @@ self.addEventListener('install', (event) => {
         try {
           await cache.add(asset);
         } catch {
-          // Eksik veya 404 dönen tekil dosya tüm kurulumu durdurmasın
+          // Tekil bir dosya 404 verirse tüm kurulum düşmesin
         }
       }
     })
