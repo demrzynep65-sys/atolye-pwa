@@ -15,6 +15,7 @@
       --ink: #eef1f5;
       --muted: #9aa6b8;
       --ok: #38b27b;
+      --crimson: #c93838;
     }
 
     * { box-sizing: border-box; }
@@ -22,7 +23,9 @@
     body {
       margin: 0;
       min-height: 100vh;
-      background: radial-gradient(circle at 15% 10%, rgba(226, 154, 59, 0.14), transparent 45%), var(--bg-noir);
+      background:
+        radial-gradient(circle at 15% 10%, rgba(226, 154, 59, 0.14), transparent 45%),
+        var(--bg-noir);
       color: var(--ink);
       font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
       display: flex;
@@ -57,9 +60,11 @@
       padding: 7px 12px;
       font-size: 0.85rem;
       cursor: pointer;
+      transition: border-color 0.2s, background 0.2s;
     }
-    button.active { background: rgba(226, 154, 59, 0.22); border-color: var(--amber); color: #ffdca8; }
-    button.primary { background: rgba(226, 154, 59, 0.28); border-color: var(--amber); font-weight: 600; }
+    button:hover { border-color: var(--amber); }
+    button.active { background: rgba(226, 154, 59, 0.24); border-color: var(--amber); color: #ffdca8; }
+    button.primary { background: rgba(226, 154, 59, 0.3); border-color: var(--amber); font-weight: 600; }
 
     .stage-wrap {
       width: min(1280px, 100%);
@@ -68,6 +73,7 @@
       overflow: hidden;
       border-radius: 12px;
       border: 1px solid rgba(255, 255, 255, 0.14);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.75);
       background: #07090d;
     }
 
@@ -79,54 +85,85 @@
       object-fit: cover;
       opacity: 0;
       z-index: 1;
-      transition: opacity 0.6s ease;
       pointer-events: none;
+      transition: opacity 0.45s ease;
     }
     .plate.active-plate { opacity: 1; z-index: 2; }
+
+    .board-layer {
+      position: absolute;
+      inset: 0;
+      z-index: 14;
+      background:
+        radial-gradient(circle at 50% 45%, rgba(226, 154, 59, 0.12), rgba(7, 9, 13, 0.92) 78%),
+        repeating-linear-gradient(45deg, rgba(110, 74, 42, 0.14) 0 2px, transparent 2px 10px),
+        #2b1e14;
+    }
+    .board-strings { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+    .pin-card {
+      position: absolute;
+      width: 210px;
+      background: rgba(238, 228, 205, 0.96);
+      color: #16181d;
+      padding: 10px 12px;
+      border-radius: 4px;
+      font-size: 0.8rem;
+      box-shadow: 0 14px 28px rgba(0, 0, 0, 0.6);
+      border-top: 6px solid var(--crimson);
+    }
 
     .door-overlay {
       position: absolute;
       inset: 0;
-      z-index: 30;
+      z-index: 32;
       display: none;
       overflow: hidden;
       background: #05070a;
       pointer-events: none;
     }
     .door-overlay.open { display: block; }
-
     .door-overlay img {
       position: absolute;
       inset: 0;
       width: 100%;
       height: 100%;
       object-fit: cover;
-      transform-origin: center center;
+      filter: contrast(1.08) brightness(0.88);
     }
-
     .door-panel-left, .door-panel-right {
       position: absolute;
       top: 0;
       bottom: 0;
       width: 50%;
-      background: linear-gradient(180deg, rgba(16, 14, 12, 0.92), rgba(5, 7, 10, 0.96));
+      background: linear-gradient(180deg, rgba(16, 13, 10, 0.94), rgba(4, 6, 9, 0.98));
       z-index: 2;
     }
-    .door-panel-left { left: 0; border-right: 2px solid rgba(226, 154, 59, 0.45); }
-    .door-panel-right { right: 0; border-left: 2px solid rgba(226, 154, 59, 0.45); }
+    .door-panel-left { left: 0; border-right: 2px solid rgba(226, 154, 59, 0.5); }
+    .door-panel-right { right: 0; border-left: 2px solid rgba(226, 154, 59, 0.5); }
 
+    .cinema-bars::before, .cinema-bars::after {
+      content: "";
+      position: fixed;
+      left: 0;
+      right: 0;
+      height: 0;
+      background: #020304;
+      z-index: 34;
+      pointer-events: none;
+    }
     .cinema-caption {
       position: absolute;
       left: 50%;
-      bottom: 12%;
+      bottom: 11%;
       transform: translateX(-50%);
-      z-index: 35;
-      background: rgba(5, 8, 12, 0.88);
-      border: 1px solid rgba(226, 154, 59, 0.45);
+      z-index: 36;
+      background: rgba(5, 8, 12, 0.9);
+      border: 1px solid rgba(226, 154, 59, 0.5);
       color: #f3e6d0;
-      padding: 6px 16px;
+      padding: 7px 18px;
       border-radius: 999px;
-      font-size: 0.84rem;
+      font-size: 0.85rem;
+      letter-spacing: 0.06em;
       display: none;
       pointer-events: none;
     }
@@ -135,25 +172,24 @@
     .hotspot {
       position: absolute;
       z-index: 20;
-      width: 36px;
-      height: 36px;
-      margin: -18px 0 0 -18px;
+      width: 38px;
+      height: 38px;
+      margin: -19px 0 0 -19px;
       border-radius: 50%;
-      background: rgba(226, 154, 59, 0.25);
+      background: rgba(226, 154, 59, 0.28);
       border: 2px solid var(--amber);
       color: #fff;
       font-weight: 700;
       cursor: pointer;
+      box-shadow: 0 0 0 6px rgba(226, 154, 59, 0.16);
     }
-    .hotspot.collected { background: rgba(56, 178, 123, 0.32); border-color: var(--ok); }
+    .hotspot.collected { background: rgba(56, 178, 123, 0.36); border-color: var(--ok); }
     .hidden-layer { display: none !important; }
 
-    .suspect-layer, .board-strings, .board-cards, .lab-overlay {
+    .suspect-layer {
       position: absolute;
       inset: 0;
-      z-index: 15;
-    }
-    .suspect-layer {
+      z-index: 14;
       pointer-events: none;
       overflow: hidden;
     }
@@ -165,48 +201,89 @@
       max-height: 44%;
       object-fit: contain;
       transform: translate(-50%, -50%);
-      mix-blend-mode: screen;
-      opacity: 0.92;
+      mix-blend-mode: lighten;
+      opacity: 0.94;
       -webkit-mask-image:
         linear-gradient(to bottom, #000 0%, #000 72%, transparent 98%),
-        radial-gradient(ellipse 62% 72% at 50% 46%, #000 52%, rgba(0, 0, 0, 0.45) 82%, transparent 100%);
+        radial-gradient(ellipse 60% 70% at 50% 46%, #000 50%, rgba(0, 0, 0, 0.4) 82%, transparent 100%);
       -webkit-mask-composite: source-in;
       mask-image:
         linear-gradient(to bottom, #000 0%, #000 72%, transparent 98%),
-        radial-gradient(ellipse 62% 72% at 50% 46%, #000 52%, rgba(0, 0, 0, 0.45) 82%, transparent 100%);
+        radial-gradient(ellipse 60% 70% at 50% 46%, #000 50%, rgba(0, 0, 0, 0.4) 82%, transparent 100%);
       mask-composite: intersect;
-      filter: contrast(1.08) sepia(0.14) brightness(0.92);
-      transition: left 0.3s ease, top 0.3s ease, transform 0.3s ease;
+      filter: contrast(1.06) brightness(0.95);
+      transition: left 0.25s ease, top 0.25s ease, transform 0.25s ease;
     }
     .desk-occlusion {
       position: absolute;
       inset: 0;
-      z-index: 16;
+      z-index: 15;
       pointer-events: none;
-      background: linear-gradient(to top, rgba(7, 10, 15, 0.96) 0%, rgba(10, 14, 20, 0.72) 22%, transparent 42%);
-      clip-path: polygon(25% 66%, 68% 61%, 84% 92%, 22% 100%);
+      background: linear-gradient(to top, rgba(7, 10, 15, 0.72) 0%, transparent 32%);
+      -webkit-mask-image: linear-gradient(to top, #000 10%, transparent 45%);
+      mask-image: linear-gradient(to top, #000 10%, transparent 45%);
+      clip-path: polygon(25% 69%, 68% 64%, 83% 93%, 22% 100%);
     }
-    .board-strings, .board-cards { pointer-events: none; }
-    .pin-card {
-      position: absolute;
-      width: 196px;
-      background: rgba(235, 224, 198, 0.95);
-      color: #16181d;
-      padding: 8px 10px;
-      border-radius: 4px;
-      font-size: 0.78rem;
-      pointer-events: auto;
-    }
+
     .lab-overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 16;
       display: flex;
       flex-direction: column;
       padding: 16px;
-      background: rgba(5, 9, 14, 0.65);
+      background: rgba(5, 9, 14, 0.72);
     }
-    .lab-toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; background: rgba(12, 18, 27, 0.92); padding: 8px 12px; border-radius: 8px; }
-    .lab-canvas-wrap { position: relative; flex: 1; margin-top: 10px; border-radius: 8px; overflow: hidden; }
-    .lab-canvas-wrap img { width: 100%; height: 100%; object-fit: cover; }
-    #printCanvas { position: absolute; inset: 0; width: 100%; height: 100%; cursor: crosshair; }
+    .lab-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      background: rgba(12, 18, 27, 0.94);
+      padding: 8px 12px;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+    }
+    .lab-canvas-wrap {
+      position: relative;
+      flex: 1;
+      margin-top: 10px;
+      border-radius: 8px;
+      overflow: hidden;
+      background: #05070b;
+      border: 1px solid rgba(226, 154, 59, 0.35);
+    }
+    .lab-canvas-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: filter 0.3s ease;
+    }
+    .lab-canvas-wrap.uv-on img {
+      filter: hue-rotate(192deg) saturate(1.9) contrast(1.25) brightness(0.42);
+    }
+    .uv-beam {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.25s ease;
+      mix-blend-mode: screen;
+      background: radial-gradient(
+        circle 135px at var(--uv-x, 50%) var(--uv-y, 50%),
+        rgba(110, 235, 255, 0.26) 0%,
+        rgba(115, 70, 255, 0.16) 45%,
+        rgba(4, 7, 14, 0.76) 100%
+      );
+    }
+    .lab-canvas-wrap.uv-on .uv-beam { opacity: 1; }
+    #printCanvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
 
     .hud-drawer {
       width: min(1280px, 100%);
@@ -222,11 +299,19 @@
     }
     .hud-meta { color: var(--muted); font-size: 0.85rem; }
 
-    .macro-modal { position: fixed; inset: 0; z-index: 50; background: rgba(4, 6, 9, 0.88); display: none; place-items: center; padding: 20px; }
+    .macro-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: rgba(3, 5, 8, 0.94);
+      display: none;
+      place-items: center;
+      padding: 20px;
+    }
     .macro-modal.open { display: grid; }
-    .macro-card { width: min(920px, 100%); background: #0d1219; border: 1px solid rgba(226, 154, 59, 0.4); border-radius: 12px; overflow: hidden; }
+    .macro-card { width: min(920px, 100%); background: #0d1219; border: 1px solid rgba(226, 154, 59, 0.45); border-radius: 12px; overflow: hidden; }
     .macro-view { aspect-ratio: 16 / 9; overflow: hidden; }
-    .macro-view img { width: 100%; height: 100%; object-fit: cover; }
+    .macro-view img { width: 100%; height: 100%; object-fit: cover; transition: filter 0.3s ease; }
     .macro-view.uv-active img { filter: hue-rotate(195deg) saturate(2.1) contrast(1.35) brightness(0.82); }
     .macro-bar { padding: 10px 14px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; }
   </style>
@@ -250,10 +335,20 @@
   <main class="stage-wrap" id="stage">
     <img id="plate-scene" class="plate active-plate" src="./scene-intro.jpeg" alt="Olay Yeri" />
     <img id="plate-office" class="plate" src="./scence-office.jpeg" alt="Ofis Girişi" />
-    <img id="plate-board" class="plate" src="./scene-lab.jpeg" alt="Mantar Pano" />
     <img id="plate-interrogation" class="plate" src="./scene-interrogation.jpeg" alt="Sorgu Odası" />
     <img id="plate-autopsy" class="plate" src="./scene-autopsy.jpeg" alt="Otopsi" />
     <img id="plate-lab" class="plate" src="./scene-lab.jpeg" alt="Laboratuvar" />
+
+    <div id="boardScene" class="board-layer hidden-layer">
+      <svg class="board-strings" viewBox="0 0 1280 720">
+        <line x1="330" y1="290" x2="640" y2="230" stroke="#c93838" stroke-width="3.5" />
+        <line x1="640" y1="230" x2="960" y2="370" stroke="#c93838" stroke-width="3.5" />
+        <line x1="330" y1="290" x2="960" y2="370" stroke="#c93838" stroke-width="2" stroke-dasharray="8 6" />
+      </svg>
+      <div class="pin-card" style="left: 16%; top: 27%;"><strong>00:40 Saat</strong><br/>Duvar saati ve kasa kilidi aynı zaman diliminde.</div>
+      <div class="pin-card" style="left: 43%; top: 19%;"><strong>Çözücü İzleri</strong><br/>Şişe boynu makrosu UV taramasıyla eşleşecek.</div>
+      <div class="pin-card" style="left: 69%; top: 38%;"><strong>Teslim Fişi</strong><br/>No. 4018 yırtık fiş UV altında incelenmeli.</div>
+    </div>
 
     <div id="doorOverlay" class="door-overlay">
       <img id="doorImg" src="./scene-intro-entry.jpeg" alt="Atölye Kapısı" />
@@ -267,16 +362,6 @@
       <div class="desk-occlusion"></div>
     </div>
 
-    <svg id="boardStrings" class="board-strings hidden-layer" viewBox="0 0 1280 720">
-      <line x1="340" y1="260" x2="640" y2="210" stroke="#c93838" stroke-width="3" />
-      <line x1="640" y1="210" x2="940" y2="330" stroke="#c93838" stroke-width="3" />
-    </svg>
-    <div id="boardCards" class="board-cards hidden-layer">
-      <div class="pin-card" style="left: 18%; top: 28%;"><strong>00:40 Saat</strong><br/>Duvar saati ve kasa kilidi aynı zaman diliminde.</div>
-      <div class="pin-card" style="left: 44%; top: 20%;"><strong>Çözücü İzleri</strong><br/>Şişe boynu makrosu lab raporuyla çaprazlanacak.</div>
-      <div class="pin-card" style="left: 69%; top: 38%;"><strong>Teslim Fişi</strong><br/>No. 4018 yırtık fiş UV altında kontrol edilmeli.</div>
-    </div>
-
     <div id="labOverlay" class="lab-overlay hidden-layer">
       <div class="lab-toolbar">
         <strong>Delil Kiti:</strong>
@@ -285,15 +370,15 @@
           <option value="safe">02 — Duvar Kasası</option>
           <option value="note">03 — Yırtık Teslim Fişi</option>
         </select>
-        <button id="stampPrintBtn">Parmak İzi Damgala</button>
-        <button id="dustBtn" class="active">UV Tozlama</button>
-        <button id="eraserBtn">Silgi</button>
+        <button id="uvLabBtn" class="active">UV Fener</button>
+        <button id="scanAllBtn">İzi Tara</button>
         <button id="clearLabBtn">Temizle</button>
         <span id="labStatus" class="hud-meta">Toplanan: 0/3</span>
       </div>
-      <div class="lab-canvas-wrap">
+      <div class="lab-canvas-wrap" id="labCanvasWrap">
         <img id="labEvidenceImg" src="./evidence-solvent.jpeg" alt="Lab Delil" />
         <canvas id="printCanvas" width="1200" height="560"></canvas>
+        <div id="uvBeam" class="uv-beam" aria-hidden="true"></div>
       </div>
     </div>
 
@@ -304,10 +389,10 @@
     </div>
   </main>
 
-  <section class="hud-drawer">
+  <section class="hud-drawer" id="hudDrawer">
     <div>
       <strong id="hudTitle">Kapı Önü // 00:40</strong>
-      <div class="hud-meta" id="hudDesc">Atölye kapısı açılıyor...</div>
+      <div class="hud-meta" id="hudDesc">Atölye kapısı ağır çekim açılıyor...</div>
     </div>
     <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
       <button id="replayCinemaBtn" class="primary">Kapı Sahnesini Tekrar İzle</button>
@@ -337,40 +422,48 @@
 
   <script>
     const STORAGE_KEY = 'atolye_collected_v1';
+
+    // İleride müzik ve çığlık bağlamak için hazır kanca
+    const audioHook = {
+      onDoorStart() {},
+      onScreamCue() {},
+      onSceneChange(sceneKey) {},
+    };
+
     const plates = {
       scene: document.getElementById('plate-scene'),
       office: document.getElementById('plate-office'),
-      board: document.getElementById('plate-board'),
       interrogation: document.getElementById('plate-interrogation'),
       autopsy: document.getElementById('plate-autopsy'),
       lab: document.getElementById('plate-lab'),
     };
 
+    const boardScene = document.getElementById('boardScene');
     const doorOverlay = document.getElementById('doorOverlay');
     const doorImg = document.getElementById('doorImg');
     const doorLeft = document.getElementById('doorLeft');
     const doorRight = document.getElementById('doorRight');
     const cinemaCaption = document.getElementById('cinemaCaption');
     const hotspots = document.getElementById('hotspots');
+    const suspectLayer = document.getElementById('suspectLayer');
     const suspectBust = document.getElementById('suspectBust');
+    const suspectControls = document.getElementById('suspectControls');
+    const labOverlay = document.getElementById('labOverlay');
+    const hudDrawer = document.getElementById('hudDrawer');
     const navButtons = [...document.querySelectorAll('#sceneNav button')];
 
-    doorImg.addEventListener('error', () => {
-      document.getElementById('hudDesc').textContent = 'scene-intro-entry.jpeg yüklenemedi; yedek sahneye geçiliyor.';
-      doorImg.src = './scene-intro.jpeg';
-    }, { once: true });
-
+    doorImg.addEventListener('error', () => { doorImg.src = './scene-intro.jpeg'; }, { once: true });
     Object.entries(plates).forEach(([k, img]) => {
       if (k !== 'scene') img.addEventListener('error', () => { img.src = './scene-intro.jpeg'; }, { once: true });
     });
 
     const sceneMeta = {
       scene: ['Olay Yeri İnceleme', '1–3 numaralı delillere bas, UV ile incele ve Lab çantasına topla.'],
-      office: ['Dedektif Ofisi', 'Bankacı lambası ve yağmurlu cam.'],
+      office: ['Dedektif Ofisi', 'Bankacı lambası ve yağmurlu cam. "Panoya İlerle" ile mantar panoya geç.'],
       board: ['Mantar Pano', 'İpuçları ve kırmızı ipler pano perspektifinde hizalandı.'],
       interrogation: ['Sorgu Odası', 'Şüpheli arka sandalyeye oturtuldu; masa ön kenarı derinliği korundu.'],
       autopsy: ['Otopsi Raporu', 'Zaman çizelgesi ve adli bulgular.'],
-      lab: ['Laboratuvar Analizi', 'Delil seç, parmak izi damgala, UV tozlama yap veya silgi kullan.'],
+      lab: ['Laboratuvar Analizi', 'UV Feneri aç ve yüzeyi gezdirerek gizli parmak izini ortaya çıkar.'],
     };
 
     const suspectPose = {
@@ -385,11 +478,17 @@
       note: ['./evidence-note.jpeg', 'Makro 03 — Yırtık Teslim Fişi'],
     };
 
+    const printProfiles = {
+      solvent: { cx: 0.56, cy: 0.54, seed: 11, tilt: -0.22 },
+      safe:    { cx: 0.48, cy: 0.46, seed: 29, tilt: 0.18 },
+      note:    { cx: 0.52, cy: 0.62, seed: 47, tilt: -0.08 },
+    };
+
     const collected = new Set(JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]'));
     let anims = [];
+    let currentScene = 'scene';
     let currentEvidence = 'solvent';
     let currentSuspect = 'suspect-mert.png';
-    let labMode = 'dust';
 
     function applySuspect(file) {
       currentSuspect = file;
@@ -415,31 +514,33 @@
 
     function showPlate(key) {
       Object.entries(plates).forEach(([k, el]) => el.classList.toggle('active-plate', k === key));
+      boardScene.classList.toggle('hidden-layer', key !== 'board');
     }
 
     function playDoorCinema() {
       stopCinema();
+      currentScene = 'scene';
       navButtons.forEach((b) => b.classList.toggle('active', b.dataset.scene === 'scene'));
       showPlate('scene');
+
       hotspots.classList.add('hidden-layer');
-      document.getElementById('suspectLayer').classList.add('hidden-layer');
-      document.getElementById('suspectControls').style.display = 'none';
-      document.getElementById('boardStrings').classList.add('hidden-layer');
-      document.getElementById('boardCards').classList.add('hidden-layer');
-      document.getElementById('labOverlay').classList.add('hidden-layer');
+      suspectLayer.classList.add('hidden-layer');
+      suspectControls.style.display = 'none';
+      labOverlay.classList.add('hidden-layer');
 
       doorOverlay.classList.add('open');
       cinemaCaption.classList.add('open');
       document.getElementById('hudTitle').textContent = 'Kapı Önü // 00:40';
-      document.getElementById('hudDesc').textContent = 'Atölye kapısı açılıyor...';
+      document.getElementById('hudDesc').textContent = 'Atölye kapısı ağır çekim açılıyor...';
 
-      const d = 3000;
+      audioHook.onDoorStart();
+
+      const d = 3100;
       const e = 'cubic-bezier(0.22, 1, 0.36, 1)';
-
       const a1 = doorOverlay.animate([{ opacity: 1 }, { opacity: 1, offset: 0.72 }, { opacity: 0 }], { duration: d, easing: e, fill: 'both' });
       const a2 = doorImg.animate([{ transform: 'scale(1.12)' }, { transform: 'scale(1.0)' }], { duration: d, easing: e, fill: 'both' });
-      const a3 = doorLeft.animate([{ transform: 'translateX(0)' }, { transform: 'translateX(0)', offset: 0.2 }, { transform: 'translateX(-100%)' }], { duration: d, easing: e, fill: 'both' });
-      const a4 = doorRight.animate([{ transform: 'translateX(0)' }, { transform: 'translateX(0)', offset: 0.2 }, { transform: 'translateX(100%)' }], { duration: d, easing: e, fill: 'both' });
+      const a3 = doorLeft.animate([{ transform: 'translateX(0)' }, { transform: 'translateX(0)', offset: 0.22 }, { transform: 'translateX(-100%)' }], { duration: d, easing: e, fill: 'both' });
+      const a4 = doorRight.animate([{ transform: 'translateX(0)' }, { transform: 'translateX(0)', offset: 0.22 }, { transform: 'translateX(100%)' }], { duration: d, easing: e, fill: 'both' });
       const a5 = cinemaCaption.animate([{ opacity: 1 }, { opacity: 1, offset: 0.65 }, { opacity: 0 }], { duration: d, easing: 'ease', fill: 'both' });
 
       anims = [a1, a2, a3, a4, a5];
@@ -449,25 +550,28 @@
         const [title, desc] = sceneMeta.scene;
         document.getElementById('hudTitle').textContent = title;
         document.getElementById('hudDesc').textContent = desc;
+        audioHook.onScreamCue();
       };
     }
 
     function setScene(key) {
       stopCinema();
+      currentScene = key;
       showPlate(key);
       navButtons.forEach((b) => b.classList.toggle('active', b.dataset.scene === key));
+
       hotspots.classList.toggle('hidden-layer', key !== 'scene');
-      document.getElementById('labOverlay').classList.toggle('hidden-layer', key !== 'lab');
+      labOverlay.classList.toggle('hidden-layer', key !== 'lab');
+
       const isInterrogation = key === 'interrogation';
-      document.getElementById('suspectLayer').classList.toggle('hidden-layer', !isInterrogation);
-      document.getElementById('suspectControls').style.display = isInterrogation ? 'flex' : 'none';
+      suspectLayer.classList.toggle('hidden-layer', !isInterrogation);
+      suspectControls.style.display = isInterrogation ? 'flex' : 'none';
       if (isInterrogation) applySuspect(currentSuspect);
-      const isBoard = key === 'board';
-      document.getElementById('boardStrings').classList.toggle('hidden-layer', !isBoard);
-      document.getElementById('boardCards').classList.toggle('hidden-layer', !isBoard);
+
       const [title, desc] = sceneMeta[key];
       document.getElementById('hudTitle').textContent = title;
       document.getElementById('hudDesc').textContent = desc;
+      audioHook.onSceneChange(key);
     }
 
     document.getElementById('replayCinemaBtn').addEventListener('click', playDoorCinema);
@@ -481,9 +585,16 @@
       });
     });
 
+    // Makro Modal
     const macroModal = document.getElementById('macroModal');
     const macroView = document.getElementById('macroView');
     const collectBtn = document.getElementById('collectEvidenceBtn');
+
+    function closeMacroModal() {
+      macroModal.classList.remove('open');
+      hudDrawer.style.visibility = 'visible';
+      if (currentScene === 'scene') hotspots.classList.remove('hidden-layer');
+    }
 
     document.querySelectorAll('.hotspot').forEach((spot) => {
       spot.addEventListener('click', () => {
@@ -493,6 +604,8 @@
         document.getElementById('macroLabel').textContent = label;
         macroView.classList.remove('uv-active');
         collectBtn.textContent = collected.has(currentEvidence) ? "Lab Çantasında (Aç)" : "Delili Topla & Lab'a Gönder";
+        hotspots.classList.add('hidden-layer');
+        hudDrawer.style.visibility = 'hidden';
         macroModal.classList.add('open');
       });
     });
@@ -502,65 +615,134 @@
       collected.add(currentEvidence);
       syncCollectedUI();
       document.getElementById('labEvidenceSelect').value = currentEvidence;
-      document.getElementById('labEvidenceImg').src = evidenceMap[currentEvidence][0];
-      macroModal.classList.remove('open');
+      loadLabEvidence(currentEvidence);
+      closeMacroModal();
       setScene('lab');
     });
-    document.getElementById('closeMacro').addEventListener('click', () => macroModal.classList.remove('open'));
+    document.getElementById('closeMacro').addEventListener('click', closeMacroModal);
 
-    const canvas = document.getElementById('printCanvas');
-    const ctx = canvas.getContext('2d');
-    let painting = false;
+    // UV Parmak İzi Laboratuvarı
+    const labWrap = document.getElementById('labCanvasWrap');
+    const uvBeam = document.getElementById('uvBeam');
+    const printCanvas = document.getElementById('printCanvas');
+    const pCtx = printCanvas.getContext('2d');
+    const latentCanvas = document.createElement('canvas');
+    latentCanvas.width = printCanvas.width;
+    latentCanvas.height = printCanvas.height;
+    const lCtx = latentCanvas.getContext('2d');
+    const revealCanvas = document.createElement('canvas');
+    revealCanvas.width = printCanvas.width;
+    revealCanvas.height = printCanvas.height;
+    const rCtx = revealCanvas.getContext('2d');
+    let uvLabActive = true;
 
-    function getCanvasPos(e) {
-      const r = canvas.getBoundingClientRect();
-      return { x: ((e.clientX - r.left) / r.width) * canvas.width, y: ((e.clientY - r.top) / r.height) * canvas.height };
+    function seededRand(seed) {
+      let s = seed % 2147483647;
+      if (s <= 0) s += 2147483646;
+      return () => (s = (s * 16807) % 2147483647) / 2147483647;
     }
 
-    canvas.addEventListener('pointerdown', (e) => {
-      painting = true;
-      const { x, y } = getCanvasPos(e);
-      if (labMode === 'stamp') {
-        ctx.save();
-        ctx.translate(x, y);
-        ctx.strokeStyle = 'rgba(110, 235, 255, 0.78)';
-        for (let r = 10; r <= 44; r += 6) {
-          ctx.beginPath();
-          ctx.ellipse(0, 0, r * 0.72, r, 0.25, 0, Math.PI * 2);
-          ctx.stroke();
+    function buildLatentFingerprint(key) {
+      const { cx, cy, seed, tilt } = printProfiles[key] || printProfiles.solvent;
+      const rand = seededRand(seed);
+      const w = latentCanvas.width;
+      const h = latentCanvas.height;
+
+      lCtx.clearRect(0, 0, w, h);
+      rCtx.clearRect(0, 0, w, h);
+      pCtx.clearRect(0, 0, w, h);
+
+      lCtx.save();
+      lCtx.translate(w * cx, h * cy);
+      lCtx.rotate(tilt);
+      lCtx.lineCap = 'round';
+      for (let i = 2; i <= 18; i++) {
+        const rx = i * 6.2;
+        const ry = i * 9.4;
+        const segments = 28 + i * 2;
+        for (let s = 0; s < segments; s++) {
+          if (rand() < 0.14) continue;
+          const a1 = (s / segments) * Math.PI * 2;
+          const a2 = a1 + ((Math.PI * 2) / segments) * (0.72 + rand() * 0.22);
+          lCtx.beginPath();
+          lCtx.strokeStyle = `rgba(120, 245, 255, ${0.45 + rand() * 0.35})`;
+          lCtx.lineWidth = 1.4 + rand() * 0.9;
+          lCtx.ellipse(0, 0, rx, ry, 0.12 * Math.sin(i * 0.35), a1, a2);
+          lCtx.stroke();
         }
-        ctx.restore();
-      } else {
-        ctx.beginPath();
-        ctx.moveTo(x, y);
       }
-    });
-
-    canvas.addEventListener('pointermove', (e) => {
-      if (!painting || labMode === 'stamp') return;
-      const { x, y } = getCanvasPos(e);
-      ctx.globalCompositeOperation = labMode === 'erase' ? 'destination-out' : 'source-over';
-      ctx.strokeStyle = 'rgba(255, 196, 86, 0.3)';
-      ctx.lineWidth = labMode === 'erase' ? 28 : 18;
-      ctx.lineCap = 'round';
-      ctx.lineTo(x, y);
-      ctx.stroke();
-    });
-
-    window.addEventListener('pointerup', () => { painting = false; ctx.globalCompositeOperation = 'source-over'; });
-
-    function setLabMode(mode, id) {
-      labMode = mode;
-      ['stampPrintBtn', 'dustBtn', 'eraserBtn'].forEach((b) => document.getElementById(b).classList.toggle('active', b === id));
+      lCtx.restore();
     }
-    document.getElementById('stampPrintBtn').addEventListener('click', () => setLabMode('stamp', 'stampPrintBtn'));
-    document.getElementById('dustBtn').addEventListener('click', () => setLabMode('dust', 'dustBtn'));
-    document.getElementById('eraserBtn').addEventListener('click', () => setLabMode('erase', 'eraserBtn'));
-    document.getElementById('clearLabBtn').addEventListener('click', () => ctx.clearRect(0, 0, canvas.width, canvas.height));
-    document.getElementById('labEvidenceSelect').addEventListener('change', (e) => {
-      document.getElementById('labEvidenceImg').src = evidenceMap[e.target.value][0];
+
+    function renderUvComposite() {
+      pCtx.clearRect(0, 0, printCanvas.width, printCanvas.height);
+      if (!uvLabActive) return;
+      pCtx.save();
+      pCtx.drawImage(revealCanvas, 0, 0);
+      pCtx.globalCompositeOperation = 'source-in';
+      pCtx.shadowColor = 'rgba(70, 220, 255, 0.95)';
+      pCtx.shadowBlur = 14;
+      pCtx.drawImage(latentCanvas, 0, 0);
+      pCtx.restore();
+    }
+
+    function sweepUvAt(clientX, clientY, radius = 130) {
+      const rect = labWrap.getBoundingClientRect();
+      const nx = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
+      const ny = Math.max(0, Math.min(1, (clientY - rect.top) / rect.height));
+      uvBeam.style.setProperty('--uv-x', `${(nx * 100).toFixed(1)}%`);
+      uvBeam.style.setProperty('--uv-y', `${(ny * 100).toFixed(1)}%`);
+      if (!uvLabActive) return;
+
+      const cx = nx * revealCanvas.width;
+      const cy = ny * revealCanvas.height;
+      const grad = rCtx.createRadialGradient(cx, cy, radius * 0.15, cx, cy, radius);
+      grad.addColorStop(0, 'rgba(255, 255, 255, 0.35)');
+      grad.addColorStop(1, 'rgba(255, 255, 255, 0)');
+      rCtx.save();
+      rCtx.fillStyle = grad;
+      rCtx.beginPath();
+      rCtx.arc(cx, cy, radius, 0, Math.PI * 2);
+      rCtx.fill();
+      rCtx.restore();
+      renderUvComposite();
+    }
+
+    function loadLabEvidence(key) {
+      currentEvidence = key;
+      document.getElementById('labEvidenceImg').src = evidenceMap[key][0];
+      buildLatentFingerprint(key);
+    }
+
+    labWrap.addEventListener('pointermove', (e) => sweepUvAt(e.clientX, e.clientY));
+    labWrap.addEventListener('pointerdown', (e) => sweepUvAt(e.clientX, e.clientY, 165));
+
+    const uvLabBtn = document.getElementById('uvLabBtn');
+    uvLabBtn.addEventListener('click', () => {
+      uvLabActive = !uvLabActive;
+      uvLabBtn.classList.toggle('active', uvLabActive);
+      labWrap.classList.toggle('uv-on', uvLabActive);
+      renderUvComposite();
     });
 
+    document.getElementById('scanAllBtn').addEventListener('click', () => {
+      uvLabActive = true;
+      uvLabBtn.classList.add('active');
+      labWrap.classList.add('uv-on');
+      rCtx.fillStyle = 'rgba(255, 255, 255, 0.9)';
+      rCtx.fillRect(0, 0, revealCanvas.width, revealCanvas.height);
+      renderUvComposite();
+    });
+
+    document.getElementById('clearLabBtn').addEventListener('click', () => {
+      rCtx.clearRect(0, 0, revealCanvas.width, revealCanvas.height);
+      renderUvComposite();
+    });
+
+    document.getElementById('labEvidenceSelect').addEventListener('change', (e) => loadLabEvidence(e.target.value));
+
+    loadLabEvidence('solvent');
+    labWrap.classList.add('uv-on');
     syncCollectedUI();
     playDoorCinema();
 
