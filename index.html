@@ -99,13 +99,13 @@
       height: 42px;
       margin: -21px 0 0 -21px;
       border-radius: 50%;
-      background: rgba(226, 154, 59, 0.32);
+      background: rgba(226, 154, 59, 0.34);
       border: 2px solid var(--amber);
       color: #fff;
       font-weight: 700;
       box-shadow: 0 0 0 6px rgba(226, 154, 59, 0.18);
     }
-    .hotspot.collected { background: rgba(56, 178, 123, 0.4); border-color: var(--ok); }
+    .hotspot.collected { background: rgba(56, 178, 123, 0.42); border-color: var(--ok); }
     .hotspot.verified::after {
       content: "✓";
       position: absolute;
@@ -126,7 +126,7 @@
       right: 16px;
       bottom: 16px;
       z-index: 12;
-      background: rgba(8, 12, 18, 0.9);
+      background: rgba(8, 12, 18, 0.92);
       border: 1px solid rgba(226, 154, 59, 0.35);
       border-radius: 10px;
       padding: 11px 15px;
@@ -137,39 +137,31 @@
       gap: 10px;
     }
 
-    /* Kapı sineması: bittiğinde tamamen kapanır */
+    /* Kapı sineması: bittiğinde tamamen kapanır ve oda açık kalır */
     .door-overlay {
       position: absolute;
       inset: 0;
       z-index: 50;
       display: none;
       overflow: hidden;
-      background: #05070a;
+      background: rgba(5, 7, 10, 0.35);
       perspective: 1500px;
+      pointer-events: none;
     }
-    .door-overlay.open { display: block; }
-    .door-overlay img.door-img {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      transition: transform 1.6s cubic-bezier(0.22, 1, 0.36, 1), opacity 1.1s ease;
-    }
+    .door-overlay.open { display: block; pointer-events: auto; }
     .door-leaf {
       position: absolute;
       top: 0;
       bottom: 0;
       width: 50%;
-      background: rgba(5, 7, 10, 0.72);
+      background: linear-gradient(180deg, #2b1d13, #140d09);
       border-color: rgba(226, 154, 59, 0.45);
-      transition: transform 1.5s cubic-bezier(0.22, 1, 0.36, 1);
+      transition: transform 1.25s cubic-bezier(0.22, 1, 0.36, 1), opacity 1.1s ease;
     }
     .door-leaf.left { left: 0; border-right: 2px solid rgba(226, 154, 59, 0.55); transform-origin: left center; }
     .door-leaf.right { right: 0; border-left: 2px solid rgba(226, 154, 59, 0.55); transform-origin: right center; }
-    .door-overlay.swing .door-leaf.left { transform: rotateY(-85deg); }
-    .door-overlay.swing .door-leaf.right { transform: rotateY(85deg); }
-    .door-overlay.swing img.door-img { transform: scale(1.16); opacity: 0; }
+    .door-overlay.swing .door-leaf.left { transform: rotateY(-95deg) translateX(-25%); opacity: 0; }
+    .door-overlay.swing .door-leaf.right { transform: rotateY(95deg) translateX(25%); opacity: 0; }
     .skip-door-btn { position: absolute; right: 18px; top: 18px; z-index: 52; }
     .cinema-caption {
       position: absolute;
@@ -219,7 +211,7 @@
       grid-template-columns: 1.35fr 1fr;
       gap: 16px;
       padding: 18px;
-      background: rgba(6, 9, 15, 0.88);
+      background: rgba(6, 9, 15, 0.9);
     }
     @media (max-width: 900px) { .lab-grid { grid-template-columns: 1fr; overflow-y: auto; } }
     .lab-scope {
@@ -266,7 +258,7 @@
       position: absolute;
       inset: 6% 12% 16% 12%;
       z-index: 8;
-      background: rgba(24, 16, 11, 0.92);
+      background: rgba(24, 16, 11, 0.94);
       border: 2px solid rgba(226, 154, 59, 0.55);
       border-radius: 10px;
       display: none;
@@ -291,7 +283,7 @@
     .pin-card img { width: 100%; height: 74px; object-fit: cover; object-position: center 20%; border-radius: 3px; margin-bottom: 5px; background: #0b0f16; }
     .pin-card.selected { outline: 2px solid var(--amber); }
 
-    /* Sorgu Odası (Sandalyeye oturan şüpheli) */
+    /* Sorgu Odası */
     .interrogation-table-front {
       position: absolute;
       left: 0;
@@ -387,14 +379,14 @@
   </header>
 
   <main class="stage-wrap" id="stage">
-    <!-- 1. ATÖLYE -->
+    <!-- 1. ATÖLYE: 1=Kasa/Defter, 2=Anahtar/Şişe, 3=Tezgah/Lif -->
     <section class="scene active" id="sceneWorkshop">
       <img class="scene-bg" src="./scene-intro-entry.jpeg" alt="Atölye" onerror="this.src='./scene-intro.jpeg'" />
-      <button class="hotspot" data-ev="fingerprint" style="left: 26%; top: 64%;" type="button">1</button>
-      <button class="hotspot" data-ev="hair" style="left: 58%; top: 45%;" type="button">2</button>
-      <button class="hotspot" data-ev="ledger" style="left: 74%; top: 69%;" type="button">3</button>
+      <button class="hotspot" data-ev="ledger" style="left: 55%; top: 47%;" type="button" title="1 · Kasa ve Sevkiyat Defteri">1</button>
+      <button class="hotspot" data-ev="fingerprint" style="left: 56%; top: 77%;" type="button" title="2 · Anahtar ve Şişe Üzerindeki İz">2</button>
+      <button class="hotspot" data-ev="hair" style="left: 76%; top: 53%;" type="button" title="3 · Masadaki Not ve Sentetik Lif">3</button>
       <div class="scene-bar">
-        <span id="workshopInfo">1 (Parmak İzi), 2 (Lif), 3 (Defter) noktalarını topla; ardından Adli Lab'a geç.</span>
+        <span id="workshopInfo">1 Kasa/Defter · 2 Anahtar/İz · 3 Masa/Lif — Noktalara tıkla, sonra Adli Lab'a geç.</span>
         <button id="goLabFromWorkshop" class="primary" type="button">Adli Lab'a Git</button>
       </div>
     </section>
@@ -404,12 +396,12 @@
       <img class="scene-bg" id="autopsyBg" src="./autopsy-table.jpeg" alt="Otopsi Masası" onerror="this.src='./scene-intro-entry.jpeg'" />
       <div class="uv-wash" id="autopsyUvWash"></div>
       <button class="autopsy-spot active" data-body="head" style="left: 34%; top: 48%;" type="button">1</button>
-      <button class="autopsy-spot" data-body="neck" style="left: 44%; top: 53%;" type="button">2</button>
-      <button class="autopsy-spot" data-body="hand" style="left: 56%; top: 66%;" type="button">3</button>
+      <button class="autopsy-spot" data-body="hand" style="left: 56%; top: 66%;" type="button">2</button>
+      <button class="autopsy-spot" data-body="neck" style="left: 44%; top: 53%;" type="button">3</button>
       <div class="scene-bar">
         <div>
-          <strong id="autopsyTitle">1 · Şakak Bölgesi</strong>
-          <div class="muted" id="autopsyDesc">Sol şakakta 00:35–00:50 aralığına işaret eden küt darbe ekimozu.</div>
+          <strong id="autopsyTitle">1 · Şakak &amp; Kayıt Bağlantısı</strong>
+          <div class="muted" id="autopsyDesc">00:35–00:50 bandına işaret eden küt darbe ekimozu (Defter/Kasa ile eşleşir).</div>
         </div>
         <div style="display:flex; gap:8px;">
           <button id="btnAutopsyUv" type="button">UV Işık: Kapalı</button>
@@ -427,14 +419,14 @@
         </div>
         <div class="lab-card">
           <div style="display:flex; gap:6px; flex-wrap:wrap;" id="labTabs">
-            <button data-ev="fingerprint" class="active" type="button">Parmak İzi</button>
-            <button data-ev="hair" type="button">Sentetik Lif</button>
-            <button data-ev="ledger" type="button">Defter Notu</button>
+            <button data-ev="ledger" class="active" type="button">1 · Kasa/Defter</button>
+            <button data-ev="fingerprint" type="button">2 · İz/Anahtar</button>
+            <button data-ev="hair" type="button">3 · Lif/Masa</button>
           </div>
-          <strong id="labTitle">Parmak İzi Analizi</strong>
+          <strong id="labTitle">Defter Notu Analizi</strong>
           <div class="muted" id="labFinding"></div>
           <div id="labChoices" style="display:flex; flex-wrap:wrap; gap:6px;"></div>
-          <div class="muted" id="labStatus">UV taraması (%0) ve eşleşme tamamlanınca doğrula.</div>
+          <div class="muted" id="labStatus">UV taraması ve eşleşme tamamlanınca doğrula.</div>
           <button id="btnVerifyLab" class="ok" type="button">Bulguları Doğrula</button>
         </div>
       </div>
@@ -447,13 +439,14 @@
       </div>
       <div class="board-overlay" id="boardOverlay">
         <svg class="board-strings" id="boardStrings"></svg>
-        <div class="pin-card" data-id="fingerprint" style="left: 5%; top: 14%;"><strong>#1 Parmak İzi</strong><div class="muted" style="color:#333">K-04 çift döngü</div></div>
-        <div class="pin-card" data-id="hair" style="left: 5%; top: 54%;"><strong>#2 Sentetik Lif</strong><div class="muted" style="color:#333">365nm UV pozitif</div></div>
+        <div class="pin-card" data-id="ledger" style="left: 5%; top: 10%;"><strong>#1 Kasa / Defter</strong><div class="muted" style="color:#333">00:40 tahrifat</div></div>
+        <div class="pin-card" data-id="fingerprint" style="left: 5%; top: 42%;"><strong>#2 Anahtar / İz</strong><div class="muted" style="color:#333">K-04 çift döngü</div></div>
+        <div class="pin-card" data-id="hair" style="left: 5%; top: 73%;"><strong>#3 Masa / Lif</strong><div class="muted" style="color:#333">365nm UV pozitif</div></div>
         <div class="pin-card suspect" data-id="suspect_k" style="left: 68%; top: 12%;"><img data-photo="k" alt="Kenan D." /><strong>Kenan D.</strong><div class="muted">Vardiya amiri</div></div>
         <div class="pin-card suspect" data-id="suspect_m" style="left: 68%; top: 54%;"><img data-photo="m" alt="Mert K." /><strong>Mert K.</strong><div class="muted">Gece kuryesi</div></div>
       </div>
       <div class="scene-bar">
-        <span id="officeWalkLabel">Ofis girişi (Adım 1/3) — Panoya yürümek için İlerle'ye bas.</span>
+        <span id="officeWalkLabel">Ofis girişi (Adım 1/3) — Panoya yürümek için Adımla'ya bas.</span>
         <div style="display:flex; gap:8px;">
           <button id="btnWalkBoard" class="primary" type="button">Panoya Adımla</button>
           <button id="btnBoardResetLocal" type="button">İpleri Temizle</button>
@@ -484,9 +477,8 @@
       <div class="archive-wrap" id="archiveList"></div>
     </section>
 
-    <!-- KAPI GİRİŞİ (Bittiğinde tamamen kapanır) -->
+    <!-- KAPI GİRİŞİ -->
     <div class="door-overlay open" id="doorOverlay">
-      <img class="door-img" src="./scene-intro.jpeg" alt="Kapı" />
       <div class="door-leaf left"></div>
       <div class="door-leaf right"></div>
       <button class="skip-door-btn" id="btnSkipDoor" type="button">Geç</button>
@@ -503,15 +495,15 @@
     const audio = new AudioEngineClass();
 
     const LAB = {
-      fingerprint: { title: 'Parmak İzi Analizi', finding: 'Tezgahtaki yağlı izde K-04 çift döngü sırt yapısı.', choices: ['K-04 Çift Döngü', 'A-01 Kemer'], ok: 'K-04 Çift Döngü', color: '#e29a3b' },
-      hair: { title: 'Sentetik Lif Analizi', finding: '365nm UV altında mor ışıyan akrilik lif.', choices: ['Akrilik UV+', 'Doğal Yün'], ok: 'Akrilik UV+', color: '#a78bfa' },
-      ledger: { title: 'Defter Notu Analizi', finding: '00:40 sevkiyatında sonradan eklenmiş karbon mürekkep.', choices: ['Tahrifat Var', 'Normal Kayıt'], ok: 'Tahrifat Var', color: '#f87171' }
+      ledger: { title: '1 · Kasa & Defter Analizi', finding: 'Açık kasa yanındaki sevkiyat defterinde 00:40 satırında tahrifat izi.', choices: ['Tahrifat Var', 'Normal Kayıt'], ok: 'Tahrifat Var' },
+      fingerprint: { title: '2 · Anahtar & İz Analizi', finding: 'Yerdeki anahtar/şişe hattında K-04 çift döngülü sırt deseni.', choices: ['K-04 Çift Döngü', 'A-01 Kemer'], ok: 'K-04 Çift Döngü' },
+      hair: { title: '3 · Masa & Lif Analizi', finding: 'Sağ masadaki notta 365nm UV altında mor ışıyan akrilik lif.', choices: ['Akrilik UV+', 'Doğal Yün'], ok: 'Akrilik UV+' }
     };
 
     const BODY = {
-      head: { title: '1 · Şakak Bölgesi', desc: '00:35–00:50 bandına işaret eden küt darbe ekimozu.', uv: 'UV altında şakak çevresinde organik sıçrama parladı.', ev: 'fingerprint' },
-      neck: { title: '2 · Boyun / Yaka', desc: 'Yaka kıvrımında sentetik lif tutamı.', uv: '365nm UV altında mor floresans netleşti.', ev: 'hair' },
-      hand: { title: '3 · Sağ El', desc: 'Avuç içinde yağlı gres izi ve sevk kağıdı lifi.', uv: 'Parmak boğumlarında kimyasal iz görüldü.', ev: 'ledger' }
+      head: { title: '1 · Şakak & Kayıt Bağlantısı', desc: '00:35–00:50 bandına işaret eden küt darbe ekimozu.', uv: 'UV altında şakak çevresinde organik sıçrama parladı.', ev: 'ledger' },
+      hand: { title: '2 · El & Anahtar Bağlantısı', desc: 'Avuç içinde yağlı gres izi ve metal kalıntısı.', uv: 'Parmak boğumlarında yağlı iz parladı.', ev: 'fingerprint' },
+      neck: { title: '3 · Yaka & Lif Bağlantısı', desc: 'Yaka kıvrımında sentetik lif tutamı.', uv: '365nm UV altında mor floresans netleşti.', ev: 'hair' }
     };
 
     const SUSPECTS = [
@@ -521,17 +513,17 @@
 
     const state = {
       scene: 'workshop',
-      selectedEv: 'fingerprint',
+      selectedEv: 'ledger',
       selectedBody: 'head',
       autopsyUv: false,
-      uvSweep: { fingerprint: 0, hair: 0, ledger: 0 },
-      labChoice: { fingerprint: null, hair: null, ledger: null },
+      uvSweep: { ledger: 0, fingerprint: 0, hair: 0 },
+      labChoice: { ledger: null, fingerprint: null, hair: null },
       collected: new Set(),
       verified: new Set(),
       walkStep: 1,
       suspectIdx: 0,
       statements: [],
-      links: [['fingerprint', 'suspect_m']],
+      links: [['ledger', 'suspect_k'], ['hair', 'suspect_m']],
       selectedPin: null,
       doorTimers: []
     };
@@ -549,8 +541,8 @@
       const ov = $('doorOverlay');
       ov.classList.add('open');
       $('cinemaCaption').textContent = 'Atölye kapısı açılıyor…';
-      state.doorTimers.push(setTimeout(() => ov.classList.add('swing'), 550));
-      state.doorTimers.push(setTimeout(finishDoor, 2050));
+      state.doorTimers.push(setTimeout(() => ov.classList.add('swing'), 350));
+      state.doorTimers.push(setTimeout(finishDoor, 1550));
     }
 
     function updateHeader() {
@@ -564,14 +556,7 @@
 
     function showScene(name) {
       state.scene = name;
-      const map = {
-        workshop: 'sceneWorkshop',
-        autopsy: 'sceneAutopsy',
-        lab: 'sceneLab',
-        office: 'sceneOffice',
-        interrogation: 'sceneInterrogation',
-        archive: 'sceneArchive'
-      };
+      const map = { workshop: 'sceneWorkshop', autopsy: 'sceneAutopsy', lab: 'sceneLab', office: 'sceneOffice', interrogation: 'sceneInterrogation', archive: 'sceneArchive' };
       document.querySelectorAll('.scene').forEach((s) => s.classList.remove('active'));
       $(map[name]).classList.add('active');
       document.querySelectorAll('header nav button[id^="btn"]').forEach((b) => b.classList.remove('active'));
@@ -594,8 +579,7 @@
         state.labChoice[ev] = b.dataset.c;
         renderLab();
       }));
-      const sweep = Math.min(100, state.uvSweep[ev]);
-      $('labStatus').textContent = `UV tarama: %${sweep} · Seçim: ${state.labChoice[ev] || 'yok'}`;
+      $('labStatus').textContent = `UV tarama: %${Math.min(100, state.uvSweep[ev])} · Seçim: ${state.labChoice[ev] || 'yok'}`;
       drawLabCanvas(320, 200);
     }
 
@@ -607,7 +591,6 @@
       const ctx = c.getContext('2d');
       ctx.fillStyle = '#06080e';
       ctx.fillRect(0, 0, c.width, c.height);
-
       const cx = c.width * 0.5, cy = c.height * 0.5;
       ctx.strokeStyle = 'rgba(226, 154, 59, 0.5)';
       ctx.lineWidth = 2;
@@ -625,11 +608,10 @@
 
     $('labCanvas').addEventListener('pointermove', (e) => {
       const rect = e.currentTarget.getBoundingClientRect();
-      const x = e.clientX - rect.left, y = e.clientY - rect.top;
       const ev = state.selectedEv;
       state.uvSweep[ev] = Math.min(100, state.uvSweep[ev] + 4);
       $('uvLampHud').textContent = `365nm UV LAMBA · Tarama %${state.uvSweep[ev]}`;
-      drawLabCanvas(x, y);
+      drawLabCanvas(e.clientX - rect.left, e.clientY - rect.top);
     });
 
     $('btnVerifyLab').addEventListener('click', () => {
@@ -644,7 +626,6 @@
       $('labStatus').textContent = `${spec.title} doğrulandı.`;
     });
 
-    // Otopsi
     document.querySelectorAll('.autopsy-spot').forEach((b) => b.addEventListener('click', () => {
       state.selectedBody = b.dataset.body;
       document.querySelectorAll('.autopsy-spot').forEach((x) => x.classList.toggle('active', x === b));
@@ -668,7 +649,6 @@
       showScene('lab');
     });
 
-    // Ofis + Pano
     function syncOfficeWalk() {
       $('officeWalk').className = `office-walk walk-${state.walkStep}`;
       $('boardOverlay').classList.toggle('visible', state.walkStep === 3);
@@ -678,34 +658,22 @@
         'Pano önünde (3/3) — Kartları sürükle veya iki karta tıklayarak bağla.';
       if (state.walkStep === 3) requestAnimationFrame(drawStrings);
     }
-    $('btnWalkBoard').addEventListener('click', () => {
-      state.walkStep = state.walkStep < 3 ? state.walkStep + 1 : 1;
-      syncOfficeWalk();
-    });
+    $('btnWalkBoard').addEventListener('click', () => { state.walkStep = state.walkStep < 3 ? state.walkStep + 1 : 1; syncOfficeWalk(); });
 
     function drawStrings() {
-      const svg = $('boardStrings');
-      const wrap = $('boardOverlay');
+      const svg = $('boardStrings'), wrap = $('boardOverlay');
       svg.setAttribute('viewBox', `0 0 ${wrap.clientWidth || 900} ${wrap.clientHeight || 500}`);
       svg.innerHTML = state.links.map(([a, b], i) => {
-        const ea = wrap.querySelector(`.pin-card[data-id="${a}"]`);
-        const eb = wrap.querySelector(`.pin-card[data-id="${b}"]`);
+        const ea = wrap.querySelector(`.pin-card[data-id="${a}"]`), eb = wrap.querySelector(`.pin-card[data-id="${b}"]`);
         if (!ea || !eb) return '';
         return `<line data-idx="${i}" x1="${ea.offsetLeft + ea.offsetWidth / 2}" y1="${ea.offsetTop + 8}" x2="${eb.offsetLeft + eb.offsetWidth / 2}" y2="${eb.offsetTop + 8}" stroke="#c93838" stroke-width="3.5" />`;
       }).join('');
-      svg.querySelectorAll('line').forEach((l) => l.addEventListener('click', () => {
-        state.links.splice(Number(l.dataset.idx), 1);
-        drawStrings();
-      }));
+      svg.querySelectorAll('line').forEach((l) => l.addEventListener('click', () => { state.links.splice(Number(l.dataset.idx), 1); drawStrings(); }));
     }
 
     $('boardOverlay').querySelectorAll('.pin-card').forEach((card) => {
       let drag = false, moved = false, ox = 0, oy = 0;
-      card.addEventListener('pointerdown', (e) => {
-        drag = true; moved = false;
-        ox = e.clientX - card.offsetLeft; oy = e.clientY - card.offsetTop;
-        card.setPointerCapture(e.pointerId);
-      });
+      card.addEventListener('pointerdown', (e) => { drag = true; moved = false; ox = e.clientX - card.offsetLeft; oy = e.clientY - card.offsetTop; card.setPointerCapture(e.pointerId); });
       card.addEventListener('pointermove', (e) => {
         if (!drag) return; moved = true;
         const wrap = $('boardOverlay');
@@ -714,8 +682,7 @@
         drawStrings();
       });
       card.addEventListener('pointerup', () => {
-        if (!drag) return; drag = false;
-        if (moved) return;
+        if (!drag) return; drag = false; if (moved) return;
         const id = card.dataset.id;
         if (!state.selectedPin) { state.selectedPin = id; card.classList.add('selected'); }
         else if (state.selectedPin !== id) {
@@ -727,19 +694,10 @@
     });
     $('btnBoardResetLocal').addEventListener('click', () => { state.links = []; drawStrings(); });
 
-    // Fotoğraf fallback
     const fallbackImg = 'data:image/svg+xml;utf8,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="240" height="100"><rect width="240" height="100" fill="#121824"/><circle cx="120" cy="40" r="22" fill="#9ca3af"/><path d="M60 100 Q120 62 180 100 Z" fill="#475569"/></svg>');
-    $('boardOverlay').querySelectorAll('.suspect img').forEach((img) => {
-      img.src = './suspect-bust.png';
-      img.onerror = () => { img.src = fallbackImg; };
-    });
+    $('boardOverlay').querySelectorAll('.suspect img').forEach((img) => { img.src = './suspect-bust.png'; img.onerror = () => { img.src = fallbackImg; }; });
 
-    // Sorgu & İfadeler
-    function syncSuspect() {
-      const s = SUSPECTS[state.suspectIdx];
-      $('suspectName').textContent = s.name;
-      $('suspectLine').textContent = s.line;
-    }
+    function syncSuspect() { const s = SUSPECTS[state.suspectIdx]; $('suspectName').textContent = s.name; $('suspectLine').textContent = s.line; }
     $('btnSwitchSuspect').addEventListener('click', () => { state.suspectIdx = (state.suspectIdx + 1) % SUSPECTS.length; syncSuspect(); });
     $('btnRecordStatement').addEventListener('click', () => {
       const s = SUSPECTS[state.suspectIdx];
@@ -752,12 +710,13 @@
         : '<div class="statement-card"><strong>Henüz ifade kaydedilmedi</strong><div class="muted">Sorgu Odası\'nda "İfadeyi Kaydet" ile arşive ekle.</div></div>';
     }
 
-    // Navigasyon & Deliller
     document.querySelectorAll('.hotspot').forEach((b) => b.addEventListener('click', () => {
-      state.selectedEv = b.dataset.ev;
-      state.collected.add(b.dataset.ev);
+      const ev = b.dataset.ev;
+      state.selectedEv = ev;
+      state.collected.add(ev);
       audio.playClick?.();
       updateHeader();
+      $('workshopInfo').textContent = `${LAB[ev].title} toplandı — ${LAB[ev].finding}`;
     }));
     $('labTabs').querySelectorAll('button').forEach((b) => b.addEventListener('click', () => { state.selectedEv = b.dataset.ev; renderLab(); }));
     $('goLabFromWorkshop').addEventListener('click', () => showScene('lab'));
