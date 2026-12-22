@@ -3,17 +3,15 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Atölye Dosyası — Dedektif Simülatörü</title>
-  <link rel="icon" href="./icon-192.png" />
-  <link rel="manifest" href="./manifest.webmanifest" />
+  <title>Atölye Dosyası // 00:40</title>
   <style>
     :root {
-      --bg: #07090d;
-      --panel: #0e131b;
+      --bg: #06080c;
+      --panel: #0d121a;
       --amber: #e29a3b;
-      --slate: #1c2636;
-      --ink: #eef1f5;
-      --muted: #9aa6b8;
+      --slate: #1a2433;
+      --ink: #eef2f7;
+      --muted: #9aa7ba;
       --ok: #38b27b;
       --crimson: #c93838;
       --uv: #a78bfa;
@@ -22,45 +20,52 @@
     body {
       margin: 0;
       min-height: 100vh;
-      background: radial-gradient(circle at 20% 10%, rgba(226,154,59,0.14), transparent 45%), var(--bg);
+      background: radial-gradient(circle at 20% 8%, rgba(226,154,59,0.16), transparent 45%), var(--bg);
       color: var(--ink);
       font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
       display: flex;
       flex-direction: column;
       align-items: center;
-      padding: 14px;
-      gap: 12px;
+      padding: 12px;
+      gap: 10px;
     }
     header {
       position: relative;
-      z-index: 60;
+      z-index: 80;
       width: min(1280px, 100%);
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      background: rgba(14,19,27,0.96);
-      border: 1px solid rgba(226,154,59,0.28);
+      background: rgba(13,18,26,0.96);
+      border: 1px solid rgba(226,154,59,0.32);
       border-radius: 10px;
       padding: 10px 14px;
     }
     .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; color: var(--amber); flex-wrap: wrap; }
-    .pill { font-size: 0.75rem; padding: 2px 9px; border-radius: 999px; background: rgba(56,178,123,0.16); border: 1px solid rgba(56,178,123,0.4); color: #d8f5e7; }
-    nav { display: flex; flex-wrap: wrap; gap: 7px; }
+    .pill {
+      font-size: 0.75rem;
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: rgba(56,178,123,0.16);
+      border: 1px solid rgba(56,178,123,0.45);
+      color: #d7f7e8;
+    }
+    nav { display: flex; flex-wrap: wrap; gap: 6px; }
     button {
       background: var(--slate);
       color: var(--ink);
       border: 1px solid rgba(255,255,255,0.14);
       border-radius: 7px;
       padding: 7px 11px;
-      font-size: 0.84rem;
+      font-size: 0.83rem;
       cursor: pointer;
     }
     button:hover { border-color: var(--amber); }
-    button.active { background: rgba(226,154,59,0.28); border-color: var(--amber); color: #ffe1b5; }
-    button.primary { background: rgba(226,154,59,0.34); border-color: var(--amber); font-weight: 600; }
-    button.ok { background: rgba(56,178,123,0.25); border-color: var(--ok); color: #c8f7e1; }
+    button.active { background: rgba(226,154,59,0.28); border-color: var(--amber); color: #ffe3b8; }
+    button.primary { background: rgba(226,154,59,0.36); border-color: var(--amber); font-weight: 600; }
+    button.ok { background: rgba(56,178,123,0.26); border-color: var(--ok); color: #c7f8e2; }
 
     .stage {
       width: min(1280px, 100%);
@@ -69,8 +74,8 @@
       overflow: hidden;
       border-radius: 12px;
       border: 1px solid rgba(255,255,255,0.14);
-      box-shadow: 0 24px 60px rgba(0,0,0,0.82);
-      background: #07090d;
+      box-shadow: 0 24px 60px rgba(0,0,0,0.85);
+      background: #070a10;
     }
     #worldCanvas {
       width: 100%;
@@ -80,68 +85,69 @@
     }
     #worldCanvas.dragging { cursor: grabbing; }
 
-    .hud-ev-bar {
+    .hud-ev {
       position: absolute;
-      left: 16px;
-      top: 16px;
-      z-index: 20;
+      left: 14px;
+      top: 14px;
+      z-index: 25;
       display: flex;
-      gap: 8px;
+      gap: 6px;
       align-items: center;
       flex-wrap: wrap;
-      background: rgba(8,12,18,0.9);
-      border: 1px solid rgba(226,154,59,0.35);
+      background: rgba(7,11,17,0.9);
+      border: 1px solid rgba(226,154,59,0.38);
       border-radius: 9px;
       padding: 6px 10px;
     }
-    .ev-btn.selected { outline: 2px solid #fff; background: rgba(226,154,59,0.45); }
-    .ev-btn.stored { border-color: var(--ok); color: #c8f7e1; }
+    .ev-btn.selected { outline: 2px solid #fff; background: rgba(226,154,59,0.48); }
+    .ev-btn.stored { border-color: var(--ok); color: #c7f8e2; }
 
-    .card-side {
+    .side-drawer {
       position: absolute;
-      right: 16px;
-      top: 16px;
+      right: 14px;
+      top: 14px;
       width: 325px;
-      z-index: 24;
-      background: rgba(10,14,21,0.95);
-      border: 1px solid rgba(226,154,59,0.55);
-      border-radius: 10px;
-      padding: 12px;
+      z-index: 30;
       display: none;
       flex-direction: column;
       gap: 8px;
+      background: rgba(9,13,20,0.95);
+      border: 1px solid rgba(226,154,59,0.55);
+      border-radius: 10px;
+      padding: 12px;
+      box-shadow: 0 14px 36px rgba(0,0,0,0.65);
     }
-    .card-side.open { display: flex; }
-    .card-side img { width: 100%; height: 96px; object-fit: cover; border-radius: 6px; }
+    .side-drawer.open { display: flex; }
+    .side-drawer img { width: 100%; height: 98px; object-fit: cover; border-radius: 6px; border: 1px solid rgba(255,255,255,0.12); }
 
-    .panel-overlay {
+    .overlay {
       position: absolute;
       inset: 0;
-      z-index: 25;
+      z-index: 35;
       display: none;
-      padding: 18px 18px 76px;
+      padding: 16px 16px 74px;
       background: rgba(6,9,14,0.92);
       overflow: auto;
     }
-    .panel-overlay.open { display: block; }
+    .overlay.open { display: block; }
 
-    .board-wrap {
+    .board {
       position: relative;
       width: 100%;
       height: 100%;
-      min-height: 400px;
+      min-height: 390px;
       border: 2px solid rgba(226,154,59,0.55);
       border-radius: 10px;
-      background: rgba(24,16,11,0.95);
+      background: rgba(24,16,11,0.96);
     }
-    .board-wrap svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+    .board svg { position: absolute; inset: 0; width: 100%; height: 100%; }
     .pin {
       position: absolute;
       width: 196px;
       background: #ede3cc;
       color: #16181d;
       padding: 8px 10px;
-      border-radius: 5px;
+      border-radius: 6px;
       font-size: 0.78rem;
       border-top: 5px solid var(--crimson);
       cursor: grab;
@@ -149,7 +155,7 @@
       z-index: 2;
     }
     .pin.suspect { background: #121924; color: var(--ink); border-top-color: var(--amber); }
-    .pin img { width: 100%; height: 64px; object-fit: cover; border-radius: 3px; margin-bottom: 4px; }
+    .pin img { width: 100%; height: 64px; object-fit: cover; border-radius: 4px; margin-bottom: 4px; }
     .pin.sel { outline: 2px solid var(--amber); }
 
     .archive-grid {
@@ -158,8 +164,8 @@
       gap: 12px;
     }
     .card {
-      background: rgba(18,24,34,0.96);
-      border: 1px solid rgba(226,154,59,0.35);
+      background: rgba(17,23,33,0.96);
+      border: 1px solid rgba(226,154,59,0.36);
       border-radius: 10px;
       padding: 14px;
       font-size: 0.86rem;
@@ -167,42 +173,41 @@
 
     .bottom-bar {
       position: absolute;
-      left: 16px;
-      right: 16px;
-      bottom: 16px;
-      z-index: 30;
-      background: rgba(8,12,18,0.94);
-      border: 1px solid rgba(226,154,59,0.35);
+      left: 14px;
+      right: 14px;
+      bottom: 14px;
+      z-index: 40;
+      background: rgba(7,11,17,0.94);
+      border: 1px solid rgba(226,154,59,0.38);
       border-radius: 10px;
-      padding: 10px 14px;
+      padding: 9px 14px;
       display: flex;
       flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
       gap: 10px;
     }
-    .muted { color: var(--muted); font-size: 0.84rem; }
+    .muted { color: var(--muted); font-size: 0.83rem; }
 
     .door-layer {
       position: absolute;
       inset: 0;
-      z-index: 50;
+      z-index: 55;
       display: none;
       pointer-events: none;
       overflow: hidden;
     }
     .door-layer.open { display: block; pointer-events: auto; }
     .door-leaf {
-      position: absolute; top: 0; bottom: 0; width: 50%; overflow: hidden;
-      transition: transform 0.75s cubic-bezier(0.22,1,0.36,1), opacity 0.65s ease;
+      position: absolute; top: 0; bottom: 0; width: 50%;
+      background: linear-gradient(180deg, #1b222e, #0c1017);
+      border-color: rgba(226,154,59,0.65);
+      transition: transform 0.72s cubic-bezier(0.22,1,0.36,1), opacity 0.6s ease;
     }
-    .door-leaf img { position: absolute; top: 0; bottom: 0; width: 200%; height: 100%; object-fit: cover; }
-    .door-leaf.left { left: 0; transform-origin: left center; }
-    .door-leaf.left img { left: 0; }
-    .door-leaf.right { right: 0; transform-origin: right center; }
-    .door-leaf.right img { right: 0; }
-    .door-layer.go .door-leaf.left { transform: rotateY(-95deg) translateX(-16%); opacity: 0; }
-    .door-layer.go .door-leaf.right { transform: rotateY(95deg) translateX(16%); opacity: 0; }
+    .door-leaf.left { left: 0; border-right: 3px solid rgba(226,154,59,0.65); transform-origin: left center; }
+    .door-leaf.right { right: 0; border-left: 3px solid rgba(226,154,59,0.65); transform-origin: right center; }
+    .door-layer.go .door-leaf.left { transform: rotateY(-92deg) translateX(-18%); opacity: 0; }
+    .door-layer.go .door-leaf.right { transform: rotateY(92deg) translateX(18%); opacity: 0; }
     .door-layer.done { display: none !important; pointer-events: none !important; }
   </style>
 </head>
@@ -226,15 +231,14 @@
   <main class="stage" id="stage">
     <canvas id="worldCanvas"></canvas>
 
-    <div class="hud-ev-bar" id="evBar">
+    <div class="hud-ev" id="evBar">
       <span class="muted">Delil:</span>
       <button class="ev-btn selected" data-ev="safe" type="button">1 · Kasa</button>
       <button class="ev-btn" data-ev="solvent" type="button">2 · Çözücü</button>
       <button class="ev-btn" data-ev="note" type="button">3 · Not/Fiş</button>
     </div>
 
-    <!-- Atölye / Otopsi Delil Kartı -->
-    <div class="card-side" id="pickupCard">
+    <div class="side-drawer" id="pickupDrawer">
       <img id="pickupImg" src="./evidence-safe.jpeg" alt="Delil" />
       <strong id="pickupTitle"></strong>
       <div class="muted" id="pickupDesc"></div>
@@ -244,8 +248,7 @@
       </div>
     </div>
 
-    <!-- Adli Lab Tarama Kartı -->
-    <div class="card-side" id="labCard" style="border-color:rgba(167,139,250,0.65);">
+    <div class="side-drawer" id="labDrawer" style="border-color:rgba(167,139,250,0.68);">
       <strong id="labTitle"></strong>
       <img id="labImg" src="./evidence-safe.jpeg" alt="Örnek" />
       <div style="display:flex;gap:6px;flex-wrap:wrap;">
@@ -253,14 +256,13 @@
         <button id="btnToolSpec" type="button">Spektrometre</button>
         <button id="btnToolUv" type="button">UV Lamba</button>
       </div>
-      <button id="btnScanStep" class="primary" type="button">Cihazla Tara (+25%)</button>
+      <button id="btnScan" class="primary" type="button">Cihazla Tara (+25%)</button>
       <div class="muted" id="labFinding"></div>
       <button id="btnSaveLab" class="ok" type="button">Bulguyu Kaydet</button>
     </div>
 
-    <!-- Ofis / Pano -->
-    <section class="panel-overlay" id="panelOffice">
-      <div class="board-wrap" id="boardWrap">
+    <section class="overlay" id="panelOffice">
+      <div class="board" id="boardWrap">
         <svg id="boardSvg"></svg>
         <div class="pin" data-id="safe" style="left:5%;top:12%;"><img src="./evidence-safe.jpeg" alt="Kasa" /><strong>#1 Kasa (Saç)</strong></div>
         <div class="pin" data-id="solvent" style="left:5%;top:54%;"><img src="./evidence-solvent.jpeg" alt="Çözücü" /><strong>#2 Çözücü</strong></div>
@@ -271,13 +273,12 @@
       </div>
     </section>
 
-    <!-- İfadeler -->
-    <section class="panel-overlay" id="panelArchive">
+    <section class="overlay" id="panelArchive">
       <div class="archive-grid" id="archiveGrid"></div>
     </section>
 
     <div class="bottom-bar">
-      <span id="hudMsg">WASD/Ok: Odada yürü · Sürükle: Bakış · 1/2/3 veya 3D nokta: Delil seç</span>
+      <span id="hudMsg">WASD/Ok: 3D odada yürü · Sürükle: Bakış · Tekerlek: FOV · 1/2/3 veya 3D nokta: Delil seç</span>
       <div id="interrogationActions" style="display:none;gap:8px;">
         <button id="btnSwitchSuspect" type="button">Şüpheli Değiştir</button>
         <button id="btnSaveStatement" class="ok" type="button">İfadeyi Arşivle</button>
@@ -285,5 +286,375 @@
     </div>
 
     <div class="door-layer done" id="doorLayer">
-      <div class="door-leaf left"><img src="./scene-intro.jpeg" alt="Sol Kapı" /></div>
-      <div class="door-leaf right"><img src="./scene-intro.jpeg" alt="Sa
+      <div class="door-leaf left"></div>
+      <div class="door-leaf right"></div>
+      <button id="btnSkipDoor" style="position:absolute;right:16px;top:16px;z-index:57;" type="button">Geç</button>
+    </div>
+  </main>
+
+  <script>
+    const EVIDENCE = {
+      safe: {
+        num: '1',
+        img: './evidence-safe.jpeg',
+        name: '1 · Kasa (Saç & Lif)',
+        desc: 'Kasa menteşesinde saç teli / lif kalıntısı.',
+        finding: 'Koyu keratin saç teli tespit edildi; vardiya saatine uyuyor.',
+        pos: [-1.5, -0.15, -3.3]
+      },
+      solvent: {
+        num: '2',
+        img: './evidence-solvent.jpeg',
+        name: '2 · Çözücü / Şişe',
+        desc: 'Yerdeki şişede uçucu çözücü izi.',
+        finding: 'Aseton/tiner bazlı çözücü kalıntısı bulundu.',
+        pos: [0.05, -0.78, -2.5]
+      },
+      note: {
+        num: '3',
+        img: './evidence-note.jpeg',
+        name: '3 · Not / Fiş',
+        desc: 'Tezgahtaki belgede gizli saat damgası.',
+        finding: '00:42 UV mürekkep damgası ve kasa kodu okundu.',
+        pos: [1.55, -0.15, -3.3]
+      }
+    };
+
+    const SCENE_IMG = {
+      workshop: './scene-intro-entry.jpeg',
+      autopsy: './scene-autopsy.jpeg',
+      lab: './scene-lab.jpeg',
+      interrogation: './scene-interrogation.jpeg'
+    };
+
+    const SUSPECTS = [
+      { id: 'k', name: 'Kenan D.', quote: '"00:40\'ta kasanın yanına bile yaklaşmadım."' },
+      { id: 'm', name: 'Mert K.', quote: '"Çözücü ve not eski sevkiyattan kalma."' },
+      { id: 's', name: 'Selin T.', quote: '"00:40 fişini ben onaylamadım; kasanın saç teli vardiya kaydına uymuyor."' }
+    ];
+
+    const state = {
+      scene: 'workshop',
+      selectedEv: 'safe',
+      tool: 'micro',
+      stored: new Set(),
+      findings: new Set(),
+      scan: { safe: 0, solvent: 0, note: 0 },
+      suspectIdx: 0,
+      statements: [],
+      links: [['safe', 'suspect_s'], ['solvent', 'suspect_m'], ['note', 'suspect_k']],
+      selPin: null,
+      keys: new Set(),
+      cam: { x: 0, y: 0.12, z: 0 },
+      yaw: 0,
+      pitch: 0,
+      fov: 0.72,
+      drag: null,
+      doorTimer: null,
+      markers: []
+    };
+
+    const $ = (id) => document.getElementById(id);
+    const canvas = $('worldCanvas');
+    const ctx = canvas.getContext('2d');
+
+    const bgImages = {};
+    Object.entries(SCENE_IMG).forEach(([k, src]) => {
+      const im = new Image();
+      im.src = src;
+      bgImages[k] = im;
+    });
+
+    function resize() {
+      const r = $('stage').getBoundingClientRect();
+      canvas.width = Math.max(640, Math.round(r.width));
+      canvas.height = Math.max(360, Math.round(r.height));
+    }
+    window.addEventListener('resize', resize);
+    resize();
+
+    function updatePill() {
+      const n = EVIDENCE[state.selectedEv].num;
+      $('statusPill').textContent = `Seçili: ${n} · Depo: ${state.stored.size}/3 · Kayıt: ${state.findings.size}/3`;
+      document.querySelectorAll('.ev-btn').forEach((b) => {
+        b.classList.toggle('selected', b.dataset.ev === state.selectedEv);
+        b.classList.toggle('stored', state.stored.has(b.dataset.ev));
+      });
+    }
+
+    function selectEvidence(ev, openDrawer = true) {
+      if (!EVIDENCE[ev]) return;
+      state.selectedEv = ev;
+      updatePill();
+      const spec = EVIDENCE[ev];
+      if (openDrawer && (state.scene === 'workshop' || state.scene === 'autopsy')) {
+        $('pickupImg').src = spec.img;
+        $('pickupTitle').textContent = spec.name;
+        $('pickupDesc').textContent = spec.desc;
+        $('pickupDrawer').classList.add('open');
+      }
+      if (state.scene === 'lab') syncLabDrawer();
+    }
+
+    document.querySelectorAll('.ev-btn').forEach((b) => b.addEventListener('click', () => selectEvidence(b.dataset.ev, true)));
+
+    window.addEventListener('keydown', (e) => {
+      if (e.key === '1') selectEvidence('safe', true);
+      if (e.key === '2') selectEvidence('solvent', true);
+      if (e.key === '3') selectEvidence('note', true);
+      if (['KeyW', 'KeyA', 'KeyS', 'KeyD', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.code)) {
+        state.keys.add(e.code);
+      }
+    });
+    window.addEventListener('keyup', (e) => state.keys.delete(e.code));
+
+    canvas.addEventListener('pointerdown', (e) => {
+      state.drag = { x: e.clientX, y: e.clientY, moved: false };
+      canvas.classList.add('dragging');
+    });
+    canvas.addEventListener('pointermove', (e) => {
+      if (!state.drag) return;
+      const dx = e.clientX - state.drag.x;
+      const dy = e.clientY - state.drag.y;
+      if (Math.hypot(dx, dy) > 4) state.drag.moved = true;
+      state.yaw = Math.max(-0.55, Math.min(0.55, state.yaw + dx * 0.0024));
+      state.pitch = Math.max(-0.35, Math.min(0.35, state.pitch + dy * 0.002));
+      state.drag.x = e.clientX;
+      state.drag.y = e.clientY;
+    });
+    canvas.addEventListener('pointerup', (e) => {
+      if (!state.drag) return;
+      const wasClick = !state.drag.moved;
+      state.drag = null;
+      canvas.classList.remove('dragging');
+      if (!wasClick) return;
+      const r = canvas.getBoundingClientRect();
+      const px = (e.clientX - r.left) * (canvas.width / r.width);
+      const py = (e.clientY - r.top) * (canvas.height / r.height);
+      const hit = state.markers.find((m) => Math.hypot(px - m.x, py - m.y) <= m.radius + 12);
+      if (hit) {
+        selectEvidence(hit.ev, true);
+        if (state.scene === 'lab') scanStep(25);
+      }
+    });
+    $('stage').addEventListener('wheel', (e) => {
+      e.preventDefault();
+      state.fov = Math.max(0.52, Math.min(0.96, state.fov + (e.deltaY > 0 ? 0.04 : -0.04)));
+    }, { passive: false });
+
+    function showScene(name) {
+      state.scene = name;
+      state.cam = { x: 0, y: 0.12, z: 0 };
+      state.yaw = 0;
+      state.pitch = 0;
+      document.querySelectorAll('header nav button[data-scene]').forEach((b) => b.classList.toggle('active', b.dataset.scene === name));
+      $('panelOffice').classList.toggle('open', name === 'office');
+      $('panelArchive').classList.toggle('open', name === 'archive');
+      $('labDrawer').classList.toggle('open', name === 'lab');
+      $('interrogationActions').style.display = name === 'interrogation' ? 'flex' : 'none';
+      $('evBar').style.display = (name === 'workshop' || name === 'autopsy' || name === 'lab') ? 'flex' : 'none';
+      if (name !== 'workshop' && name !== 'autopsy') $('pickupDrawer').classList.remove('open');
+      if (name === 'lab') syncLabDrawer();
+      if (name === 'office') requestAnimationFrame(drawBoard);
+      if (name === 'archive') renderArchive();
+      syncInterrogation();
+    }
+    document.querySelectorAll('header nav button[data-scene]').forEach((b) => b.addEventListener('click', () => showScene(b.dataset.scene)));
+
+    $('btnStore').addEventListener('click', () => {
+      state.stored.add(state.selectedEv);
+      updatePill();
+      $('hudMsg').textContent = `${EVIDENCE[state.selectedEv].name} Lab Deposuna kaldırıldı.`;
+    });
+    $('btnGoLab').addEventListener('click', () => showScene('lab'));
+
+    function setTool(t) {
+      state.tool = t;
+      $('btnToolMicro').classList.toggle('active', t === 'micro');
+      $('btnToolSpec').classList.toggle('active', t === 'spec');
+      $('btnToolUv').classList.toggle('active', t === 'uv');
+    }
+    function scanStep(delta) {
+      const ev = state.selectedEv;
+      state.scan[ev] = Math.min(100, state.scan[ev] + delta);
+      syncLabDrawer();
+    }
+    function syncLabDrawer() {
+      const ev = state.selectedEv;
+      const spec = EVIDENCE[ev];
+      const pct = state.scan[ev];
+      $('labTitle').textContent = spec.name;
+      $('labImg').src = spec.img;
+      $('labFinding').textContent = pct >= 25
+        ? `Tarama: %${pct} · Bulgu: ${spec.finding}`
+        : `Tarama: %${pct} · Cihazla Tara veya 3D noktaya tıkla.`;
+    }
+    $('btnToolMicro').addEventListener('click', () => setTool('micro'));
+    $('btnToolSpec').addEventListener('click', () => setTool('spec'));
+    $('btnToolUv').addEventListener('click', () => setTool('uv'));
+    $('btnScan').addEventListener('click', () => scanStep(25));
+    $('btnSaveLab').addEventListener('click', () => {
+      const ev = state.selectedEv;
+      state.stored.add(ev);
+      state.findings.add(ev);
+      updatePill();
+      $('labFinding').textContent = `KAYDEDİLDİ: ${EVIDENCE[ev].finding}`;
+    });
+
+    function drawBoard() {
+      const svg = $('boardSvg'), wrap = $('boardWrap');
+      svg.setAttribute('viewBox', `0 0 ${wrap.clientWidth || 900} ${wrap.clientHeight || 460}`);
+      svg.innerHTML = state.links.map(([a, b], i) => {
+        const ea = wrap.querySelector(`.pin[data-id="${a}"]`), eb = wrap.querySelector(`.pin[data-id="${b}"]`);
+        if (!ea || !eb) return '';
+        return `<line data-i="${i}" x1="${ea.offsetLeft + ea.offsetWidth / 2}" y1="${ea.offsetTop + 6}" x2="${eb.offsetLeft + eb.offsetWidth / 2}" y2="${eb.offsetTop + 6}" stroke="#c93838" stroke-width="3.5" />`;
+      }).join('');
+      svg.querySelectorAll('line').forEach((l) => l.addEventListener('click', () => { state.links.splice(Number(l.dataset.i), 1); drawBoard(); }));
+    }
+    $('boardWrap').querySelectorAll('.pin').forEach((p) => {
+      let drag = false, moved = false, ox = 0, oy = 0;
+      p.addEventListener('pointerdown', (e) => { drag = true; moved = false; ox = e.clientX - p.offsetLeft; oy = e.clientY - p.offsetTop; p.setPointerCapture(e.pointerId); });
+      p.addEventListener('pointermove', (e) => {
+        if (!drag) return; moved = true;
+        const wrap = $('boardWrap');
+        p.style.left = `${Math.max(0, Math.min(wrap.clientWidth - p.offsetWidth, e.clientX - ox))}px`;
+        p.style.top = `${Math.max(0, Math.min(wrap.clientHeight - p.offsetHeight, e.clientY - oy))}px`;
+        drawBoard();
+      });
+      p.addEventListener('pointerup', () => {
+        if (!drag) return; drag = false; if (moved) return;
+        const id = p.dataset.id;
+        if (!state.selPin) { state.selPin = id; p.classList.add('sel'); }
+        else if (state.selPin !== id) {
+          state.links.push([state.selPin, id]);
+          $('boardWrap').querySelectorAll('.pin').forEach((x) => x.classList.remove('sel'));
+          state.selPin = null; drawBoard();
+        } else { p.classList.remove('sel'); state.selPin = null; }
+      });
+    });
+
+    function syncInterrogation() {
+      if (state.scene !== 'interrogation') return;
+      const s = SUSPECTS[state.suspectIdx];
+      $('hudMsg').textContent = `${s.name}: ${s.quote}`;
+    }
+    $('btnSwitchSuspect').addEventListener('click', () => { state.suspectIdx = (state.suspectIdx + 1) % SUSPECTS.length; syncInterrogation(); });
+    $('btnSaveStatement').addEventListener('click', () => {
+      const s = SUSPECTS[state.suspectIdx];
+      if (!state.statements.some((x) => x.id === s.id)) state.statements.push(s);
+      renderArchive();
+    });
+    function renderArchive() {
+      const evCards = Array.from(state.findings).map((k) => `<div class="card"><strong>${EVIDENCE[k].name}</strong><p>${EVIDENCE[k].finding}</p></div>`);
+      const stCards = state.statements.map((s) => `<div class="card"><strong>${s.name}</strong><p>${s.quote}</p></div>`);
+      $('archiveGrid').innerHTML = [...stCards, ...evCards].join('') || '<div class="card"><strong>Arşiv boş</strong></div>';
+    }
+
+    function finishDoor() {
+      clearTimeout(state.doorTimer);
+      $('doorLayer').classList.remove('open', 'go');
+      $('doorLayer').classList.add('done');
+    }
+    $('btnDoor').addEventListener('click', () => {
+      finishDoor();
+      const dl = $('doorLayer');
+      dl.classList.remove('done', 'go');
+      dl.classList.add('open');
+      requestAnimationFrame(() => setTimeout(() => dl.classList.add('go'), 70));
+      state.doorTimer = setTimeout(finishDoor, 850);
+    });
+    $('btnSkipDoor').addEventListener('click', finishDoor);
+
+    function project3D(x, y, z) {
+      const dx = x - state.cam.x, dy = y - state.cam.y, dz = z - state.cam.z;
+      const cosY = Math.cos(state.yaw), sinY = Math.sin(state.yaw);
+      const rx = dx * cosY - dz * sinY, rz = dx * sinY + dz * cosY;
+      const cosP = Math.cos(state.pitch), sinP = Math.sin(state.pitch);
+      const ry = dy * cosP - rz * sinP;
+      const depth = Math.max(0.45, dy * sinP + rz * cosP);
+      const scale = canvas.width * state.fov;
+      return { x: canvas.width * 0.5 + (rx / depth) * scale, y: canvas.height * 0.5 - (ry / depth) * scale, scale: scale / depth };
+    }
+
+    function renderLoop() {
+      const step = 0.045;
+      if (state.keys.has('KeyW') || state.keys.has('ArrowUp')) state.cam.z = Math.max(-1.6, state.cam.z - step);
+      if (state.keys.has('KeyS') || state.keys.has('ArrowDown')) state.cam.z = Math.min(1.6, state.cam.z + step);
+      if (state.keys.has('KeyA') || state.keys.has('ArrowLeft')) state.cam.x = Math.max(-1.8, state.cam.x - step);
+      if (state.keys.has('KeyD') || state.keys.has('ArrowRight')) state.cam.x = Math.min(1.8, state.cam.x + step);
+
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      const img = bgImages[state.scene];
+      if (img && img.complete && img.naturalWidth > 0) {
+        const px = -state.cam.x * 52 - state.yaw * 170;
+        const py = -state.cam.y * 40 + state.pitch * 130;
+        const zoom = (1.14 - state.cam.z * 0.08) * (0.72 / state.fov);
+        const w = canvas.width * zoom, h = canvas.height * zoom;
+        ctx.drawImage(img, (canvas.width - w) * 0.5 + px, (canvas.height - h) * 0.5 + py, w, h);
+      } else {
+        const grad = ctx.createLinearGradient(0, 0, 0, canvas.height);
+        grad.addColorStop(0, '#121926'); grad.addColorStop(1, '#070a10');
+        ctx.fillStyle = grad; ctx.fillRect(0, 0, canvas.width, canvas.height);
+      }
+
+      // 3D perspektif zemin ızgarası
+      ctx.strokeStyle = 'rgba(226,154,59,0.22)';
+      ctx.lineWidth = 1;
+      for (let z = -6.5; z <= -1.4; z += 1.0) {
+        const a = project3D(-4.5, -1.15, z), b = project3D(4.5, -1.15, z);
+        ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+      }
+
+      if (state.scene === 'autopsy') {
+        const t1 = project3D(-2.0, -0.68, -2.9), t2 = project3D(2.0, -0.68, -2.9);
+        ctx.strokeStyle = 'rgba(219,226,234,0.85)'; ctx.lineWidth = 16;
+        ctx.beginPath(); ctx.moveTo(t1.x, t1.y); ctx.lineTo(t2.x, t2.y); ctx.stroke();
+      }
+
+      if (state.scene === 'lab') {
+        const top = project3D(0.05, 0.95, -2.8), bot = project3D(0.05, -0.65, -2.8);
+        const grad = ctx.createLinearGradient(top.x, top.y, bot.x, bot.y);
+        const col = state.tool === 'uv' ? 'rgba(167,139,250,0.45)' : state.tool === 'spec' ? 'rgba(56,189,248,0.38)' : 'rgba(226,154,59,0.36)';
+        grad.addColorStop(0, col); grad.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.moveTo(top.x - 18, top.y); ctx.lineTo(top.x + 18, top.y);
+        ctx.lineTo(bot.x + 145, bot.y); ctx.lineTo(bot.x - 145, bot.y);
+        ctx.closePath(); ctx.fill();
+      }
+
+      state.markers = [];
+      if (state.scene === 'workshop' || state.scene === 'autopsy' || state.scene === 'lab') {
+        Object.entries(EVIDENCE).forEach(([ev, spec]) => {
+          const p = project3D(...spec.pos);
+          const radius = Math.max(18, Math.min(30, p.scale * 0.085));
+          const selected = state.selectedEv === ev;
+          const stored = state.stored.has(ev);
+          state.markers.push({ ev, x: p.x, y: p.y, radius });
+
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, radius, 0, Math.PI * 2);
+          ctx.fillStyle = stored ? 'rgba(56,178,123,0.9)' : (selected ? 'rgba(226,154,59,0.95)' : 'rgba(16,24,36,0.9)');
+          ctx.fill();
+          ctx.lineWidth = selected ? 4 : 2.5;
+          ctx.strokeStyle = selected ? '#ffffff' : '#e29a3b';
+          ctx.stroke();
+
+          ctx.fillStyle = '#ffffff';
+          ctx.font = `bold ${Math.round(radius * 0.92)}px system-ui`;
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(spec.num, p.x, p.y + 1);
+        });
+      }
+
+      requestAnimationFrame(renderLoop);
+    }
+
+    updatePill();
+    finishDoor();
+    renderLoop();
+  </script>
+</body>
+</html>
