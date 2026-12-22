@@ -99,7 +99,7 @@
       position: absolute;
       inset: 0;
       pointer-events: none;
-      z-index: 40;
+      z-index: 36;
       background:
         radial-gradient(circle at 12% 10%, rgba(235, 166, 74, 0.13), transparent 45%),
         linear-gradient(135deg, transparent 58%, rgba(7, 11, 18, 0.65) 100%);
@@ -114,7 +114,7 @@
       opacity: 0;
       z-index: 1;
       transform: translate3d(0, 0, 0);
-      transition: opacity 0.8s ease;
+      transition: opacity 0.75s ease;
       pointer-events: none;
     }
 
@@ -126,11 +126,12 @@
     .door-fade {
       position: absolute;
       inset: 0;
-      z-index: 25;
+      z-index: 42;
       background: #07090d;
       opacity: 0;
       pointer-events: none;
       will-change: opacity, transform;
+      overflow: hidden;
     }
 
     .door-fade img {
@@ -138,29 +139,50 @@
       height: 100%;
       object-fit: cover;
       display: block;
+      filter: contrast(1.08) brightness(0.86);
     }
+
+    .door-leaves {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      pointer-events: none;
+    }
+
+    .door-leaf {
+      background:
+        linear-gradient(90deg, rgba(6, 8, 12, 0.72), rgba(24, 18, 12, 0.35) 50%, rgba(6, 8, 12, 0.85));
+      border-top: 2px solid rgba(226, 154, 59, 0.25);
+      border-bottom: 2px solid rgba(226, 154, 59, 0.25);
+      will-change: transform;
+    }
+
+    .door-leaf.left { border-right: 2px solid rgba(226, 154, 59, 0.45); }
+    .door-leaf.right { border-left: 2px solid rgba(226, 154, 59, 0.45); }
 
     .cinema-caption {
       position: absolute;
       left: 50%;
       bottom: 13%;
       transform: translateX(-50%);
-      z-index: 35;
-      background: rgba(5, 8, 12, 0.82);
-      border: 1px solid rgba(226, 154, 59, 0.35);
+      z-index: 46;
+      background: rgba(5, 8, 12, 0.88);
+      border: 1px solid rgba(226, 154, 59, 0.45);
       color: #f3e6d0;
-      padding: 6px 14px;
+      padding: 6px 16px;
       border-radius: 999px;
-      font-size: 0.82rem;
-      letter-spacing: 0.04em;
+      font-size: 0.84rem;
+      letter-spacing: 0.06em;
       pointer-events: none;
       opacity: 0;
+      white-space: nowrap;
     }
 
     .cinema-bars {
       position: absolute;
       inset: 0;
-      z-index: 32;
+      z-index: 44;
       pointer-events: none;
       opacity: 0;
     }
@@ -356,6 +378,10 @@
 
     <div id="doorFade" class="door-fade">
       <img id="doorImg" src="./scene-intro-entry.jpeg" alt="Atölye Kapısı" />
+      <div class="door-leaves">
+        <div id="doorLeft" class="door-leaf left"></div>
+        <div id="doorRight" class="door-leaf right"></div>
+      </div>
     </div>
     <div id="cinemaBars" class="cinema-bars"></div>
     <div id="cinemaCaption" class="cinema-caption">00:40 — ATÖLYE KAPISI</div>
@@ -445,6 +471,8 @@
     };
 
     const doorImg = document.getElementById('doorImg');
+    const doorLeft = document.getElementById('doorLeft');
+    const doorRight = document.getElementById('doorRight');
 
     function attachFallback(img, fallbackSrc) {
       if (!img) return;
@@ -486,6 +514,7 @@
     let currentEvidence = 'solvent';
     let currentSuspect = 'suspect-mert.png';
     let labMode = 'dust';
+    let cinemaToken = 0;
 
     const doorFade = document.getElementById('doorFade');
     const cinemaBars = document.getElementById('cinemaBars');
@@ -507,8 +536,12 @@
     }
 
     function cancelCinemaAnimations() {
+      cinemaToken += 1;
       activeAnimations.forEach((anim) => anim.cancel());
       activeAnimations = [];
+      doorFade.style.opacity = '0';
+      cinemaBars.style.opacity = '0';
+      cinemaCaption.style.opacity = '0';
     }
 
     function applySuspect(file) {
@@ -527,8 +560,10 @@
       });
     }
 
-    function playDoorCinema() {
+    async function playDoorCinema() {
       cancelCinemaAnimations();
+      const token = cinemaToken;
+
       navButtons.forEach((b) => b.classList.toggle('active', b.dataset.scene === 'scene'));
       showPlateSmooth('scene');
 
@@ -542,32 +577,53 @@
       document.getElementById('hudTitle').textContent = 'Kapı Önü // 00:40';
       document.getElementById('hudDesc').textContent = 'Atölye kapısı ağır çekim açılıyor...';
 
+      if (doorImg.decode) {
+        try { await doorImg.decode(); } catch {}
+      }
+      if (token !== cinemaToken) return;
+
+      const duration = 3400;
+      const easing = 'cubic-bezier(0.22, 1, 0.36, 1)';
+
       const doorAnim = doorFade.animate([
-        { opacity: 1, transform: 'translate3d(0, 0, 0) scale(1.08)', offset: 0 },
-        { opacity: 1, transform: 'translate3d(-1.5%, -1%, 0) scale(1.04)', offset: 0.45 },
-        { opacity: 0, transform: 'translate3d(-3%, -2%, 0) scale(1.0)', offset: 1 }
-      ], { duration: 3600, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', fill: 'both' });
+        { opacity: 1, transform: 'translate3d(0, 0, 0) scale(1.06)', offset: 0 },
+        { opacity: 1, transform: 'translate3d(0, 0, 0) scale(1.02)', offset: 0.42 },
+        { opacity: 0, transform: 'translate3d(0, 0, 0) scale(1.0)', offset: 1 }
+      ], { duration, easing, fill: 'both' });
+
+      const leftAnim = doorLeft.animate([
+        { transform: 'translate3d(0, 0, 0)', offset: 0 },
+        { transform: 'translate3d(0, 0, 0)', offset: 0.25 },
+        { transform: 'translate3d(-102%, 0, 0)', offset: 1 }
+      ], { duration, easing, fill: 'both' });
+
+      const rightAnim = doorRight.animate([
+        { transform: 'translate3d(0, 0, 0)', offset: 0 },
+        { transform: 'translate3d(0, 0, 0)', offset: 0.25 },
+        { transform: 'translate3d(102%, 0, 0)', offset: 1 }
+      ], { duration, easing, fill: 'both' });
 
       const plateAnim = plates.scene.animate([
-        { opacity: 0.15, transform: 'translate3d(0, 0, 0) scale(1.06)', offset: 0 },
+        { opacity: 0.25, transform: 'translate3d(0, 0, 0) scale(1.05)', offset: 0 },
         { opacity: 1, transform: 'translate3d(0, 0, 0) scale(1.0)', offset: 1 }
-      ], { duration: 3600, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', fill: 'both' });
+      ], { duration, easing, fill: 'both' });
 
       const barsAnim = cinemaBars.animate([
         { opacity: 1, offset: 0 },
         { opacity: 1, offset: 0.72 },
         { opacity: 0, offset: 1 }
-      ], { duration: 3600, easing: 'ease-in-out', fill: 'both' });
+      ], { duration, easing: 'ease-in-out', fill: 'both' });
 
       const captionAnim = cinemaCaption.animate([
         { opacity: 1, offset: 0 },
         { opacity: 1, offset: 0.65 },
         { opacity: 0, offset: 1 }
-      ], { duration: 3600, easing: 'ease', fill: 'both' });
+      ], { duration, easing: 'ease', fill: 'both' });
 
-      activeAnimations = [doorAnim, plateAnim, barsAnim, captionAnim];
+      activeAnimations = [doorAnim, leftAnim, rightAnim, plateAnim, barsAnim, captionAnim];
 
       doorAnim.onfinish = () => {
+        if (token !== cinemaToken) return;
         cancelCinemaAnimations();
         hotspots.classList.remove('hidden-layer');
         const [title, desc] = sceneMeta.scene;
