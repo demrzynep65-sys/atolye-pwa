@@ -112,54 +112,41 @@
       object-fit: cover;
       display: none;
       z-index: 1;
+      transform: translate3d(0, 0, 0) scale(1);
+      transition: transform 3.8s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
     .plate.active-plate { display: block; }
+    .plate.dolly-in { transform: translate3d(0, 0, 0) scale(1.03); }
 
-    /* Saydamlaşmadan sıyrılan kapı perdesi: alttan siyah ekran sızmaz */
-    .door-curtain {
+    /* Şeritsiz, parçalanmasız sinema geçişi */
+    .door-fade {
       position: absolute;
       inset: 0;
       z-index: 25;
-      overflow: hidden;
       background: #030406;
-      clip-path: inset(0 0 0 0);
       opacity: 1;
-      transition: clip-path 4.4s cubic-bezier(0.22, 1, 0.36, 1);
-      will-change: clip-path;
+      transform: translate3d(0, 0, 0) scale(1);
+      transition: opacity 2.2s cubic-bezier(0.22, 1, 0.36, 1), transform 3.2s cubic-bezier(0.22, 1, 0.36, 1);
+      will-change: opacity, transform;
     }
 
-    .door-curtain.instant-reset {
-      transition: none;
-      clip-path: inset(0 0 0 0);
-      opacity: 1;
+    .door-fade.fade-out {
+      opacity: 0;
+      transform: translate3d(-2.5%, 0, 0) scale(1.04);
     }
 
-    .door-curtain.opening {
-      clip-path: inset(0 0 0 100%);
-    }
-
-    .door-curtain img {
+    .door-fade img {
       width: 100%;
       height: 100%;
       object-fit: cover;
       display: block;
     }
 
-    .door-edge-glow {
-      position: absolute;
-      top: 0;
-      bottom: 0;
-      right: 0;
-      width: 64px;
-      pointer-events: none;
-      background: linear-gradient(90deg, transparent, rgba(226, 154, 59, 0.35), rgba(0, 0, 0, 0.85));
-    }
-
     .cinema-caption {
       position: absolute;
       left: 50%;
-      bottom: 15%;
+      bottom: 13%;
       transform: translateX(-50%);
       z-index: 35;
       background: rgba(5, 8, 12, 0.82);
@@ -170,6 +157,7 @@
       font-size: 0.82rem;
       letter-spacing: 0.04em;
       pointer-events: none;
+      transition: opacity 0.6s ease;
     }
 
     .cinema-bars {
@@ -185,9 +173,9 @@
       position: absolute;
       left: 0;
       right: 0;
-      height: 11%;
+      height: 10%;
       background: #020304;
-      transition: transform 0.85s ease;
+      transition: transform 0.9s ease;
     }
 
     .cinema-bars::before { top: 0; transform: translateY(0); }
@@ -371,12 +359,11 @@
     <img id="plate-autopsy" class="plate" src="./scene-autopsy.jpeg" alt="Otopsi" />
     <img id="plate-lab" class="plate" src="./scene-lab.jpeg" alt="Laboratuvar" />
 
-    <div id="doorCurtain" class="door-curtain instant-reset">
+    <div id="doorFade" class="door-fade">
       <img src="./scene-intro-entry.jpeg" alt="Atölye Kapısı" />
-      <div class="door-edge-glow"></div>
     </div>
     <div id="cinemaBars" class="cinema-bars"></div>
-    <div id="cinemaCaption" class="cinema-caption">00:40 — ATÖLYE KAPISI KAPALI</div>
+    <div id="cinemaCaption" class="cinema-caption">00:40 — ATÖLYE KAPISI</div>
 
     <div id="suspectLayer" class="suspect-layer hidden-layer">
       <img id="suspectBust" class="suspect-bust" src="./suspect-mert.png" alt="Şüpheli" />
@@ -489,7 +476,7 @@
     let currentSuspect = 'suspect-mert.png';
     let labMode = 'dust';
 
-    const doorCurtain = document.getElementById('doorCurtain');
+    const doorFade = document.getElementById('doorFade');
     const cinemaBars = document.getElementById('cinemaBars');
     const cinemaCaption = document.getElementById('cinemaCaption');
     const hotspots = document.getElementById('hotspots');
@@ -518,13 +505,17 @@
     }
 
     function showPlateOnly(key) {
-      Object.entries(plates).forEach(([k, el]) => el.classList.toggle('active-plate', k === key));
+      Object.entries(plates).forEach(([k, el]) => {
+        el.classList.toggle('active-plate', k === key);
+        if (k !== key) el.classList.remove('dolly-in');
+      });
     }
 
     function playDoorCinema() {
       clearTimers();
       navButtons.forEach((b) => b.classList.toggle('active', b.dataset.scene === 'scene'));
       showPlateOnly('scene');
+      plates.scene.classList.remove('dolly-in');
 
       hotspots.classList.add('hidden-layer');
       document.getElementById('suspectLayer').classList.add('hidden-layer');
@@ -535,40 +526,39 @@
 
       cinemaBars.classList.remove('hidden-layer', 'bars-out');
       cinemaCaption.classList.remove('hidden-layer');
-      cinemaCaption.textContent = '00:40 — ATÖLYE KAPISI KAPALI';
+      cinemaCaption.textContent = '00:40 — ATÖLYE KAPISI';
 
-      doorCurtain.classList.remove('hidden-layer', 'opening');
-      doorCurtain.classList.add('instant-reset');
-      void doorCurtain.offsetWidth;
-      doorCurtain.classList.remove('instant-reset');
+      doorFade.classList.remove('hidden-layer', 'fade-out');
+      void doorFade.offsetWidth;
 
       document.getElementById('hudTitle').textContent = 'Kapı Önü // 00:40';
-      document.getElementById('hudDesc').textContent = 'Kapı kapalı... 1,1 sn sonra ağır çekim açılacak.';
+      document.getElementById('hudDesc').textContent = 'Kapı sahnesi başladı...';
 
       timers.push(setTimeout(() => {
-        doorCurtain.classList.add('opening');
-        cinemaCaption.textContent = 'PERDE AÇILIYOR — OLAY YERİNE GİRİŞ';
-        document.getElementById('hudDesc').textContent = 'Kapı ağır çekim sıyrılıyor, olay yeri kesintisiz açılıyor...';
-      }, 1100));
+        doorFade.classList.add('fade-out');
+        plates.scene.classList.add('dolly-in');
+        cinemaCaption.textContent = 'OLAY YERİNE GEÇİŞ';
+        document.getElementById('hudDesc').textContent = 'Ağır çekim geçiş sürüyor...';
+      }, 1200));
 
       timers.push(setTimeout(() => {
         cinemaCaption.classList.add('hidden-layer');
         cinemaBars.classList.add('bars-out');
-      }, 5300));
+      }, 3400));
 
       timers.push(setTimeout(() => {
-        doorCurtain.classList.add('hidden-layer');
+        doorFade.classList.add('hidden-layer');
         cinemaBars.classList.add('hidden-layer');
         hotspots.classList.remove('hidden-layer');
         const [title, desc] = sceneMeta.scene;
         document.getElementById('hudTitle').textContent = title;
         document.getElementById('hudDesc').textContent = desc;
-      }, 6150));
+      }, 4200));
     }
 
     function setScene(key) {
       clearTimers();
-      doorCurtain.classList.add('hidden-layer');
+      doorFade.classList.add('hidden-layer');
       cinemaBars.classList.add('hidden-layer');
       cinemaCaption.classList.add('hidden-layer');
       showPlateOnly(key);
