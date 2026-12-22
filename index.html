@@ -87,27 +87,22 @@
       display: flex;
       gap: 8px;
       align-items: center;
+      flex-wrap: wrap;
       background: rgba(8,12,18,0.88);
       border: 1px solid rgba(226,154,59,0.35);
       border-radius: 9px;
       padding: 6px 10px;
     }
-    .ev-btn.selected {
-      outline: 2px solid #fff;
-      background: rgba(226,154,59,0.45);
-    }
-    .ev-btn.stored {
-      border-color: var(--ok);
-      color: #c8f7e1;
-    }
+    .ev-btn.selected { outline: 2px solid #fff; background: rgba(226,154,59,0.45); }
+    .ev-btn.stored { border-color: var(--ok); color: #c8f7e1; }
 
     .pickup-card {
       position: absolute;
       right: 16px;
       top: 16px;
-      width: 320px;
+      width: 310px;
       z-index: 22;
-      background: rgba(10,14,21,0.96);
+      background: rgba(10,14,21,0.95);
       border: 1px solid var(--amber);
       border-radius: 10px;
       padding: 12px;
@@ -116,7 +111,24 @@
       gap: 8px;
     }
     .pickup-card.open { display: flex; }
-    .pickup-card img { width: 100%; height: 126px; object-fit: cover; border-radius: 6px; }
+    .pickup-card img { width: 100%; height: 112px; object-fit: cover; border-radius: 6px; }
+
+    .lab-hud {
+      position: absolute;
+      right: 16px;
+      top: 16px;
+      width: 325px;
+      z-index: 24;
+      display: none;
+      flex-direction: column;
+      gap: 8px;
+      background: rgba(10,14,21,0.94);
+      border: 1px solid rgba(167,139,250,0.55);
+      border-radius: 10px;
+      padding: 12px;
+    }
+    .lab-hud.open { display: flex; }
+    .lab-hud img { width: 100%; height: 84px; object-fit: cover; border-radius: 6px; }
 
     .panel-overlay {
       position: absolute;
@@ -124,36 +136,10 @@
       z-index: 25;
       display: none;
       padding: 18px 18px 76px;
-      background: rgba(6,9,14,0.88);
+      background: rgba(6,9,14,0.9);
       overflow: auto;
     }
     .panel-overlay.open { display: block; }
-
-    .lab-grid {
-      height: 100%;
-      display: grid;
-      grid-template-columns: 1.35fr 1fr;
-      gap: 14px;
-    }
-    @media (max-width: 900px) { .lab-grid { grid-template-columns: 1fr; } }
-    .lab-scope {
-      border-radius: 10px;
-      border: 1px solid rgba(167,139,250,0.45);
-      background: #05080f;
-      overflow: hidden;
-      min-height: 260px;
-    }
-    .lab-scope canvas { width: 100%; height: 100%; display: block; cursor: crosshair; }
-    .lab-box {
-      background: rgba(12,17,25,0.96);
-      border: 1px solid rgba(255,255,255,0.14);
-      border-radius: 10px;
-      padding: 14px;
-      display: flex;
-      flex-direction: column;
-      gap: 9px;
-    }
-    .lab-box img { width: 100%; height: 96px; object-fit: cover; border-radius: 6px; }
 
     .board-wrap {
       position: relative;
@@ -221,8 +207,7 @@
       background: rgba(5,7,10,0.86);
       align-items: center;
       justify-content: center;
-      gap: 20px;
-      transition: opacity 0.5s ease;
+      transition: opacity 0.45s ease;
     }
     .door-layer.open { display: flex; }
     .door-layer.fade { opacity: 0; pointer-events: none; }
@@ -237,7 +222,7 @@
     <nav>
       <button data-scene="workshop" class="active" type="button">Atölye (3D)</button>
       <button data-scene="autopsy" type="button">Otopsi (3D)</button>
-      <button data-scene="lab" type="button">Adli Lab</button>
+      <button data-scene="lab" type="button">Adli Lab (3D)</button>
       <button data-scene="office" type="button">Ofis / Pano</button>
       <button data-scene="interrogation" type="button">Sorgu (3D)</button>
       <button data-scene="archive" type="button">İfadeler</button>
@@ -249,7 +234,7 @@
     <canvas id="threeCanvas"></canvas>
 
     <div class="hud-ev-bar" id="evSelectBar">
-      <span class="muted">Delil Seç:</span>
+      <span class="muted">Delil:</span>
       <button class="ev-btn selected" data-ev="safe" type="button">1 · Kasa</button>
       <button class="ev-btn" data-ev="solvent" type="button">2 · Çözücü</button>
       <button class="ev-btn" data-ev="note" type="button">3 · Not/Fiş</button>
@@ -260,34 +245,24 @@
       <strong id="pickupTitle">1 · Kasa (Saç &amp; Lif)</strong>
       <div class="muted" id="pickupDesc"></div>
       <div style="display:flex;gap:8px;">
-        <button id="btnStore" class="ok" type="button">Lab Deposuna Kaldır</button>
-        <button id="btnGoLabFromCard" class="primary" type="button">Lab'da Aç</button>
+        <button id="btnStore" class="ok" type="button">Depoya Kaldır</button>
+        <button id="btnGoLabFromCard" class="primary" type="button">3D Lab'a Git</button>
       </div>
     </div>
 
-    <!-- ADLİ LAB -->
-    <section class="panel-overlay" id="panelLab">
-      <div class="lab-grid">
-        <div class="lab-scope"><canvas id="labCanvas"></canvas></div>
-        <div class="lab-box">
-          <div style="display:flex;gap:6px;flex-wrap:wrap;" id="labTabs">
-            <button data-ev="safe" class="active" type="button">1 · Kasa</button>
-            <button data-ev="solvent" type="button">2 · Çözücü</button>
-            <button data-ev="note" type="button">3 · Not/Fiş</button>
-          </div>
-          <img id="labImg" src="./evidence-safe.jpeg" alt="Örnek" />
-          <strong id="labTitle"></strong>
-          <div class="muted" id="labDesc"></div>
-          <div style="display:flex;gap:6px;flex-wrap:wrap;">
-            <button id="btnToolMicro" type="button">Mikroskop</button>
-            <button id="btnToolSpec" type="button">Spektrometre</button>
-            <button id="btnToolUv" type="button">UV Lamba</button>
-          </div>
-          <div class="muted" id="labFinding"></div>
-          <button id="btnSaveFinding" class="ok" type="button">Bulguyu Kaydet</button>
-        </div>
+    <!-- 3D ADLİ LAB KONTROL HUD -->
+    <div class="lab-hud" id="labHud">
+      <strong id="labTitle">1 · Kasa (Saç &amp; Lif)</strong>
+      <img id="labImg" src="./evidence-safe.jpeg" alt="Örnek" />
+      <div style="display:flex;gap:6px;flex-wrap:wrap;">
+        <button id="btnToolMicro" class="active" type="button">Mikroskop</button>
+        <button id="btnToolSpec" type="button">Spektrometre</button>
+        <button id="btnToolUv" type="button">UV Lamba</button>
       </div>
-    </section>
+      <button id="btnScanPulse" class="primary" type="button">3D Cihazla Tara</button>
+      <div class="muted" id="labFinding">Tarama: %0 · Örneğe veya 3D cihaza tıkla.</div>
+      <button id="btnSaveFinding" class="ok" type="button">Bulguyu Kaydet</button>
+    </div>
 
     <!-- OFİS PANOSU -->
     <section class="panel-overlay" id="panelOffice">
@@ -334,7 +309,7 @@
         name: '1 · Kasa (Saç & Lif)',
         desc: 'Kasa menteşesinde saç teli / lif kalıntısı.',
         finding: 'Koyu keratin saç teli tespit edildi.',
-        pos: [-1.4, -0.35, -3.4]
+        pos: [-1.8, -0.55, -2.6]
       },
       solvent: {
         num: '2',
@@ -342,7 +317,7 @@
         name: '2 · Çözücü / Şişe',
         desc: 'Yerdeki şişede uçucu çözücü izi.',
         finding: 'Aseton/tiner bazlı çözücü kalıntısı bulundu.',
-        pos: [0.3, -1.35, -2.6]
+        pos: [0.0, -0.95, -2.1]
       },
       note: {
         num: '3',
@@ -350,14 +325,8 @@
         name: '3 · Not / Fiş',
         desc: 'Masadaki belgede gizli saat damgası.',
         finding: '00:42 UV mürekkep damgası doğrulandı.',
-        pos: [2.1, -0.45, -3.2]
+        pos: [1.85, -0.55, -2.6]
       }
-    };
-
-    const SCENE_TEX = {
-      workshop: './scene-intro-entry.jpeg',
-      autopsy: './scene-autopsy.jpeg',
-      interrogation: './scene-interrogation.jpeg'
     };
 
     const SUSPECTS = [
@@ -379,40 +348,105 @@
       selPin: null,
       keys: new Set(),
       yaw: 0,
-      pitch: 0,
+      pitch: -0.05,
       drag: null,
-      doorTimer: null
+      doorTimer: null,
+      scanBeamTime: 0
     };
 
     const $ = (id) => document.getElementById(id);
     const loader = new THREE.TextureLoader();
 
-    // Three.js 3D sahne
     const canvas = $('threeCanvas');
     const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
 
     const threeScene = new THREE.Scene();
-    const camera = new THREE.PerspectiveCamera(62, 16 / 9, 0.1, 100);
-    camera.position.set(0, 0, 1.8);
+    threeScene.background = new THREE.Color(0x07090d);
+    threeScene.fog = new THREE.FogExp2(0x07090d, 0.065);
 
-    const roomGeo = new THREE.BoxGeometry(12, 7, 12);
-    const roomMat = new THREE.MeshBasicMaterial({ side: THREE.BackSide, color: 0xffffff });
-    const roomMesh = new THREE.Mesh(roomGeo, roomMat);
-    threeScene.add(roomMesh);
+    const camera = new THREE.PerspectiveCamera(62, 16 / 9, 0.1, 60);
+    camera.position.set(0, 0.45, 3.8);
 
-    // Otopsi masası + 3D ceset kütlesi (yalnızca autopsy sahnesinde görünür)
-    const corpseGroup = new THREE.Group();
-    const tableMesh = new THREE.Mesh(new THREE.BoxGeometry(3.4, 0.18, 1.25), new THREE.MeshBasicMaterial({ color: 0x2b3440 }));
-    tableMesh.position.set(0, -1.1, -2.5);
-    const torsoMesh = new THREE.Mesh(new THREE.CapsuleGeometry(0.26, 1.4, 6, 12), new THREE.MeshBasicMaterial({ color: 0x9aa5b4 }));
-    torsoMesh.rotation.z = Math.PI / 2;
-    torsoMesh.position.set(0.1, -0.82, -2.5);
-    const headMesh = new THREE.Mesh(new THREE.SphereGeometry(0.24, 16, 16), new THREE.MeshBasicMaterial({ color: 0xc4a996 }));
-    headMesh.position.set(-1.05, -0.8, -2.5);
-    corpseGroup.add(tableMesh, torsoMesh, headMesh);
-    corpseGroup.visible = false;
-    threeScene.add(corpseGroup);
+    // Gerçek 3D aydınlatma
+    const ambient = new THREE.AmbientLight(0x8fa4c4, 1.15);
+    const keyLight = new THREE.DirectionalLight(0xffcf8b, 1.7);
+    keyLight.position.set(4, 7, 5);
+    const uvLight = new THREE.PointLight(0xa78bfa, 0, 12);
+    uvLight.position.set(0, 1.8, -1.6);
+    threeScene.add(ambient, keyLight, uvLight);
+
+    // Gerçek 3D oda mimarisi (zemin, duvarlar, tavan)
+    const roomGroup = new THREE.Group();
+    const floorMat = new THREE.MeshStandardMaterial({ color: 0x1b212b, roughness: 0.72, metalness: 0.15 });
+    const wallMat = new THREE.MeshStandardMaterial({ color: 0x141a23, roughness: 0.85, metalness: 0.08 });
+    const floor = new THREE.Mesh(new THREE.PlaneGeometry(12, 12), floorMat);
+    floor.rotation.x = -Math.PI / 2;
+    floor.position.y = -1.35;
+    const ceiling = new THREE.Mesh(new THREE.PlaneGeometry(12, 12), wallMat);
+    ceiling.rotation.x = Math.PI / 2;
+    ceiling.position.y = 4.2;
+    const backWall = new THREE.Mesh(new THREE.PlaneGeometry(12, 5.6), wallMat);
+    backWall.position.set(0, 1.4, -6);
+    const leftWall = new THREE.Mesh(new THREE.PlaneGeometry(12, 5.6), wallMat);
+    leftWall.rotation.y = Math.PI / 2;
+    leftWall.position.set(-6, 1.4, 0);
+    const rightWall = new THREE.Mesh(new THREE.PlaneGeometry(12, 5.6), wallMat);
+    rightWall.rotation.y = -Math.PI / 2;
+    rightWall.position.set(6, 1.4, 0);
+    roomGroup.add(floor, ceiling, backWall, leftWall, rightWall);
+
+    // Duvara gömülü sahne referans posteri (kutu çarpıtması olmadan)
+    const refMat = new THREE.MeshStandardMaterial({ roughness: 0.7 });
+    const refPoster = new THREE.Mesh(new THREE.PlaneGeometry(6.8, 3.3), refMat);
+    refPoster.position.set(0, 1.55, -5.92);
+    roomGroup.add(refPoster);
+    threeScene.add(roomGroup);
+
+    // Sahne mobilya grupları
+    const workshopProps = new THREE.Group();
+    const bench = new THREE.Mesh(new THREE.BoxGeometry(5.6, 0.2, 1.8), new THREE.MeshStandardMaterial({ color: 0x3b2d22, roughness: 0.6 }));
+    bench.position.set(0, -0.5, -2.5);
+    const safeBox = new THREE.Mesh(new THREE.BoxGeometry(1.1, 1.0, 0.9), new THREE.MeshStandardMaterial({ color: 0x4b5563, metalness: 0.65, roughness: 0.35 }));
+    safeBox.position.set(-1.85, 0.1, -2.6);
+    workshopProps.add(bench, safeBox);
+    threeScene.add(workshopProps);
+
+    const autopsyProps = new THREE.Group();
+    const table = new THREE.Mesh(new THREE.BoxGeometry(4.4, 0.18, 1.6), new THREE.MeshStandardMaterial({ color: 0x64748b, metalness: 0.7, roughness: 0.3 }));
+    table.position.set(0, -0.55, -2.3);
+    const sheet = new THREE.Mesh(new THREE.CapsuleGeometry(0.32, 2.2, 8, 16), new THREE.MeshStandardMaterial({ color: 0xdbe2ea, roughness: 0.8 }));
+    sheet.rotation.z = Math.PI / 2;
+    sheet.position.set(0.25, -0.22, -2.3);
+    const head = new THREE.Mesh(new THREE.SphereGeometry(0.32, 20, 20), new THREE.MeshStandardMaterial({ color: 0xc2a592, roughness: 0.65 }));
+    head.position.set(-1.45, -0.2, -2.3);
+    autopsyProps.add(table, sheet, head);
+    autopsyProps.visible = false;
+    threeScene.add(autopsyProps);
+
+    // 3D Adli Lab tezgahı + mikroskop/tarayıcı ışını
+    const labProps = new THREE.Group();
+    const labBench = new THREE.Mesh(new THREE.BoxGeometry(6.4, 0.22, 2.2), new THREE.MeshStandardMaterial({ color: 0x1e293b, metalness: 0.45, roughness: 0.4 }));
+    labBench.position.set(0, -0.55, -2.4);
+    const scopeStand = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.32, 1.2, 16), new THREE.MeshStandardMaterial({ color: 0x94a3b8, metalness: 0.8, roughness: 0.25 }));
+    scopeStand.position.set(0, 0.15, -2.4);
+    const scopeHead = new THREE.Mesh(new THREE.BoxGeometry(0.75, 0.38, 0.55), new THREE.MeshStandardMaterial({ color: 0xe29a3b, metalness: 0.4, roughness: 0.35 }));
+    scopeHead.position.set(0, 0.82, -2.4);
+    const beamMat = new THREE.MeshBasicMaterial({ color: 0xa78bfa, transparent: true, opacity: 0.28 });
+    const scanBeam = new THREE.Mesh(new THREE.ConeGeometry(0.95, 1.35, 24, 1, true), beamMat);
+    scanBeam.position.set(0, 0.15, -2.4);
+    labProps.add(labBench, scopeStand, scopeHead, scanBeam);
+    labProps.visible = false;
+    threeScene.add(labProps);
+
+    const interrogationProps = new THREE.Group();
+    const desk = new THREE.Mesh(new THREE.BoxGeometry(3.8, 0.18, 1.4), new THREE.MeshStandardMaterial({ color: 0x3f2e21, roughness: 0.6 }));
+    desk.position.set(0, -0.55, -2.2);
+    const lampCone = new THREE.Mesh(new THREE.ConeGeometry(0.55, 0.45, 18), new THREE.MeshStandardMaterial({ color: 0xe29a3b, emissive: 0x7c4a12, roughness: 0.4 }));
+    lampCone.position.set(0, 1.25, -2.2);
+    interrogationProps.add(desk, lampCone);
+    interrogationProps.visible = false;
+    threeScene.add(interrogationProps);
 
     // 3D Delil İşaretçileri (1, 2, 3)
     const markerMeshes = {};
@@ -435,7 +469,7 @@
 
     Object.entries(EVIDENCE).forEach(([ev, spec]) => {
       const m = new THREE.Mesh(
-        new THREE.SphereGeometry(0.26, 20, 20),
+        new THREE.SphereGeometry(0.32, 22, 22),
         new THREE.MeshBasicMaterial({ map: makeNumberTexture(spec.num, false, ev === state.selectedEv) })
       );
       m.position.set(...spec.pos);
@@ -450,256 +484,17 @@
         m.material.map.dispose();
         m.material.map = tex;
         m.material.needsUpdate = true;
-        const s = state.selectedEv === ev ? 1.28 : 1;
+        const s = state.selectedEv === ev ? 1.25 : 1;
         m.scale.set(s, s, s);
       });
     }
 
-    function applyRoomTexture(sceneName) {
-      const url = SCENE_TEX[sceneName] || SCENE_TEX.workshop;
-      loader.load(url, (tex) => {
-        roomMat.map = tex;
-        roomMat.needsUpdate = true;
-      });
-    }
-
-    function resizeThree() {
-      const r = $('stage').getBoundingClientRect();
-      renderer.setSize(r.width, r.height, false);
-      camera.aspect = r.width / Math.max(1, r.height);
-      camera.updateProjectionMatrix();
-    }
-    window.addEventListener('resize', resizeThree);
-    resizeThree();
-
-    // Raycast ile 3D delil seçimi
-    const raycaster = new THREE.Raycaster();
-    canvas.addEventListener('pointerdown', (e) => {
-      state.drag = { x: e.clientX, y: e.clientY, moved: false };
-      canvas.classList.add('dragging');
-    });
-    canvas.addEventListener('pointermove', (e) => {
-      if (!state.drag) return;
-      const dx = e.clientX - state.drag.x;
-      const dy = e.clientY - state.drag.y;
-      if (Math.hypot(dx, dy) > 4) state.drag.moved = true;
-      state.yaw -= dx * 0.004;
-      state.pitch = Math.max(-0.8, Math.min(0.8, state.pitch - dy * 0.004));
-      state.drag.x = e.clientX;
-      state.drag.y = e.clientY;
-    });
-    canvas.addEventListener('pointerup', (e) => {
-      if (!state.drag) return;
-      const wasClick = !state.drag.moved;
-      state.drag = null;
-      canvas.classList.remove('dragging');
-      if (!wasClick) return;
-      const rect = canvas.getBoundingClientRect();
-      const ndc = new THREE.Vector2(((e.clientX - rect.left) / rect.width) * 2 - 1, -((e.clientY - rect.top) / rect.height) * 2 + 1);
-      raycaster.setFromCamera(ndc, camera);
-      const hits = raycaster.intersectObjects(Object.values(markerMeshes));
-      if (hits.length) selectEvidence(hits[0].object.userData.ev, true);
-    });
-
-    function selectEvidence(ev, openCard = true) {
-      if (!EVIDENCE[ev]) return;
-      state.selectedEv = ev;
-      document.querySelectorAll('.ev-btn').forEach((b) => b.classList.toggle('selected', b.dataset.ev === ev));
-      refreshMarkers();
-      updatePill();
-      if (openCard && (state.scene === 'workshop' || state.scene === 'autopsy')) {
-        const spec = EVIDENCE[ev];
-        $('pickupImg').src = spec.img;
-        $('pickupTitle').textContent = spec.name;
-        $('pickupDesc').textContent = spec.desc;
-        $('pickupCard').classList.add('open');
-      }
-      if (state.scene === 'lab') renderLab();
-    }
-
-    document.querySelectorAll('.ev-btn').forEach((b) => b.addEventListener('click', () => selectEvidence(b.dataset.ev, true)));
-
-    window.addEventListener('keydown', (e) => {
-      if (e.key === '1') selectEvidence('safe', true);
-      if (e.key === '2') selectEvidence('solvent', true);
-      if (e.key === '3') selectEvidence('note', true);
-      if (['KeyW', 'KeyA', 'KeyS', 'KeyD', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.code)) {
-        state.keys.add(e.code);
-      }
-    });
-    window.addEventListener('keyup', (e) => state.keys.delete(e.code));
-
-    function updatePill() {
-      const n = EVIDENCE[state.selectedEv].num;
-      $('statusPill').textContent = `Seçili: ${n} · Depo: ${state.stored.size}/3 · Kayıt: ${state.findings.size}/3`;
-      document.querySelectorAll('.ev-btn').forEach((b) => b.classList.toggle('stored', state.stored.has(b.dataset.ev)));
-    }
-
-    $('btnStore').addEventListener('click', () => {
-      state.stored.add(state.selectedEv);
-      refreshMarkers();
-      updatePill();
-      $('hudMsg').textContent = `${EVIDENCE[state.selectedEv].name} Lab Deposuna kaldırıldı.`;
-    });
-    $('btnGoLabFromCard').addEventListener('click', () => showScene('lab'));
-
-    function showScene(name) {
-      state.scene = name;
-      document.querySelectorAll('header nav button[data-scene]').forEach((b) => b.classList.toggle('active', b.dataset.scene === name));
-      $('panelLab').classList.toggle('open', name === 'lab');
-      $('panelOffice').classList.toggle('open', name === 'office');
-      $('panelArchive').classList.toggle('open', name === 'archive');
-      $('interrogationActions').style.display = name === 'interrogation' ? 'flex' : 'none';
-      $('evSelectBar').style.display = (name === 'workshop' || name === 'autopsy') ? 'flex' : 'none';
-      if (name !== 'workshop' && name !== 'autopsy') $('pickupCard').classList.remove('open');
-
-      corpseGroup.visible = name === 'autopsy';
-      Object.values(markerMeshes).forEach((m) => { m.visible = name === 'workshop' || name === 'autopsy'; });
-
-      if (name === 'workshop' || name === 'autopsy' || name === 'interrogation') {
-        applyRoomTexture(name);
-        camera.position.set(0, 0, 1.8);
-        state.yaw = 0; state.pitch = 0;
-      }
-      if (name === 'lab') renderLab();
-      if (name === 'office') requestAnimationFrame(drawBoard);
-      if (name === 'archive') renderArchive();
-      syncInterrogationHud();
-    }
-
-    document.querySelectorAll('header nav button[data-scene]').forEach((b) => b.addEventListener('click', () => showScene(b.dataset.scene)));
-
-    // Lab
-    function renderLab() {
-      const spec = EVIDENCE[state.selectedEv];
-      $('labTabs').querySelectorAll('button').forEach((b) => b.classList.toggle('active', b.dataset.ev === state.selectedEv));
-      $('labImg').src = spec.img;
-      $('labTitle').textContent = spec.name;
-      $('labDesc').textContent = spec.desc;
-      $('labFinding').textContent = `Tarama: %${state.scan[state.selectedEv]} · ${state.scan[state.selectedEv] >= 25 ? spec.finding : 'Cihazı sol alanda gezdir.'}`;
-      drawLab(240, 140);
-    }
-    function drawLab(x, y) {
-      const lc = $('labCanvas'), r = lc.parentElement.getBoundingClientRect();
-      lc.width = Math.max(280, r.width); lc.height = Math.max(200, r.height);
-      const ctx = lc.getContext('2d');
-      ctx.fillStyle = '#05080f'; ctx.fillRect(0, 0, lc.width, lc.height);
-      ctx.strokeStyle = state.tool === 'uv' ? '#a78bfa' : state.tool === 'spec' ? '#38bdf8' : '#e29a3b';
-      ctx.lineWidth = 3;
-      ctx.beginPath();
-      for (let i = 0; i < lc.width; i += 10) {
-        const wy = lc.height * 0.5 + Math.sin(i * 0.03 + state.scan[state.selectedEv]) * 36;
-        i === 0 ? ctx.moveTo(i, wy) : ctx.lineTo(i, wy);
-      }
-      ctx.stroke();
-      const g = ctx.createRadialGradient(x, y, 6, x, y, 90);
-      g.addColorStop(0, 'rgba(167,139,250,0.45)'); g.addColorStop(1, 'rgba(0,0,0,0)');
-      ctx.fillStyle = g; ctx.fillRect(0, 0, lc.width, lc.height);
-    }
-    $('labCanvas').addEventListener('pointermove', (e) => {
-      const r = e.currentTarget.getBoundingClientRect();
-      state.scan[state.selectedEv] = Math.min(100, state.scan[state.selectedEv] + 5);
-      renderLab();
-      drawLab(e.clientX - r.left, e.clientY - r.top);
-    });
-    $('labTabs').querySelectorAll('button').forEach((b) => b.addEventListener('click', () => selectEvidence(b.dataset.ev, false)));
-    $('btnToolMicro').addEventListener('click', () => { state.tool = 'micro'; renderLab(); });
-    $('btnToolSpec').addEventListener('click', () => { state.tool = 'spec'; renderLab(); });
-    $('btnToolUv').addEventListener('click', () => { state.tool = 'uv'; renderLab(); });
-    $('btnSaveFinding').addEventListener('click', () => {
-      state.stored.add(state.selectedEv);
-      state.findings.add(state.selectedEv);
-      refreshMarkers(); updatePill();
-      $('labFinding').textContent = `KAYDEDİLDİ: ${EVIDENCE[state.selectedEv].finding}`;
-    });
-
-    // Ofis panosu
-    function drawBoard() {
-      const svg = $('boardSvg'), wrap = $('boardWrap');
-      svg.setAttribute('viewBox', `0 0 ${wrap.clientWidth || 900} ${wrap.clientHeight || 460}`);
-      svg.innerHTML = state.links.map(([a, b], i) => {
-        const ea = wrap.querySelector(`.pin[data-id="${a}"]`), eb = wrap.querySelector(`.pin[data-id="${b}"]`);
-        if (!ea || !eb) return '';
-        return `<line data-i="${i}" x1="${ea.offsetLeft + ea.offsetWidth / 2}" y1="${ea.offsetTop + 6}" x2="${eb.offsetLeft + eb.offsetWidth / 2}" y2="${eb.offsetTop + 6}" stroke="#c93838" stroke-width="3.5" />`;
-      }).join('');
-      svg.querySelectorAll('line').forEach((l) => l.addEventListener('click', () => { state.links.splice(Number(l.dataset.i), 1); drawBoard(); }));
-    }
-    $('boardWrap').querySelectorAll('.pin').forEach((p) => {
-      let drag = false, moved = false, ox = 0, oy = 0;
-      p.addEventListener('pointerdown', (e) => { drag = true; moved = false; ox = e.clientX - p.offsetLeft; oy = e.clientY - p.offsetTop; p.setPointerCapture(e.pointerId); });
-      p.addEventListener('pointermove', (e) => {
-        if (!drag) return; moved = true;
-        const wrap = $('boardWrap');
-        p.style.left = `${Math.max(0, Math.min(wrap.clientWidth - p.offsetWidth, e.clientX - ox))}px`;
-        p.style.top = `${Math.max(0, Math.min(wrap.clientHeight - p.offsetHeight, e.clientY - oy))}px`;
-        drawBoard();
-      });
-      p.addEventListener('pointerup', () => {
-        if (!drag) return; drag = false; if (moved) return;
-        const id = p.dataset.id;
-        if (!state.selPin) { state.selPin = id; p.classList.add('sel'); }
-        else if (state.selPin !== id) {
-          state.links.push([state.selPin, id]);
-          $('boardWrap').querySelectorAll('.pin').forEach((x) => x.classList.remove('sel'));
-          state.selPin = null; drawBoard();
-        } else { p.classList.remove('sel'); state.selPin = null; }
-      });
-    });
-
-    // Sorgu & İfadeler (Selin T. dahil)
-    function syncInterrogationHud() {
-      if (state.scene !== 'interrogation') return;
-      const s = SUSPECTS[state.suspectIdx];
-      $('hudMsg').textContent = `${s.name}: ${s.quote}`;
-    }
-    $('btnSwitchSuspect').addEventListener('click', () => { state.suspectIdx = (state.suspectIdx + 1) % SUSPECTS.length; syncInterrogationHud(); });
-    $('btnSaveStatement').addEventListener('click', () => {
-      const s = SUSPECTS[state.suspectIdx];
-      if (!state.statements.some((x) => x.id === s.id)) state.statements.push(s);
-      renderArchive();
-    });
-    function renderArchive() {
-      const evCards = Array.from(state.findings).map((k) => `<div class="card"><strong>${EVIDENCE[k].name}</strong><p>${EVIDENCE[k].finding}</p></div>`);
-      const stCards = state.statements.map((s) => `<div class="card"><strong>${s.name}</strong><p>${s.quote}</p></div>`);
-      $('archiveGrid').innerHTML = [...stCards, ...evCards].join('') || '<div class="card"><strong>Arşiv boş</strong></div>';
-    }
-
-    // Kapı animasyonu (kilitlenmez)
-    $('btnDoorAnim').addEventListener('click', () => {
-      clearTimeout(state.doorTimer);
-      $('doorLayer').classList.remove('fade');
-      $('doorLayer').classList.add('open');
-      state.doorTimer = setTimeout(() => $('doorLayer').classList.add('fade'), 450);
-      state.doorTimer = setTimeout(() => $('doorLayer').classList.remove('open', 'fade'), 1000);
-    });
-    $('btnSkipDoor').addEventListener('click', () => { clearTimeout(state.doorTimer); $('doorLayer').classList.remove('open', 'fade'); });
-
-    // 3D hareket döngüsü
-    const forward = new THREE.Vector3();
-    const right = new THREE.Vector3();
-    function animate() {
-      requestAnimationFrame(animate);
-      const speed = 0.06;
-      camera.rotation.order = 'YXZ';
-      camera.rotation.y = state.yaw;
-      camera.rotation.x = state.pitch;
-      camera.getWorldDirection(forward); forward.y = 0; forward.normalize();
-      right.crossVectors(forward, camera.up).normalize();
-
-      if (state.keys.has('KeyW') || state.keys.has('ArrowUp')) camera.position.addScaledVector(forward, speed);
-      if (state.keys.has('KeyS') || state.keys.has('ArrowDown')) camera.position.addScaledVector(forward, -speed);
-      if (state.keys.has('KeyD') || state.keys.has('ArrowRight')) camera.position.addScaledVector(right, speed);
-      if (state.keys.has('KeyA') || state.keys.has('ArrowLeft')) camera.position.addScaledVector(right, -speed);
-
-      camera.position.x = Math.max(-4.2, Math.min(4.2, camera.position.x));
-      camera.position.z = Math.max(-4.2, Math.min(4.2, camera.position.z));
-      renderer.render(threeScene, camera);
-    }
-
-    applyRoomTexture('workshop');
-    refreshMarkers();
-    updatePill();
-    animate();
-  </script>
-</body>
-</html>
+    function applyPosterTexture(sceneName) {
+      const map = {
+        workshop: './scene-intro-entry.jpeg',
+        autopsy: './scene-autopsy.jpeg',
+        lab: './scene-lab.jpeg',
+        interrogation: './scene-interrogation.jpeg'
+      };
+      loader.load(map[sceneName] || map.workshop, (tex) => {
+        refMat
