@@ -13,6 +13,7 @@
       --slate: #1c2636;
       --ink: #eef1f5;
       --muted: #9aa6b8;
+      --ok: #38b27b;
       --crimson: #c93838;
     }
 
@@ -21,7 +22,9 @@
     body {
       margin: 0;
       min-height: 100vh;
-      background: radial-gradient(circle at 15% 10%, rgba(226, 154, 59, 0.14), transparent 45%), var(--bg-noir);
+      background:
+        radial-gradient(circle at 15% 10%, rgba(226, 154, 59, 0.14), transparent 45%),
+        var(--bg-noir);
       color: var(--ink);
       font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
       display: flex;
@@ -38,26 +41,16 @@
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      background: rgba(14, 19, 27, 0.9);
+      background: rgba(14, 19, 27, 0.92);
       border: 1px solid rgba(226, 154, 59, 0.25);
       border-radius: 10px;
       padding: 10px 14px;
     }
 
-    .brand {
-      font-weight: 700;
-      letter-spacing: 0.06em;
-      font-size: 0.95rem;
-      color: var(--amber);
-    }
+    .brand { font-weight: 700; letter-spacing: 0.06em; color: var(--amber); }
+    nav { display: flex; flex-wrap: wrap; gap: 8px; }
 
-    nav {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-    }
-
-    button {
+    button, select {
       background: var(--slate);
       color: var(--ink);
       border: 1px solid rgba(255, 255, 255, 0.12);
@@ -70,6 +63,7 @@
 
     button:hover { border-color: var(--amber); transform: translateY(-1px); }
     button.active { background: rgba(226, 154, 59, 0.22); border-color: var(--amber); color: #ffdca8; }
+    button.primary { background: rgba(226, 154, 59, 0.28); border-color: var(--amber); font-weight: 600; }
 
     .stage-wrap {
       width: min(1280px, 100%);
@@ -88,10 +82,10 @@
       position: absolute;
       inset: 0;
       pointer-events: none;
-      z-index: 20;
+      z-index: 30;
       background:
-        radial-gradient(circle at 12% 10%, rgba(235, 166, 74, 0.16), transparent 42%),
-        linear-gradient(135deg, transparent 52%, rgba(9, 15, 26, 0.72) 100%);
+        radial-gradient(circle at 12% 10%, rgba(235, 166, 74, 0.14), transparent 44%),
+        linear-gradient(135deg, transparent 54%, rgba(9, 15, 26, 0.74) 100%);
     }
 
     .plate {
@@ -100,82 +94,129 @@
       width: 100%;
       height: 100%;
       object-fit: cover;
-      transition: opacity 0.45s ease, transform 0.65s cubic-bezier(0.22, 1, 0.36, 1), filter 0.35s ease;
+      transition: opacity 0.45s ease, transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
     .hidden-plate { opacity: 0; pointer-events: none; }
 
+    /* Kapı Açılış Katmanı */
     .door-layer {
       position: absolute;
       inset: 0;
-      z-index: 15;
-      transform-origin: left center;
-      transition: transform 0.9s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.5s ease;
+      z-index: 22;
+      transform-origin: 18% center;
+      transition: transform 1.2s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.7s ease;
     }
 
     .door-layer.open {
-      transform: perspective(1400px) rotateY(-78deg) scale(1.04);
+      transform: perspective(1500px) rotateY(-76deg) scale(1.06);
       opacity: 0;
       pointer-events: none;
     }
 
+    .door-vignette {
+      position: absolute;
+      inset: 0;
+      z-index: 23;
+      pointer-events: none;
+      background: linear-gradient(90deg, rgba(4, 6, 10, 0.65) 0%, transparent 28%, transparent 78%, rgba(4, 6, 10, 0.55) 100%);
+      transition: opacity 0.5s ease;
+    }
+
+    .door-vignette.hidden-plate { opacity: 0; }
+
+    .enter-door-btn {
+      position: absolute;
+      left: 50%;
+      bottom: 11%;
+      transform: translateX(-50%);
+      z-index: 35;
+      padding: 12px 24px;
+      font-size: 0.96rem;
+      background: rgba(10, 14, 20, 0.92);
+      border: 1px solid var(--amber);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.78);
+    }
+
     .hotspot {
       position: absolute;
-      z-index: 25;
+      z-index: 28;
       width: 34px;
       height: 34px;
       margin: -17px 0 0 -17px;
       border-radius: 50%;
-      background: rgba(226, 154, 59, 0.22);
+      background: rgba(226, 154, 59, 0.25);
       border: 2px solid var(--amber);
       color: #fff;
       font-weight: 700;
       font-size: 0.8rem;
-      display: grid;
-      place-items: center;
       cursor: pointer;
-      box-shadow: 0 0 0 6px rgba(226, 154, 59, 0.14);
     }
 
+    .hotspot.collected {
+      background: rgba(56, 178, 123, 0.3);
+      border-color: var(--ok);
+    }
+
+    /* Sorgu Odası: Şüpheliyi arka sandalyeye oturtma ve masa ön kenarı maskesi */
     .suspect-layer {
       position: absolute;
       inset: 0;
       z-index: 12;
-      display: flex;
-      align-items: flex-end;
-      justify-content: center;
       pointer-events: none;
+      overflow: hidden;
     }
 
     .suspect-bust {
-      height: 68%;
-      max-width: 48%;
+      position: absolute;
+      left: 43.5%;
+      top: 54%;
+      width: 24%;
+      max-height: 44%;
       object-fit: contain;
-      transform: translateY(10%) translateX(-4%);
-      filter: drop-shadow(0 16px 28px rgba(0, 0, 0, 0.85)) contrast(1.05);
-      mix-blend-mode: lighten;
+      transform: translate(-50%, -50%);
+      mix-blend-mode: screen;
+      opacity: 0.94;
+      -webkit-mask-image:
+        linear-gradient(to bottom, #000 0%, #000 72%, transparent 96%),
+        radial-gradient(ellipse 66% 74% at 50% 46%, #000 56%, rgba(0, 0, 0, 0.5) 80%, transparent 100%);
+      -webkit-mask-composite: source-in;
+      mask-image:
+        linear-gradient(to bottom, #000 0%, #000 72%, transparent 96%),
+        radial-gradient(ellipse 66% 74% at 50% 46%, #000 56%, rgba(0, 0, 0, 0.5) 80%, transparent 100%);
+      mask-composite: intersect;
+      filter: contrast(1.08) sepia(0.16) hue-rotate(-8deg) brightness(0.92);
+      transition: left 0.35s ease, top 0.35s ease, transform 0.35s ease, opacity 0.25s ease;
     }
 
-    .board-strings {
+    .desk-occlusion {
+      position: absolute;
+      inset: 0;
+      z-index: 14;
+      pointer-events: none;
+      background: linear-gradient(
+        to top,
+        rgba(8, 11, 16, 0.96) 0%,
+        rgba(12, 16, 22, 0.72) 24%,
+        transparent 44%
+      );
+      clip-path: polygon(25% 63%, 68% 58%, 84% 88%, 22% 100%);
+    }
+
+    /* Pano Katmanı */
+    .board-strings, .board-cards {
       position: absolute;
       inset: 0;
       width: 100%;
       height: 100%;
-      z-index: 14;
-      pointer-events: none;
-    }
-
-    .board-cards {
-      position: absolute;
-      inset: 0;
       z-index: 16;
       pointer-events: none;
     }
 
     .pin-card {
       position: absolute;
-      width: 190px;
-      background: rgba(235, 224, 198, 0.94);
+      width: 196px;
+      background: rgba(235, 224, 198, 0.95);
       color: #16181d;
       padding: 8px 10px;
       border-radius: 4px;
@@ -184,14 +225,63 @@
       pointer-events: auto;
     }
 
+    /* Laboratuvar Parmak İzi / Tozlama */
+    .lab-overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 18;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 16px;
+      background: rgba(5, 9, 14, 0.52);
+    }
+
+    .lab-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      background: rgba(12, 18, 27, 0.9);
+      padding: 8px 12px;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    .lab-canvas-wrap {
+      position: relative;
+      flex: 1;
+      margin-top: 10px;
+      border-radius: 8px;
+      overflow: hidden;
+      border: 1px solid rgba(226, 154, 59, 0.35);
+    }
+
+    .lab-canvas-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      filter: contrast(1.12) saturate(0.75);
+    }
+
+    #printCanvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      cursor: crosshair;
+      touch-action: none;
+    }
+
     .hud-drawer {
       width: min(1280px, 100%);
       background: var(--panel-noir);
       border: 1px solid rgba(255, 255, 255, 0.1);
       border-radius: 10px;
       padding: 12px 16px;
-      display: grid;
-      grid-template-columns: 1fr auto;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
       gap: 12px;
       align-items: center;
     }
@@ -202,7 +292,7 @@
       position: fixed;
       inset: 0;
       z-index: 50;
-      background: rgba(4, 6, 9, 0.86);
+      background: rgba(4, 6, 9, 0.88);
       display: none;
       place-items: center;
       padding: 20px;
@@ -218,26 +308,14 @@
       overflow: hidden;
     }
 
-    .macro-view {
-      position: relative;
-      aspect-ratio: 16 / 9;
-      overflow: hidden;
-    }
-
-    .macro-view img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      transition: filter 0.3s ease;
-    }
-
-    .macro-view.uv-active img {
-      filter: hue-rotate(195deg) saturate(2.1) contrast(1.35) brightness(0.82);
-    }
+    .macro-view { position: relative; aspect-ratio: 16 / 9; overflow: hidden; }
+    .macro-view img { width: 100%; height: 100%; object-fit: cover; transition: filter 0.3s ease; }
+    .macro-view.uv-active img { filter: hue-rotate(195deg) saturate(2.1) contrast(1.35) brightness(0.82); }
 
     .macro-bar {
       padding: 10px 14px;
       display: flex;
+      flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
       gap: 10px;
@@ -266,15 +344,18 @@
     <img id="plate-autopsy" class="plate hidden-plate" src="./scene-autopsy.jpeg" alt="Otopsi" />
     <img id="plate-lab" class="plate hidden-plate" src="./scene-lab.jpeg" alt="Laboratuvar" />
 
-    <!-- Kapı Açılış Katmanı (Master Frame Kilitli) -->
+    <!-- Kapı Açılış Katmanı -->
     <img id="doorLayer" class="plate door-layer" src="./scene-intro-entry.jpeg" alt="Giriş Kapısı" />
+    <div id="doorVignette" class="door-vignette"></div>
+    <button id="enterDoorBtn" class="enter-door-btn primary">Kapıyı Aç ve Olay Yerine Gir</button>
 
-    <!-- Sorgu Şüpheli Büstü -->
+    <!-- Sorgu Şüpheli Büstü + Masa Ön Kenarı Maskesi -->
     <div id="suspectLayer" class="suspect-layer hidden-plate">
       <img id="suspectBust" class="suspect-bust" src="./suspect-mert.png" alt="Şüpheli" />
+      <div class="desk-occlusion"></div>
     </div>
 
-    <!-- Pano İpleri & Kartları -->
+    <!-- Pano Katmanı -->
     <svg id="boardStrings" class="board-strings hidden-plate" viewBox="0 0 1280 720">
       <line x1="340" y1="260" x2="640" y2="210" stroke="#c93838" stroke-width="3" />
       <line x1="640" y1="210" x2="940" y2="330" stroke="#c93838" stroke-width="3" />
@@ -285,8 +366,28 @@
       <div class="pin-card" style="left: 69%; top: 38%;"><strong>Teslim Fişi</strong><br/>No. 4018 yırtık fiş UV altında kontrol edilmeli.</div>
     </div>
 
+    <!-- Laboratuvar: Delil Toplama & Parmak İzi Ekleme/Tozlama -->
+    <div id="labOverlay" class="lab-overlay hidden-plate">
+      <div class="lab-toolbar">
+        <strong>Delil Kiti:</strong>
+        <select id="labEvidenceSelect">
+          <option value="solvent">01 — Çözücü Şişesi</option>
+          <option value="safe">02 — Duvar Kasası</option>
+          <option value="note">03 — Yırtık Teslim Fişi</option>
+        </select>
+        <button id="stampPrintBtn">Parmak İzi Damgala</button>
+        <button id="dustBtn" class="active">UV Tozlama Fırçası</button>
+        <button id="clearLabBtn">Temizle</button>
+        <span id="labStatus" class="hud-meta">Toplanan: 0/3</span>
+      </div>
+      <div class="lab-canvas-wrap">
+        <img id="labEvidenceImg" src="./evidence-solvent.jpeg" alt="Lab Delil" />
+        <canvas id="printCanvas" width="1200" height="560"></canvas>
+      </div>
+    </div>
+
     <!-- Olay Yeri Hotspot'ları -->
-    <div id="hotspots">
+    <div id="hotspots" class="hidden-plate">
       <button class="hotspot" style="left: 67%; top: 77%;" data-evidence="solvent" title="Çözücü Şişesi">1</button>
       <button class="hotspot" style="left: 59%; top: 41%;" data-evidence="safe" title="Duvar Kasası">2</button>
       <button class="hotspot" style="left: 66%; top: 89%;" data-evidence="note" title="Yırtık Fiş">3</button>
@@ -295,13 +396,16 @@
 
   <section class="hud-drawer">
     <div>
-      <strong id="hudTitle">Olay Yeri İnceleme</strong>
-      <div class="hud-meta" id="hudDesc">Kapı açıldı; 1–3 numaralı makro delilleri seç veya üst menüden ofis/pano/sorgu zincirine geç.</div>
+      <strong id="hudTitle">Giriş — Atölye Kapısı</strong>
+      <div class="hud-meta" id="hudDesc">Kapı kapalı. Olay yerine girmek için "Kapıyı Aç ve Olay Yerine Gir" butonuna bas.</div>
     </div>
-    <div id="suspectControls" style="display:none; gap:6px;">
-      <button data-suspect="suspect-mert.png" class="active">Mert</button>
-      <button data-suspect="suspect-kerem.png">Kerem</button>
-      <button data-suspect="suspect-selin.png">Selin</button>
+    <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+      <button id="reopenDoorBtn">Kapıyı Kapat</button>
+      <div id="suspectControls" style="display:none; gap:6px;">
+        <button data-suspect="suspect-mert.png" class="active">Mert</button>
+        <button data-suspect="suspect-kerem.png">Kerem</button>
+        <button data-suspect="suspect-selin.png">Selin</button>
+      </div>
     </div>
   </section>
 
@@ -312,8 +416,9 @@
       </div>
       <div class="macro-bar">
         <span id="macroLabel">Makro İnceleme</span>
-        <div style="display:flex; gap:8px;">
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
           <button id="uvToggle">UV / Fener Modu</button>
+          <button id="collectEvidenceBtn" class="primary">Delili Topla &amp; Lab'a Gönder</button>
           <button id="closeMacro">Kapat</button>
         </div>
       </div>
@@ -331,42 +436,105 @@
     };
 
     const sceneMeta = {
-      scene: ['Olay Yeri İnceleme', 'Master kare kilitli. Numaralı delillere tıklayarak makro inceleme aç.'],
-      office: ['Dedektif Ofisi', 'Bankacı lambası ve yağmurlu cam. Hazırsan "Panoya İlerle" ile mantar panoya odaklan.'],
+      scene: ['Olay Yeri İnceleme', '1–3 numaralı delillere bas, UV ile incele ve Lab çantasına topla.'],
+      office: ['Dedektif Ofisi', 'Bankacı lambası ve yağmurlu cam. "Panoya İlerle" ile mantar panoya geç.'],
       board: ['Mantar Pano', 'İpuçları ve kırmızı ipler pano perspektifinde hizalandı.'],
-      interrogation: ['Sorgu Odası', 'Şüpheli büstü üst-sol kehribar ışığa göre konumlandırıldı.'],
+      interrogation: ['Sorgu Odası', 'Şüpheli arka sandalyeye oturtuldu; masa ön kenarı derinliği korundu.'],
       autopsy: ['Otopsi Raporu', 'Zaman çizelgesi ve adli bulgular.'],
-      lab: ['Laboratuvar Analizi', 'Kimyasal kalıntı ve yüzey eşleştirmeleri.'],
+      lab: ['Laboratuvar Analizi', 'Delil seç, parmak izi damgala veya UV fırçasıyla iz topla.'],
     };
 
-    const navButtons = [...document.querySelectorAll('#sceneNav button')];
-    const hotspots = document.getElementById('hotspots');
-    const suspectLayer = document.getElementById('suspectLayer');
-    const suspectControls = document.getElementById('suspectControls');
-    const suspectBust = document.getElementById('suspectBust');
-    const boardStrings = document.getElementById('boardStrings');
-    const boardCards = document.getElementById('boardCards');
+    const suspectPose = {
+      'suspect-mert.png':  { left: '43.5%', top: '53%', scale: 1.02 },
+      'suspect-kerem.png': { left: '43.5%', top: '56%', scale: 1.00 },
+      'suspect-selin.png': { left: '43.8%', top: '54%', scale: 0.98 },
+    };
+
+    const evidenceMap = {
+      solvent: ['./evidence-solvent.jpeg', 'Makro 01 — Çözücü Şişesi Boynu'],
+      safe: ['./evidence-safe.jpeg', 'Makro 02 — Duvar Kasası Menteşesi'],
+      note: ['./evidence-note.jpeg', 'Makro 03 — Yırtık Teslim Fişi'],
+    };
+
+    const collected = new Set();
+    let doorOpened = false;
+    let currentEvidence = 'solvent';
+    let currentSuspect = 'suspect-mert.png';
+    let labMode = 'dust';
+
     const doorLayer = document.getElementById('doorLayer');
-    const hudTitle = document.getElementById('hudTitle');
-    const hudDesc = document.getElementById('hudDesc');
+    const doorVignette = document.getElementById('doorVignette');
+    const enterDoorBtn = document.getElementById('enterDoorBtn');
+    const hotspots = document.getElementById('hotspots');
+    const labOverlay = document.getElementById('labOverlay');
+    const suspectBust = document.getElementById('suspectBust');
+    const navButtons = [...document.querySelectorAll('#sceneNav button')];
+
+    function applySuspect(file) {
+      currentSuspect = file;
+      const pose = suspectPose[file] || { left: '43.5%', top: '54%', scale: 1 };
+      suspectBust.src = `./${file}`;
+      suspectBust.style.left = pose.left;
+      suspectBust.style.top = pose.top;
+      suspectBust.style.transform = `translate(-50%, -50%) scale(${pose.scale})`;
+    }
+
+    function openDoor() {
+      doorOpened = true;
+      doorLayer.classList.add('open');
+      doorVignette.classList.add('hidden-plate');
+      enterDoorBtn.style.display = 'none';
+      setScene('scene');
+    }
+
+    function closeDoor() {
+      doorOpened = false;
+      Object.entries(plates).forEach(([k, el]) => el.classList.toggle('hidden-plate', k !== 'scene'));
+      navButtons.forEach((b) => b.classList.toggle('active', b.dataset.scene === 'scene'));
+      hotspots.classList.add('hidden-plate');
+      labOverlay.classList.add('hidden-plate');
+      document.getElementById('suspectLayer').classList.add('hidden-plate');
+      document.getElementById('suspectControls').style.display = 'none';
+      document.getElementById('boardStrings').classList.add('hidden-plate');
+      document.getElementById('boardCards').classList.add('hidden-plate');
+      doorLayer.classList.remove('open');
+      doorVignette.classList.remove('hidden-plate');
+      enterDoorBtn.style.display = 'block';
+      document.getElementById('hudTitle').textContent = 'Giriş — Atölye Kapısı';
+      document.getElementById('hudDesc').textContent = 'Kapı kapalı. Olay yerine girmek için "Kapıyı Aç ve Olay Yerine Gir" butonuna bas.';
+    }
+
+    enterDoorBtn.addEventListener('click', openDoor);
+    document.getElementById('reopenDoorBtn').addEventListener('click', closeDoor);
 
     function setScene(key) {
-      Object.entries(plates).forEach(([k, el]) => {
-        el.classList.toggle('hidden-plate', k !== key);
-      });
+      if (key === 'scene' && !doorOpened) {
+        closeDoor();
+        return;
+      }
+
+      doorLayer.classList.toggle('open', doorOpened || key !== 'scene');
+      doorVignette.classList.toggle('hidden-plate', doorOpened || key !== 'scene');
+      enterDoorBtn.style.display = (!doorOpened && key === 'scene') ? 'block' : 'none';
+
+      Object.entries(plates).forEach(([k, el]) => el.classList.toggle('hidden-plate', k !== key));
       navButtons.forEach((b) => b.classList.toggle('active', b.dataset.scene === key));
 
-      hotspots.classList.toggle('hidden-plate', key !== 'scene');
-      suspectLayer.classList.toggle('hidden-plate', key !== 'interrogation');
-      suspectControls.style.display = key === 'interrogation' ? 'flex' : 'none';
+      hotspots.classList.toggle('hidden-plate', !(key === 'scene' && doorOpened));
+      labOverlay.classList.toggle('hidden-plate', key !== 'lab');
+
+      const isInterrogation = key === 'interrogation';
+      document.getElementById('suspectLayer').classList.toggle('hidden-plate', !isInterrogation);
+      document.getElementById('suspectControls').style.display = isInterrogation ? 'flex' : 'none';
+      if (isInterrogation) applySuspect(currentSuspect);
 
       const isBoard = key === 'board';
-      boardStrings.classList.toggle('hidden-plate', !isBoard);
-      boardCards.classList.toggle('hidden-plate', !isBoard);
+      document.getElementById('boardStrings').classList.toggle('hidden-plate', !isBoard);
+      document.getElementById('boardCards').classList.toggle('hidden-plate', !isBoard);
 
       const [title, desc] = sceneMeta[key];
-      hudTitle.textContent = title;
-      hudDesc.textContent = desc;
+      document.getElementById('hudTitle').textContent = title;
+      document.getElementById('hudDesc').textContent = desc;
     }
 
     navButtons.forEach((btn) => btn.addEventListener('click', () => setScene(btn.dataset.scene)));
@@ -375,41 +543,115 @@
       btn.addEventListener('click', () => {
         document.querySelectorAll('#suspectControls button').forEach((b) => b.classList.remove('active'));
         btn.classList.add('active');
-        suspectBust.src = `./${btn.dataset.suspect}`;
+        applySuspect(btn.dataset.suspect);
       });
     });
 
-    const evidenceMap = {
-      solvent: ['./evidence-solvent.jpeg', 'Makro 01 — Çözücü Şişesi Boynu'],
-      safe: ['./evidence-safe.jpeg', 'Makro 02 — Duvar Kasası Menteşesi'],
-      note: ['./evidence-note.jpeg', 'Makro 03 — Yırtık Teslim Fişi'],
-    };
-
     const macroModal = document.getElementById('macroModal');
     const macroView = document.getElementById('macroView');
-    const macroImg = document.getElementById('macroImg');
-    const macroLabel = document.getElementById('macroLabel');
+    const collectBtn = document.getElementById('collectEvidenceBtn');
+
+    function updateLabStatus() {
+      document.getElementById('labStatus').textContent = `Toplanan: ${collected.size}/3`;
+    }
 
     document.querySelectorAll('.hotspot').forEach((spot) => {
       spot.addEventListener('click', () => {
-        const [src, label] = evidenceMap[spot.dataset.evidence];
-        macroImg.src = src;
-        macroLabel.textContent = label;
+        currentEvidence = spot.dataset.evidence;
+        const [src, label] = evidenceMap[currentEvidence];
+        document.getElementById('macroImg').src = src;
+        document.getElementById('macroLabel').textContent = label;
         macroView.classList.remove('uv-active');
+        collectBtn.textContent = collected.has(currentEvidence) ? "Lab Çantasında (Aç)" : "Delili Topla & Lab'a Gönder";
         macroModal.classList.add('open');
       });
     });
 
-    document.getElementById('uvToggle').addEventListener('click', () => {
-      macroView.classList.toggle('uv-active');
-    });
+    document.getElementById('uvToggle').addEventListener('click', () => macroView.classList.toggle('uv-active'));
 
-    document.getElementById('closeMacro').addEventListener('click', () => {
+    collectBtn.addEventListener('click', () => {
+      collected.add(currentEvidence);
+      document.querySelector(`.hotspot[data-evidence="${currentEvidence}"]`)?.classList.add('collected');
+      document.getElementById('labEvidenceSelect').value = currentEvidence;
+      document.getElementById('labEvidenceImg').src = evidenceMap[currentEvidence][0];
+      updateLabStatus();
       macroModal.classList.remove('open');
+      setScene('lab');
     });
 
-    // İlk açılışta kapıyı kısa gecikmeyle arala
-    setTimeout(() => doorLayer.classList.add('open'), 450);
+    document.getElementById('closeMacro').addEventListener('click', () => macroModal.classList.remove('open'));
+
+    const canvas = document.getElementById('printCanvas');
+    const ctx = canvas.getContext('2d');
+    let painting = false;
+
+    function drawPrintStamp(x, y) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.strokeStyle = 'rgba(110, 235, 255, 0.72)';
+      ctx.lineWidth = 1.6;
+      for (let r = 10; r <= 42; r += 6) {
+        ctx.beginPath();
+        ctx.ellipse(0, 0, r * 0.72, r, 0.25, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+
+    function getCanvasPos(e) {
+      const rect = canvas.getBoundingClientRect();
+      const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+      const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+      return {
+        x: ((clientX - rect.left) / rect.width) * canvas.width,
+        y: ((clientY - rect.top) / rect.height) * canvas.height,
+      };
+    }
+
+    canvas.addEventListener('pointerdown', (e) => {
+      painting = true;
+      const { x, y } = getCanvasPos(e);
+      if (labMode === 'stamp') {
+        drawPrintStamp(x, y);
+      } else {
+        ctx.beginPath();
+        ctx.moveTo(x, y);
+      }
+    });
+
+    canvas.addEventListener('pointermove', (e) => {
+      if (!painting || labMode !== 'dust') return;
+      const { x, y } = getCanvasPos(e);
+      ctx.strokeStyle = 'rgba(255, 196, 86, 0.28)';
+      ctx.lineWidth = 18;
+      ctx.lineCap = 'round';
+      ctx.lineTo(x, y);
+      ctx.stroke();
+    });
+
+    window.addEventListener('pointerup', () => { painting = false; });
+
+    document.getElementById('stampPrintBtn').addEventListener('click', (e) => {
+      labMode = 'stamp';
+      e.target.classList.add('active');
+      document.getElementById('dustBtn').classList.remove('active');
+    });
+
+    document.getElementById('dustBtn').addEventListener('click', (e) => {
+      labMode = 'dust';
+      e.target.classList.add('active');
+      document.getElementById('stampPrintBtn').classList.remove('active');
+    });
+
+    document.getElementById('clearLabBtn').addEventListener('click', () => {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+    });
+
+    document.getElementById('labEvidenceSelect').addEventListener('change', (e) => {
+      document.getElementById('labEvidenceImg').src = evidenceMap[e.target.value][0];
+    });
+
+    closeDoor();
 
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => navigator.serviceWorker.register('./service-worker.js'));
