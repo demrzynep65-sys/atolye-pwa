@@ -72,10 +72,22 @@
       border: 1px solid rgba(255,255,255,0.14);
       box-shadow: 0 24px 60px rgba(0,0,0,0.82);
       background: #07090d;
+      touch-action: none;
     }
 
     .scene { position: absolute; inset: 0; display: none; }
     .scene.active { display: block; }
+
+    .room-world {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      transform-origin: center center;
+      transition: transform 0.12s ease-out;
+      will-change: transform;
+      cursor: grab;
+    }
+    .room-world.dragging { cursor: grabbing; }
     .bg-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
 
     /* Atölye */
@@ -95,34 +107,52 @@
     .pickup-modal img { width: 100%; height: 138px; object-fit: cover; border-radius: 7px; border: 1px solid rgba(255,255,255,0.12); }
 
     .bar {
-      position: absolute; left: 16px; right: 16px; bottom: 16px; z-index: 15;
+      position: absolute; left: 16px; right: 16px; bottom: 16px; z-index: 16;
       background: rgba(8,12,18,0.92); border: 1px solid rgba(226,154,59,0.35);
       border-radius: 10px; padding: 10px 14px; display: flex; flex-wrap: wrap;
       justify-content: space-between; align-items: center; gap: 10px;
     }
 
-    /* Kapı açılışı */
+    /* Kapı girişi: bittiğinde tamamen kapanır ve açık atölye görünür */
     .door-layer {
       position: absolute; inset: 0; z-index: 40; display: none; pointer-events: none;
-      perspective: 1400px;
+      perspective: 1500px; overflow: hidden;
     }
     .door-layer.open { display: block; pointer-events: auto; }
-    .door-layer img.door-bg {
-      position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;
+    .door-leaf {
+      position: absolute; top: 0; bottom: 0; width: 50%; overflow: hidden;
       transition: transform 1.2s cubic-bezier(0.22,1,0.36,1), opacity 1s ease;
+      box-shadow: inset 0 0 60px rgba(0,0,0,0.85);
     }
-    .door-layer.go img.door-bg { transform: scale(1.12); opacity: 0; }
+    .door-leaf img { position: absolute; top: 0; bottom: 0; width: 200%; height: 100%; object-fit: cover; }
+    .door-leaf.left { left: 0; transform-origin: left center; border-right: 3px solid rgba(226,154,59,0.65); }
+    .door-leaf.left img { left: 0; }
+    .door-leaf.right { right: 0; transform-origin: right center; border-left: 3px solid rgba(226,154,59,0.65); }
+    .door-leaf.right img { right: 0; }
+    .door-layer.go .door-leaf.left { transform: rotateY(-98deg) translateX(-18%); opacity: 0; }
+    .door-layer.go .door-leaf.right { transform: rotateY(98deg) translateX(18%); opacity: 0; }
+    .door-layer.done { display: none !important; }
     .door-skip { position: absolute; right: 18px; top: 18px; z-index: 42; }
+    .door-caption {
+      position: absolute; left: 50%; bottom: 10%; transform: translateX(-50%); z-index: 42;
+      background: rgba(6,9,14,0.92); border: 1px solid rgba(226,154,59,0.65);
+      padding: 7px 18px; border-radius: 999px; font-size: 0.85rem;
+    }
 
-    /* Otopsi */
+    /* Otopsi masası + ceset */
+    .autopsy-corpse-layer {
+      position: absolute; left: 16%; right: 16%; top: 38%; height: 36%;
+      z-index: 6; pointer-events: none; display: flex; align-items: center; justify-content: center;
+    }
+    .corpse-svg { width: 100%; height: 100%; filter: drop-shadow(0 18px 26px rgba(0,0,0,0.85)); }
     .spot {
       position: absolute; z-index: 10; width: 38px; height: 38px; margin: -19px 0 0 -19px;
       border-radius: 50%; background: rgba(94,234,212,0.28); border: 2px solid #5eead4; color: #fff; font-weight: 700;
     }
-    .spot.active { background: rgba(201,56,56,0.6); border-color: #fca5a5; }
+    .spot.active { background: rgba(201,56,56,0.62); border-color: #fca5a5; }
     .uv-overlay {
-      position: absolute; inset: 0; z-index: 6; pointer-events: none; opacity: 0;
-      background: radial-gradient(circle at var(--x,50%) var(--y,50%), rgba(167,139,250,0.45), rgba(14,6,34,0.72) 55%);
+      position: absolute; inset: 0; z-index: 7; pointer-events: none; opacity: 0;
+      background: radial-gradient(circle at var(--x,50%) var(--y,50%), rgba(167,139,250,0.48), rgba(14,6,34,0.72) 55%);
       transition: opacity 0.25s ease;
     }
     .uv-overlay.on { opacity: 1; }
@@ -131,12 +161,12 @@
     .lab-wrap {
       position: relative; z-index: 5; height: 100%; padding: 16px;
       display: grid; grid-template-columns: 1.35fr 1fr; gap: 14px;
-      background: rgba(6,9,14,0.72);
+      background: rgba(6,9,14,0.52);
     }
     @media (max-width: 900px) { .lab-wrap { grid-template-columns: 1fr; overflow-y: auto; } }
     .scope-box {
       position: relative; border-radius: 10px; overflow: hidden;
-      border: 1px solid rgba(167,139,250,0.45); background: #05070c;
+      border: 1px solid rgba(167,139,250,0.45); background: rgba(5,7,12,0.78);
     }
     .scope-box canvas { width: 100%; height: 100%; display: block; cursor: crosshair; }
     .lab-side {
@@ -146,16 +176,8 @@
     .lab-thumb { width: 100%; height: 92px; object-fit: cover; border-radius: 7px; border: 1px solid rgba(255,255,255,0.12); }
 
     /* Ofis + Pano */
-    .office-cam {
-      position: relative; width: 100%; height: 100%;
-      transition: transform 0.65s cubic-bezier(0.22,1,0.36,1);
-      transform-origin: 50% 45%;
-    }
-    .office-cam.z1 { transform: scale(1); }
-    .office-cam.z2 { transform: scale(1.16) translateY(-2%); }
-    .office-cam.z3 { transform: scale(1.32) translateY(-4%); }
     .board-panel {
-      position: absolute; inset: 7% 10% 16% 10%; z-index: 12; display: none;
+      position: absolute; inset: 7% 10% 16% 10%; z-index: 15; display: none;
       background: rgba(24,16,11,0.95); border: 2px solid rgba(226,154,59,0.6); border-radius: 10px;
     }
     .board-panel.open { display: block; }
@@ -189,7 +211,8 @@
   <header>
     <div class="brand">
       <span>ATÖLYE DOSYASI // 00:40</span>
-      <span class="pill" id="storePill">Lab Deposu: 0/3 · Doğrulanmış: 0/3</span>
+      <span class="pill" id="storePill">Lab Kayıt: 0/3 · Doğrulanmış: 0/3</span>
+      <span class="pill" id="movePill" style="background:rgba(226,154,59,0.16);border-color:rgba(226,154,59,0.45);color:#ffe1b5;">WASD + Fare: Aktif</span>
     </div>
     <nav>
       <button id="btnWorkshop" class="active" type="button">Atölye</button>
@@ -202,16 +225,18 @@
     </nav>
   </header>
 
-  <main class="stage">
+  <main class="stage" id="stage">
     <!-- ATÖLYE -->
     <section class="scene active" id="sceneWorkshop">
-      <img class="bg-img" src="./scene-intro-entry.jpeg" alt="Atölye" />
-      <button class="hotspot" data-ev="safe" style="left:55%;top:47%;" type="button">1</button>
-      <button class="hotspot" data-ev="solvent" style="left:56%;top:77%;" type="button">2</button>
-      <button class="hotspot" data-ev="note" style="left:75%;top:52%;" type="button">3</button>
+      <div class="room-world" data-room="workshop">
+        <img class="bg-img" src="./scene-intro-entry.jpeg" alt="Atölye" />
+        <button class="hotspot" data-ev="solvent" style="left:56%;top:77%;" type="button" title="1 · Şişe / Çözücü">1</button>
+        <button class="hotspot" data-ev="safe" style="left:55%;top:47%;" type="button" title="2 · Kasa / Saç">2</button>
+        <button class="hotspot" data-ev="note" style="left:75%;top:52%;" type="button" title="3 · Fiş / Not">3</button>
+      </div>
 
       <div class="pickup-modal" id="pickupModal">
-        <img id="pickupImg" src="./evidence-safe.jpeg" alt="Delil" />
+        <img id="pickupImg" src="./evidence-solvent.jpeg" alt="Delil" />
         <strong id="pickupTitle">Delil</strong>
         <div class="muted" id="pickupDesc"></div>
         <div style="display:flex;gap:8px;margin-top:4px;">
@@ -221,70 +246,105 @@
       </div>
 
       <div class="bar">
-        <span id="workshopMsg">1 Kasa (Lif/Saç) · 2 Çözücü · 3 Not/Fiş — Dokun, incele ve Lab Deposuna kaldır.</span>
-        <button id="btnGoLab" class="primary" type="button">Adli Lab'a Git</button>
+        <span id="workshopMsg">WASD/Fare ile gez · 1 Şişe · 2 Kasa (Saç) · 3 Fiş — Dokun, depola ve Lab'a geç.</span>
+        <div style="display:flex;gap:8px;">
+          <button id="btnResetMove" type="button">Konumu Sıfırla</button>
+          <button id="btnGoLab" class="primary" type="button">Adli Lab'a Git</button>
+        </div>
       </div>
     </section>
 
     <!-- OTOPSİ -->
     <section class="scene" id="sceneAutopsy">
-      <img class="bg-img" src="./scene-autopsy.jpeg" alt="Otopsi" />
-      <div class="uv-overlay" id="autopsyUv"></div>
-      <button class="spot active" data-body="head" style="left:34%;top:48%;" type="button">1</button>
-      <button class="spot" data-body="hand" style="left:56%;top:66%;" type="button">2</button>
-      <button class="spot" data-body="neck" style="left:44%;top:53%;" type="button">3</button>
+      <div class="room-world" data-room="autopsy">
+        <img class="bg-img" src="./scene-autopsy.jpeg" alt="Otopsi" />
+        <div class="autopsy-corpse-layer">
+          <svg class="corpse-svg" viewBox="0 0 900 260" aria-label="Otopsi masasındaki ceset">
+            <ellipse cx="450" cy="188" rx="370" ry="34" fill="rgba(0,0,0,0.55)" />
+            <path d="M95 162 Q450 132 805 165 L780 212 Q450 198 120 208 Z" fill="#18202b" stroke="rgba(226,154,59,0.22)" />
+            <path d="M510 144 Q670 142 790 162 L772 184 Q660 174 505 170 Z" fill="#cfd6df" opacity="0.82" />
+            <path d="M275 130 Q385 110 520 136 L512 174 Q385 168 272 158 Z" fill="#2d3748" />
+            <path d="M315 156 Q405 184 495 174" stroke="#9aa5b4" stroke-width="16" stroke-linecap="round" fill="none" />
+            <ellipse cx="242" cy="136" rx="44" ry="32" fill="#b89f8d" />
+            <path d="M204 126 Q240 94 282 118 Q266 134 204 126 Z" fill="#1c1917" />
+            <circle cx="222" cy="126" r="10" fill="rgba(167,139,250,0.45)" />
+            <circle cx="410" cy="148" r="14" fill="rgba(167,139,250,0.35)" />
+          </svg>
+        </div>
+        <div class="uv-overlay" id="autopsyUv"></div>
+        <button class="spot active" data-body="head" style="left:31%;top:53%;" type="button">1</button>
+        <button class="spot" data-body="hand" style="left:53%;top:64%;" type="button">2</button>
+        <button class="spot" data-body="neck" style="left:41%;top:56%;" type="button">3</button>
+      </div>
       <div class="bar">
         <div>
           <strong id="autopsyTitle">1 · Şakak (Kasa Bağlantısı)</strong>
-          <div class="muted" id="autopsyText">Küt darbe izi; 00:35–00:50 aralığı.</div>
+          <div class="muted" id="autopsyText">WASD/Fare ile odada gez · UV ile izleri kontrol et.</div>
         </div>
         <div style="display:flex;gap:8px;">
           <button id="btnAutopsyUv" type="button">UV: Kapalı</button>
-          <button id="btnAutopsySend" class="primary" type="button">Depoya Gönder</button>
+          <button id="btnAutopsySend" class="primary" type="button">Lab'a Gönder</button>
         </div>
       </div>
     </section>
 
     <!-- ADLİ LAB -->
     <section class="scene" id="sceneLab">
-      <img class="bg-img" src="./scene-lab.jpeg" alt="Adli Lab" style="opacity:0.35;" />
-      <div class="lab-wrap">
-        <div class="scope-box">
-          <canvas id="labCanvas"></canvas>
-        </div>
-        <div class="lab-side">
-          <div style="display:flex;gap:6px;flex-wrap:wrap;" id="labTabs">
-            <button data-ev="safe" class="active" type="button">1 · Kasa</button>
-            <button data-ev="solvent" type="button">2 · Çözücü</button>
-            <button data-ev="note" type="button">3 · Not</button>
-            <button data-ev="print" type="button">Parmak İzi Modu</button>
+      <div class="room-world" data-room="lab">
+        <img class="bg-img" src="./scene-lab.jpeg" alt="Adli Lab" />
+        <div class="lab-wrap">
+          <div class="scope-box">
+            <canvas id="labCanvas"></canvas>
           </div>
-          <img class="lab-thumb" id="labThumb" src="./evidence-safe.jpeg" alt="Örnek" />
-          <strong id="labTitle">Kasa Lif &amp; Saç Analizi</strong>
-          <div class="muted" id="labDesc"></div>
-          <div id="labOptions" style="display:flex;gap:6px;flex-wrap:wrap;"></div>
-          <div class="muted" id="labStatus">Önce delili atölyeden depoya kaldır, sonra aletle tara.</div>
-          <button id="btnVerifyLab" class="ok" type="button">Analizi Doğrula</button>
+          <div class="lab-side">
+            <div style="display:flex;gap:6px;flex-wrap:wrap;" id="labTabs">
+              <button data-ev="solvent" class="active" type="button">1 · Şişe</button>
+              <button data-ev="safe" type="button">2 · Kasa (Saç)</button>
+              <button data-ev="note" type="button">3 · Fiş</button>
+            </div>
+            <img class="lab-thumb" id="labThumb" src="./evidence-solvent.jpeg" alt="Örnek" />
+            <strong id="labTitle">Şişe / Çözücü Analizi</strong>
+            <div class="muted" id="labDesc"></div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;">
+              <button id="btnToolScan" type="button">Cihaz: Spektrometre</button>
+              <button id="btnToolUv" type="button">Cihaz: UV Lamba</button>
+              <button id="btnToolMagnifier" type="button">Cihaz: Mikroskop</button>
+            </div>
+            <div class="muted" id="labFinding">Bulgu: Henüz taranmadı.</div>
+            <div class="muted" id="labStatus">Tarama: %0 · Kayıtlı: 0/3</div>
+            <div style="display:flex;gap:8px;">
+              <button id="btnSaveLabFinding" class="ok" type="button">Bulguyu Kaydet</button>
+              <button id="btnNextLabEv" class="primary" type="button">Sonraki Delil</button>
+            </div>
+          </div>
         </div>
+      </div>
+      <div class="bar">
+        <span>Sıra: <strong>1. Şişe</strong> → <strong>2. Kasa (Saç)</strong> → <strong>3. Fiş</strong> · WASD/Fare ile labda gez.</span>
+        <button id="btnLabToOffice" type="button">Ofise Geç</button>
       </div>
     </section>
 
     <!-- OFİS + PANOYA YÜRÜYÜŞ -->
     <section class="scene" id="sceneOffice">
-      <div class="office-cam z1" id="officeCam">
+      <div class="room-world" data-room="office" id="officeCam">
         <img class="bg-img" src="./scence-office.jpeg" alt="Ofis" />
       </div>
       <div class="board-panel" id="boardPanel">
         <svg id="boardSvg"></svg>
-        <div class="pin" data-id="safe" style="left:5%;top:12%;"><img src="./evidence-safe.jpeg" alt="Kasa" /><strong>#1 Kasa (Lif/Saç)</strong></div>
-        <div class="pin" data-id="solvent" style="left:5%;top:54%;"><img src="./evidence-solvent.jpeg" alt="Çözücü" /><strong>#2 Çözücü</strong></div>
-        <div class="pin" data-id="note" style="left:36%;top:54%;"><img src="./evidence-note.jpeg" alt="Not" /><strong>#3 Not</strong></div>
-        <div class="pin suspect" data-id="suspect_k" style="left:70%;top:12%;"><strong>Kenan D.</strong><div class="muted">Vardiya amiri</div></div>
-        <div class="pin suspect" data-id="suspect_m" style="left:70%;top:54%;"><strong>Mert K.</strong><div class="muted">Gece kuryesi</div></div>
+        <div class="pin" data-id="solvent" style="left:5%;top:12%;"><img src="./evidence-solvent.jpeg" alt="Şişe" /><strong>#1 Şişe (Çözücü)</strong></div>
+        <div class="pin" data-id="safe" style="left:5%;top:54%;"><img src="./evidence-safe.jpeg" alt="Kasa" /><strong>#2 Kasa (Saç)</strong></div>
+        <div class="pin" data-id="note" style="left:36%;top:54%;"><img src="./evidence-note.jpeg" alt="Fiş" /><strong>#3 Fiş</strong></div>
+        <div class="pin suspect" data-id="suspect_k" style="left:70%;top:8%;"><strong>Kenan D.</strong><div class="muted">Vardiya amiri</div></div>
+        <div class="pin suspect" data-id="suspect_m" style="left:70%;top:42%;"><strong>Mert K.</strong><div class="muted">Gece kuryesi</div></div>
+        <div class="pin suspect" data-id="suspect_s" style="left:70%;top:74%;"><strong>Selin T.</strong><div class="muted">Muhasebe / Arşiv</div></div>
       </div>
       <div class="bar">
-        <span id="officeMsg">Ofis girişi (1/3) — Panoya yürümek için Adımla.</span>
-        <button id="btnWalk" class="primary" type="button">Panoya Adımla</button>
+        <span id="officeMsg">Ofis girişi (1/3) — WASD/Fare ile yürü veya Panoya Git.</span>
+        <div style="display:flex;gap:8px;">
+          <button id="btnWalk" class="primary" type="button">Panoya Adımla</button>
+          <button id="btnOpenBoardNow" type="button">Panoya Git</button>
+        </div>
       </div>
     </section>
 
@@ -297,7 +357,7 @@
             <strong id="suspectTitle">Kenan D.</strong>
             <div class="muted" id="suspectQuote">"00:40'ta kasanın yanına bile yaklaşmadım."</div>
           </div>
-          <div style="display:flex;gap:8px;">
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
             <button id="btnSwitchSuspect" type="button">Şüpheli Değiştir</button>
             <button id="btnSaveStatement" class="ok" type="button">İfadeyi Arşivle</button>
           </div>
@@ -312,8 +372,10 @@
 
     <!-- KAPI GİRİŞİ -->
     <div class="door-layer open" id="doorLayer">
-      <img class="door-bg" src="./scene-intro.jpeg" alt="Kapı" />
+      <div class="door-leaf left"><img src="./scene-intro.jpeg" alt="Sol Kapı" /></div>
+      <div class="door-leaf right"><img src="./scene-intro.jpeg" alt="Sağ Kapı" /></div>
       <button class="door-skip" id="btnSkipDoor" type="button">Geç</button>
+      <div class="door-caption" id="doorCaption">Kapı açılıyor…</div>
     </div>
   </main>
 
@@ -325,98 +387,159 @@
     } catch {}
     const audio = new AudioEngineClass();
 
+    const LAB_ORDER = ['solvent', 'safe', 'note'];
     const EVIDENCE = {
-      safe: {
-        img: './evidence-safe.jpeg',
-        name: '1 · Kasa (Lif & Saç)',
-        tool: 'Cımbız & Optik Lif Tarayıcı',
-        desc: 'Kasa menteşesinde sıkışmış tek tel lif/saç örneği.',
-        choices: ['Akrilik Lif', 'İnsan Saçı', 'Bakır Teli'],
-        ok: 'Akrilik Lif'
-      },
       solvent: {
         img: './evidence-solvent.jpeg',
-        name: '2 · Çözücü & Anahtar',
-        tool: 'Buhar / Kromatografi Sensörü',
-        desc: 'Yerdeki şişe ve anahtarda uçucu kalıntı.',
-        choices: ['Aseton / Tiner', 'Makine Yağı', 'Saf Su'],
-        ok: 'Aseton / Tiner'
+        name: '1 · Şişe (Çözücü)',
+        desc: 'Yerdeki şişe; uçucu çözücü ve eldiven kalıntısı.',
+        finding: 'Bulgu: Aseton/tiner bazlı çözücü kalıntısı tespit edildi (00:40 öncesi).',
+        deviceHint: 'Spektrometre veya UV ile şişe kalıntısını tara.'
+      },
+      safe: {
+        img: './evidence-safe.jpeg',
+        name: '2 · Kasa (Saç & Lif)',
+        desc: 'Kasa menteşesinde sıkışmış saç teli örneği.',
+        finding: 'Bulgu: Kasa kilidinde koyu keratin saç teli bulundu; mikroskopta kök yapısı netleşti.',
+        deviceHint: 'Mikroskop ile saç telini büyütüp tara.'
       },
       note: {
         img: './evidence-note.jpeg',
-        name: '3 · Not / Fiş',
-        tool: 'UV & Mürekkep Dedektörü',
-        desc: 'Belgede 365nm UV altında ortaya çıkan ikinci kayıt.',
-        choices: ['UV Damga Var', 'Tek Baskı'],
-        ok: 'UV Damga Var'
-      },
-      print: {
-        img: './evidence-safe.jpeg',
-        name: 'Parmak İzi Modu',
-        tool: 'Daktiloskopi Karşılaştırma',
-        desc: 'Yalnızca parmak izi analizi seçildiğinde açılan ek mod.',
-        choices: ['K-04 Döngü', 'Eşleşme Yok'],
-        ok: 'K-04 Döngü'
+        name: '3 · Fiş / Not',
+        desc: 'Tezgahtaki fiş; gizli saat damgası ihtimali.',
+        finding: 'Bulgu: Fişte 00:42 UV mürekkep damgası ve kasa kodu okundu.',
+        deviceHint: 'UV Lamba ile fişteki gizli damgayı ortaya çıkar.'
       }
     };
 
     const BODY_MAP = {
       head: { title: '1 · Şakak (Kasa Bağlantısı)', text: 'Küt darbe izi; 00:35–00:50 aralığı.', ev: 'safe' },
-      hand: { title: '2 · El (Çözücü Bağlantısı)', text: 'Avuçta uçucu kimyasal kalıntısı.', ev: 'solvent' },
-      neck: { title: '3 · Yaka (Not Bağlantısı)', text: 'Kağıt/mürekkep lifi izi.', ev: 'note' }
+      hand: { title: '2 · El (Şişe Bağlantısı)', text: 'Avuçta uçucu çözücü kalıntısı.', ev: 'solvent' },
+      neck: { title: '3 · Yaka (Fiş Bağlantısı)', text: 'Kağıt/mürekkep lifi izi.', ev: 'note' }
     };
 
     const SUSPECTS = [
-      { id: 'k', name: 'Kenan D.', quote: '"00:40\'ta kasanın yanına bile yaklaşmadım."' },
-      { id: 'm', name: 'Mert K.', quote: '"Montumdaki lif eski sevkiyattan kalma."' }
+      { id: 'k', name: 'Kenan D. (Vardiya Amiri)', quote: '"00:40\'ta kasanın yanına bile yaklaşmadım."' },
+      { id: 'm', name: 'Mert K. (Gece Kuryesi)', quote: '"Şişedeki çözücü ve fiş eski sevkiyattan kalma."' },
+      { id: 's', name: 'Selin T. (Muhasebe / Arşiv)', quote: '"00:40 fişini ben onaylamadım; kasanın saç teli kayıtlardaki vardiya saatine uymuyor."' }
     ];
 
     const state = {
-      ev: 'safe',
-      pickupEv: 'safe',
+      activeScene: 'sceneWorkshop',
+      ev: 'solvent',
+      tool: 'spectrometer',
+      pickupEv: 'solvent',
       body: 'head',
       uvOn: false,
       stored: new Set(),
-      verified: new Set(),
-      scan: { safe: 0, solvent: 0, note: 0, print: 0 },
-      pick: { safe: null, solvent: null, note: null, print: null },
+      savedFindings: new Set(),
+      scan: { solvent: 0, safe: 0, note: 0 },
       walk: 1,
       suspectIdx: 0,
       statements: [],
-      links: [['safe', 'suspect_m'], ['note', 'suspect_k']],
+      links: [['solvent', 'suspect_m'], ['safe', 'suspect_s'], ['note', 'suspect_k']],
       selPin: null,
-      doorTimer: null
+      doorTimers: [],
+      keys: new Set(),
+      cam: { x: 0, y: 0, z: 1 },
+      panDrag: null
     };
 
     const $ = (id) => document.getElementById(id);
 
-    function openDoor() {
-      clearTimeout(state.doorTimer);
-      const layer = $('doorLayer');
-      layer.classList.remove('go');
-      layer.classList.add('open');
-      state.doorTimer = setTimeout(() => layer.classList.add('go'), 250);
-      state.doorTimer = setTimeout(() => layer.classList.remove('open', 'go'), 1350);
+    function applyCamera() {
+      const world = document.querySelector(`#${state.activeScene} .room-world`);
+      if (!world) return;
+      const extraZ = state.activeScene === 'sceneOffice' ? (state.walk === 2 ? 1.16 : state.walk === 3 ? 1.32 : 1) : 1;
+      world.style.transform = `translate(${state.cam.x}px, ${state.cam.y}px) scale(${state.cam.z * extraZ})`;
     }
-    $('btnDoor').addEventListener('click', () => { showScene('sceneWorkshop'); openDoor(); });
-    $('btnSkipDoor').addEventListener('click', () => { clearTimeout(state.doorTimer); $('doorLayer').classList.remove('open', 'go'); });
+
+    // Klavye hareketi (WASD / Ok)
+    window.addEventListener('keydown', (e) => {
+      if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'KeyW', 'KeyA', 'KeyS', 'KeyD'].includes(e.code)) {
+        state.keys.add(e.code);
+      }
+    });
+    window.addEventListener('keyup', (e) => state.keys.delete(e.code));
+
+    setInterval(() => {
+      if (!['sceneWorkshop', 'sceneAutopsy', 'sceneLab', 'sceneOffice'].includes(state.activeScene)) return;
+      const step = 6;
+      if (state.keys.has('KeyA') || state.keys.has('ArrowLeft')) state.cam.x = Math.min(140, state.cam.x + step);
+      if (state.keys.has('KeyD') || state.keys.has('ArrowRight')) state.cam.x = Math.max(-140, state.cam.x - step);
+      if (state.keys.has('KeyW') || state.keys.has('ArrowUp')) state.cam.y = Math.min(90, state.cam.y + step);
+      if (state.keys.has('KeyS') || state.keys.has('ArrowDown')) state.cam.y = Math.max(-90, state.cam.y - step);
+      applyCamera();
+    }, 30);
+
+    // Fare ile sürükleyerek oda içinde gezinme
+    document.querySelectorAll('.room-world').forEach((world) => {
+      world.addEventListener('pointerdown', (e) => {
+        if (e.target.closest('button, .lab-side, .scope-box, .pickup-modal')) return;
+        state.panDrag = { x: e.clientX - state.cam.x, y: e.clientY - state.cam.y, el: world };
+        world.classList.add('dragging');
+        world.setPointerCapture(e.pointerId);
+      });
+      world.addEventListener('pointermove', (e) => {
+        if (!state.panDrag) return;
+        state.cam.x = Math.max(-150, Math.min(150, e.clientX - state.panDrag.x));
+        state.cam.y = Math.max(-100, Math.min(100, e.clientY - state.panDrag.y));
+        applyCamera();
+      });
+      world.addEventListener('pointerup', () => {
+        if (!state.panDrag) return;
+        state.panDrag.el.classList.remove('dragging');
+        state.panDrag = null;
+      });
+    });
+
+    $('stage').addEventListener('wheel', (e) => {
+      if (!['sceneWorkshop', 'sceneAutopsy', 'sceneLab', 'sceneOffice'].includes(state.activeScene)) return;
+      e.preventDefault();
+      state.cam.z = Math.max(1, Math.min(1.45, state.cam.z + (e.deltaY < 0 ? 0.06 : -0.06)));
+      applyCamera();
+    }, { passive: false });
+
+    $('btnResetMove').addEventListener('click', () => { state.cam = { x: 0, y: 0, z: 1 }; applyCamera(); });
+
+    // Kapı açılışı
+    function finishDoor() {
+      state.doorTimers.forEach(clearTimeout);
+      state.doorTimers = [];
+      const layer = $('doorLayer');
+      layer.classList.remove('open', 'go');
+      layer.classList.add('done');
+    }
+    function openDoor() {
+      state.doorTimers.forEach(clearTimeout);
+      state.doorTimers = [];
+      const layer = $('doorLayer');
+      layer.classList.remove('done', 'go');
+      layer.classList.add('open');
+      $('doorCaption').textContent = 'Atölye kapısı açılıyor…';
+      state.doorTimers.push(setTimeout(() => { layer.classList.add('go'); $('doorCaption').textContent = 'Atölye tamamen açıldı'; }, 260));
+      state.doorTimers.push(setTimeout(finishDoor, 1450));
+    }
+    $('btnDoor').addEventListener('click', () => { showScene('sceneWorkshop'); openDoor(); });$('btnSkipDoor').addEventListener('click', finishDoor);
 
     function updatePill() {
-      const coreStored = ['safe', 'solvent', 'note'].filter((k) => state.stored.has(k)).length;
-      const coreVer = ['safe', 'solvent', 'note'].filter((k) => state.verified.has(k)).length;
-      $('storePill').textContent = `Lab Deposu: ${coreStored}/3 · Doğrulanmış: ${coreVer}/3`;
+      $('storePill').textContent = `Lab Kayıt: ${state.savedFindings.size}/3 · Depo: ${state.stored.size}/3`;
       document.querySelectorAll('.hotspot').forEach((b) => b.classList.toggle('stored', state.stored.has(b.dataset.ev)));
     }
 
     function showScene(id) {
+      state.activeScene = id;
+      state.cam = { x: 0, y: 0, z: 1 };
       document.querySelectorAll('.scene').forEach((s) => s.classList.toggle('active', s.id === id));
       const map = { sceneWorkshop: 'btnWorkshop', sceneAutopsy: 'btnAutopsy', sceneLab: 'btnLab', sceneOffice: 'btnOffice', sceneInterrogation: 'btnInterrogation', sceneArchive: 'btnArchive' };
       document.querySelectorAll('header nav button[id^="btn"]').forEach((b) => b.classList.toggle('active', b.id === map[id]));
+      applyCamera();
       if (id === 'sceneLab') renderLab();
       if (id === 'sceneOffice') requestAnimationFrame(drawLinks);
       if (id === 'sceneArchive') renderArchive();
     }
 
+    // Atölye delil yakalama
     document.querySelectorAll('.hotspot').forEach((b) => b.addEventListener('click', () => {
       const ev = b.dataset.ev;
       state.pickupEv = ev;
@@ -429,165 +552,6 @@
     $('btnStoreEvidence').addEventListener('click', () => {
       state.stored.add(state.pickupEv);
       updatePill();
-      $('pickupModal').classList.remove('open');
-      $('workshopMsg').textContent = `${EVIDENCE[state.pickupEv].name} Lab Deposuna kaldırıldı.`;
+      $('pickupModal').classList.remove('open');$('workshopMsg').textContent = `${EVIDENCE[state.pickupEv].name} Lab Deposuna kaldırıldı.`;
     });
-    $('btnClosePickup').addEventListener('click', () => $('pickupModal').classList.remove('open'));
-    $('btnGoLab').addEventListener('click', () => { state.ev = state.stored.has('safe') ? 'safe' : (Array.from(state.stored)[0] || 'safe'); showScene('sceneLab'); });
-
-    document.querySelectorAll('.spot').forEach((b) => b.addEventListener('click', () => {
-      state.body = b.dataset.body;
-      document.querySelectorAll('.spot').forEach((x) => x.classList.toggle('active', x === b));
-      $('autopsyTitle').textContent = BODY_MAP[state.body].title;
-      $('autopsyText').textContent = BODY_MAP[state.body].text;
-    }));
-    $('sceneAutopsy').addEventListener('pointermove', (e) => {
-      const r = e.currentTarget.getBoundingClientRect();
-      $('autopsyUv').style.setProperty('--x', `${((e.clientX - r.left) / r.width) * 100}%`);
-      $('autopsyUv').style.setProperty('--y', `${((e.clientY - r.top) / r.height) * 100}%`);
-    });
-    $('btnAutopsyUv').addEventListener('click', () => {
-      state.uvOn = !state.uvOn;
-      $('autopsyUv').classList.toggle('on', state.uvOn);
-      $('btnAutopsyUv').textContent = state.uvOn ? 'UV: Açık' : 'UV: Kapalı';
-    });
-    $('btnAutopsySend').addEventListener('click', () => {
-      const ev = BODY_MAP[state.body].ev;
-      state.stored.add(ev); state.ev = ev; updatePill(); showScene('sceneLab');
-    });
-
-    function renderLab() {
-      const ev = state.ev, spec = EVIDENCE[ev];
-      $('labTabs').querySelectorAll('button').forEach((b) => b.classList.toggle('active', b.dataset.ev === ev));
-      $('labThumb').src = spec.img;
-      $('labTitle').textContent = `${spec.name} — ${spec.tool}`;
-      $('labDesc').textContent = spec.desc;
-      $('labOptions').innerHTML = spec.choices.map((c) => `<button type="button" class="${state.pick[ev] === c ? 'active' : ''}" data-c="${c}">${c}</button>`).join('');
-      $('labOptions').querySelectorAll('button').forEach((b) => b.addEventListener('click', () => { state.pick[ev] = b.dataset.c; renderLab(); }));
-      const inStore = ev === 'print' || state.stored.has(ev);
-      $('labStatus').textContent = `Depo: ${inStore ? 'Hazır' : 'Eksik'} · Tarama: %${state.scan[ev]} · Seçim: ${state.pick[ev] || 'yok'}`;
-      drawLab(280, 180);
-    }
-
-    function drawLab(px, py) {
-      const c = $('labCanvas'), r = c.parentElement.getBoundingClientRect();
-      c.width = Math.max(300, r.width); c.height = Math.max(200, r.height);
-      const ctx = c.getContext('2d');
-      ctx.fillStyle = '#05080f'; ctx.fillRect(0, 0, c.width, c.height);
-
-      if (state.ev === 'safe') {
-        ctx.strokeStyle = '#e29a3b'; ctx.lineWidth = 3;
-        ctx.beginPath(); ctx.moveTo(0, c.height * 0.55);
-        ctx.bezierCurveTo(c.width * 0.3, c.height * 0.2, c.width * 0.7, c.height * 0.85, c.width, c.height * 0.45);
-        ctx.stroke();
-      } else if (state.ev === 'solvent') {
-        ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2;
-        for (let i = 0; i < 6; i++) {
-          ctx.beginPath();
-          for (let x = 0; x < c.width; x += 12) {
-            const y = c.height * 0.5 + Math.sin(x * 0.025 + i) * (16 + i * 7);
-            x === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
-          }
-          ctx.stroke();
-        }
-      } else if (state.ev === 'note') {
-        ctx.fillStyle = '#e8dec8'; ctx.fillRect(c.width * 0.22, c.height * 0.16, c.width * 0.56, c.height * 0.68);
-        ctx.fillStyle = '#1e293b'; ctx.font = '16px monospace';
-        ctx.fillText('KAYIT 00:40', c.width * 0.28, c.height * 0.34);
-        ctx.fillStyle = 'rgba(167,139,250,0.9)';
-        ctx.fillText('UV-STAMP: [OK]', c.width * 0.28, c.height * 0.52);
-      } else {
-        ctx.strokeStyle = 'rgba(226,154,59,0.75)'; ctx.lineWidth = 2;
-        for (let i = 1; i <= 5; i++) {
-          ctx.beginPath(); ctx.ellipse(c.width * 0.5, c.height * 0.5, i * 24, i * 36, 0.2, 0, Math.PI * 2); ctx.stroke();
-        }
-      }
-
-      const g = ctx.createRadialGradient(px, py, 8, px, py, 95);
-      g.addColorStop(0, 'rgba(167,139,250,0.45)'); g.addColorStop(1, 'rgba(167,139,250,0)');
-      ctx.fillStyle = g; ctx.fillRect(0, 0, c.width, c.height);
-    }
-
-    $('labCanvas').addEventListener('pointermove', (e) => {
-      const r = e.currentTarget.getBoundingClientRect();
-      const x = e.clientX - r.left, y = e.clientY - r.top;
-      state.scan[state.ev] = Math.min(100, state.scan[state.ev] + 5);
-      $('labStatus').textContent = `Tarama: %${state.scan[state.ev]} · Seçim: ${state.pick[state.ev] || 'yok'}`;
-      drawLab(x, y);
-    });
-    $('labTabs').querySelectorAll('button').forEach((b) => b.addEventListener('click', () => { state.ev = b.dataset.ev; renderLab(); }));
-    $('btnVerifyLab').addEventListener('click', () => {
-      const ev = state.ev, spec = EVIDENCE[ev];
-      if (ev !== 'print' && !state.stored.has(ev)) { $('labStatus').textContent = 'Önce atölyeden Lab Deposuna kaldır.'; return; }
-      if (state.scan[ev] < 20 || state.pick[ev] !== spec.ok) { $('labStatus').textContent = `Tara ve "${spec.ok}" seç.`; return; }
-      state.verified.add(ev); updatePill();
-      $('labStatus').textContent = `${spec.name} doğrulandı.`;
-    });
-
-    $('btnWalk').addEventListener('click', () => {
-      state.walk = state.walk < 3 ? state.walk + 1 : 1;
-      $('officeCam').className = `office-cam z${state.walk}`;
-      $('boardPanel').classList.toggle('open', state.walk === 3);
-      $('officeMsg').textContent = state.walk === 3 ? 'Pano önünde (3/3) — Kartları sürükle veya bağla.' : `Ofis yürüyüşü (${state.walk}/3)`;
-      if (state.walk === 3) requestAnimationFrame(drawLinks);
-    });
-
-    function drawLinks() {
-      const svg = $('boardSvg'), wrap = $('boardPanel');
-      svg.setAttribute('viewBox', `0 0 ${wrap.clientWidth || 900} ${wrap.clientHeight || 480}`);
-      svg.innerHTML = state.links.map(([a, b], i) => {
-        const ea = wrap.querySelector(`.pin[data-id="${a}"]`), eb = wrap.querySelector(`.pin[data-id="${b}"]`);
-        if (!ea || !eb) return '';
-        return `<line data-i="${i}" x1="${ea.offsetLeft + ea.offsetWidth / 2}" y1="${ea.offsetTop + 6}" x2="${eb.offsetLeft + eb.offsetWidth / 2}" y2="${eb.offsetTop + 6}" stroke="#c93838" stroke-width="3.5" />`;
-      }).join('');
-      svg.querySelectorAll('line').forEach((l) => l.addEventListener('click', () => { state.links.splice(Number(l.dataset.i), 1); drawLinks(); }));
-    }
-
-    $('boardPanel').querySelectorAll('.pin').forEach((p) => {
-      let drag = false, moved = false, ox = 0, oy = 0;
-      p.addEventListener('pointerdown', (e) => { drag = true; moved = false; ox = e.clientX - p.offsetLeft; oy = e.clientY - p.offsetTop; p.setPointerCapture(e.pointerId); });
-      p.addEventListener('pointermove', (e) => {
-        if (!drag) return; moved = true;
-        const wrap = $('boardPanel');
-        p.style.left = `${Math.max(0, Math.min(wrap.clientWidth - p.offsetWidth, e.clientX - ox))}px`;
-        p.style.top = `${Math.max(0, Math.min(wrap.clientHeight - p.offsetHeight, e.clientY - oy))}px`;
-        drawLinks();
-      });
-      p.addEventListener('pointerup', () => {
-        if (!drag) return; drag = false; if (moved) return;
-        const id = p.dataset.id;
-        if (!state.selPin) { state.selPin = id; p.classList.add('sel'); }
-        else if (state.selPin !== id) {
-          state.links.push([state.selPin, id]);
-          $('boardPanel').querySelectorAll('.pin').forEach((x) => x.classList.remove('sel'));
-          state.selPin = null; drawLinks();
-        } else { p.classList.remove('sel'); state.selPin = null; }
-      });
-    });
-
-    function syncSuspect() { const s = SUSPECTS[state.suspectIdx]; $('suspectTitle').textContent = s.name; $('suspectQuote').textContent = s.quote; }
-    $('btnSwitchSuspect').addEventListener('click', () => { state.suspectIdx = (state.suspectIdx + 1) % SUSPECTS.length; syncSuspect(); });
-    $('btnSaveStatement').addEventListener('click', () => {
-      const s = SUSPECTS[state.suspectIdx];
-      if (!state.statements.some((x) => x.id === s.id)) state.statements.push({ ...s, time: '00:40' });
-      renderArchive();
-    });
-    function renderArchive() {
-      $('archiveGrid').innerHTML = state.statements.length
-        ? state.statements.map((x) => `<div class="card"><strong>${x.name}</strong><div class="muted">${x.time}</div><p>${x.quote}</p></div>`).join('')
-        : '<div class="card"><strong>Arşiv boş</strong><div class="muted">Sorgu Odası\'ndan ifade kaydet.</div></div>';
-    }
-
-    $('btnWorkshop').addEventListener('click', () => showScene('sceneWorkshop'));
-    $('btnAutopsy').addEventListener('click', () => showScene('sceneAutopsy'));
-    $('btnLab').addEventListener('click', () => showScene('sceneLab'));
-    $('btnOffice').addEventListener('click', () => { state.walk = 1; $('officeCam').className = 'office-cam z1'; $('boardPanel').classList.remove('open'); showScene('sceneOffice'); });
-    $('btnInterrogation').addEventListener('click', () => showScene('sceneInterrogation'));
-    $('btnArchive').addEventListener('click', () => showScene('sceneArchive'));
-
-    syncSuspect();
-    updatePill();
-    openDoor();
-  </script>
-</body>
-</html>
+    $('btnClosePickup').addEventListener('click', () =>$('pickupModal').classList.remove('open'));
