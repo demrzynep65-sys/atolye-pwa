@@ -34,6 +34,8 @@
     }
 
     header {
+      position: relative;
+      z-index: 60;
       width: min(1280px, 100%);
       display: flex;
       flex-wrap: wrap;
@@ -75,8 +77,8 @@
       touch-action: none;
     }
 
-    .scene { position: absolute; inset: 0; display: none; }
-    .scene.active { display: block; }
+    .scene { position: absolute; inset: 0; display: none; z-index: 1; }
+    .scene.active { display: block; z-index: 2; }
 
     .room-world {
       position: relative;
@@ -113,7 +115,7 @@
       justify-content: space-between; align-items: center; gap: 10px;
     }
 
-    /* Kapı girişi: bittiğinde tamamen kapanır ve açık atölye görünür */
+    /* Kapı girişi: asla takılı kalmaz */
     .door-layer {
       position: absolute; inset: 0; z-index: 40; display: none; pointer-events: none;
       perspective: 1500px; overflow: hidden;
@@ -121,7 +123,7 @@
     .door-layer.open { display: block; pointer-events: auto; }
     .door-leaf {
       position: absolute; top: 0; bottom: 0; width: 50%; overflow: hidden;
-      transition: transform 1.2s cubic-bezier(0.22,1,0.36,1), opacity 1s ease;
+      transition: transform 0.9s cubic-bezier(0.22,1,0.36,1), opacity 0.8s ease;
       box-shadow: inset 0 0 60px rgba(0,0,0,0.85);
     }
     .door-leaf img { position: absolute; top: 0; bottom: 0; width: 200%; height: 100%; object-fit: cover; }
@@ -131,7 +133,7 @@
     .door-leaf.right img { right: 0; }
     .door-layer.go .door-leaf.left { transform: rotateY(-98deg) translateX(-18%); opacity: 0; }
     .door-layer.go .door-leaf.right { transform: rotateY(98deg) translateX(18%); opacity: 0; }
-    .door-layer.done { display: none !important; }
+    .door-layer.done { display: none !important; pointer-events: none !important; }
     .door-skip { position: absolute; right: 18px; top: 18px; z-index: 42; }
     .door-caption {
       position: absolute; left: 50%; bottom: 10%; transform: translateX(-50%); z-index: 42;
@@ -211,7 +213,7 @@
   <header>
     <div class="brand">
       <span>ATÖLYE DOSYASI // 00:40</span>
-      <span class="pill" id="storePill">Lab Kayıt: 0/3 · Doğrulanmış: 0/3</span>
+      <span class="pill" id="storePill">Lab Kayıt: 0/3 · Depo: 0/3</span>
       <span class="pill" id="movePill" style="background:rgba(226,154,59,0.16);border-color:rgba(226,154,59,0.45);color:#ffe1b5;">WASD + Fare: Aktif</span>
     </div>
     <nav>
@@ -370,12 +372,12 @@
       <div class="archive-grid" id="archiveGrid"></div>
     </section>
 
-    <!-- KAPI GİRİŞİ -->
-    <div class="door-layer open" id="doorLayer">
+    <!-- KAPI GİRİŞİ (Varsayılan kapalı; butona basınca açılıp biter) -->
+    <div class="door-layer done" id="doorLayer">
       <div class="door-leaf left"><img src="./scene-intro.jpeg" alt="Sol Kapı" /></div>
       <div class="door-leaf right"><img src="./scene-intro.jpeg" alt="Sağ Kapı" /></div>
       <button class="door-skip" id="btnSkipDoor" type="button">Geç</button>
-      <div class="door-caption" id="doorCaption">Kapı açılıyor…</div>
+      <div class="door-caption" id="doorCaption">Atölye kapısı açılıyor…</div>
     </div>
   </main>
 
@@ -447,6 +449,34 @@
 
     const $ = (id) => document.getElementById(id);
 
+    function finishDoor() {
+      state.doorTimers.forEach(clearTimeout);
+      state.doorTimers = [];
+      const layer = $('doorLayer');
+      layer.classList.remove('open', 'go');
+      layer.classList.add('done');
+    }
+
+    function openDoor() {
+      finishDoor();
+      const layer = $('doorLayer');
+      layer.classList.remove('done', 'go');
+      layer.classList.add('open');
+      $('doorCaption').textContent = 'Atölye kapısı açılıyor…';
+      requestAnimationFrame(() => {
+        state.doorTimers.push(setTimeout(() => {
+          layer.classList.add('go');
+          $('doorCaption').textContent = 'Atölye tamamen açıldı';
+        }, 120));
+      });
+      state.doorTimers.push(setTimeout(finishDoor, 1100));
+    }
+
+    $('doorLayer').addEventListener('transitionend', finishDoor, { once: false });
+    $('doorLayer').addEventListener('click', finishDoor);
+    $('btnDoor').addEventListener('click', () => { showScene('sceneWorkshop'); openDoor(); });
+    $('btnSkipDoor').addEventListener('click', finishDoor);
+
     function applyCamera() {
       const world = document.querySelector(`#${state.activeScene} .room-world`);
       if (!world) return;
@@ -454,7 +484,6 @@
       world.style.transform = `translate(${state.cam.x}px, ${state.cam.y}px) scale(${state.cam.z * extraZ})`;
     }
 
-    // Klavye hareketi (WASD / Ok)
     window.addEventListener('keydown', (e) => {
       if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'KeyW', 'KeyA', 'KeyS', 'KeyD'].includes(e.code)) {
         state.keys.add(e.code);
@@ -472,7 +501,6 @@
       applyCamera();
     }, 30);
 
-    // Fare ile sürükleyerek oda içinde gezinme
     document.querySelectorAll('.room-world').forEach((world) => {
       world.addEventListener('pointerdown', (e) => {
         if (e.target.closest('button, .lab-side, .scope-box, .pickup-modal')) return;
@@ -502,32 +530,13 @@
 
     $('btnResetMove').addEventListener('click', () => { state.cam = { x: 0, y: 0, z: 1 }; applyCamera(); });
 
-    // Kapı açılışı
-    function finishDoor() {
-      state.doorTimers.forEach(clearTimeout);
-      state.doorTimers = [];
-      const layer = $('doorLayer');
-      layer.classList.remove('open', 'go');
-      layer.classList.add('done');
-    }
-    function openDoor() {
-      state.doorTimers.forEach(clearTimeout);
-      state.doorTimers = [];
-      const layer = $('doorLayer');
-      layer.classList.remove('done', 'go');
-      layer.classList.add('open');
-      $('doorCaption').textContent = 'Atölye kapısı açılıyor…';
-      state.doorTimers.push(setTimeout(() => { layer.classList.add('go'); $('doorCaption').textContent = 'Atölye tamamen açıldı'; }, 260));
-      state.doorTimers.push(setTimeout(finishDoor, 1450));
-    }
-    $('btnDoor').addEventListener('click', () => { showScene('sceneWorkshop'); openDoor(); });$('btnSkipDoor').addEventListener('click', finishDoor);
-
     function updatePill() {
       $('storePill').textContent = `Lab Kayıt: ${state.savedFindings.size}/3 · Depo: ${state.stored.size}/3`;
       document.querySelectorAll('.hotspot').forEach((b) => b.classList.toggle('stored', state.stored.has(b.dataset.ev)));
     }
 
     function showScene(id) {
+      finishDoor();
       state.activeScene = id;
       state.cam = { x: 0, y: 0, z: 1 };
       document.querySelectorAll('.scene').forEach((s) => s.classList.toggle('active', s.id === id));
@@ -539,7 +548,6 @@
       if (id === 'sceneArchive') renderArchive();
     }
 
-    // Atölye delil yakalama
     document.querySelectorAll('.hotspot').forEach((b) => b.addEventListener('click', () => {
       const ev = b.dataset.ev;
       state.pickupEv = ev;
@@ -552,6 +560,181 @@
     $('btnStoreEvidence').addEventListener('click', () => {
       state.stored.add(state.pickupEv);
       updatePill();
-      $('pickupModal').classList.remove('open');$('workshopMsg').textContent = `${EVIDENCE[state.pickupEv].name} Lab Deposuna kaldırıldı.`;
+      $('pickupModal').classList.remove('open');
+      $('workshopMsg').textContent = `${EVIDENCE[state.pickupEv].name} Lab Deposuna kaldırıldı.`;
     });
-    $('btnClosePickup').addEventListener('click', () =>$('pickupModal').classList.remove('open'));
+    $('btnClosePickup').addEventListener('click', () => $('pickupModal').classList.remove('open'));
+    $('btnGoLab').addEventListener('click', () => { state.ev = 'solvent'; showScene('sceneLab'); });
+
+    document.querySelectorAll('.spot').forEach((b) => b.addEventListener('click', () => {
+      state.body = b.dataset.body;
+      document.querySelectorAll('.spot').forEach((x) => x.classList.toggle('active', x === b));
+      $('autopsyTitle').textContent = BODY_MAP[state.body].title;
+      $('autopsyText').textContent = BODY_MAP[state.body].text;
+    }));
+    $('sceneAutopsy').addEventListener('pointermove', (e) => {
+      const r = e.currentTarget.getBoundingClientRect();
+      $('autopsyUv').style.setProperty('--x', `${((e.clientX - r.left) / r.width) * 100}%`);
+      $('autopsyUv').style.setProperty('--y', `${((e.clientY - r.top) / r.height) * 100}%`);
+    });
+    $('btnAutopsyUv').addEventListener('click', () => {
+      state.uvOn = !state.uvOn;
+      $('autopsyUv').classList.toggle('on', state.uvOn);
+      $('btnAutopsyUv').textContent = state.uvOn ? 'UV: Açık' : 'UV: Kapalı';
+    });
+    $('btnAutopsySend').addEventListener('click', () => {
+      const ev = BODY_MAP[state.body].ev;
+      state.stored.add(ev); state.ev = ev; updatePill(); showScene('sceneLab');
+    });
+
+    function renderLab() {
+      const ev = state.ev, spec = EVIDENCE[ev];
+      $('labTabs').querySelectorAll('button').forEach((b) => b.classList.toggle('active', b.dataset.ev === ev));
+      $('labThumb').src = spec.img;
+      $('labTitle').textContent = spec.name;
+      $('labDesc').textContent = `${spec.desc} ${spec.deviceHint}`;
+      $('labFinding').textContent = state.scan[ev] >= 35 ? spec.finding : 'Bulgu: Cihazı imleçle örnek üzerinde gezdirerek tara.';
+      $('labStatus').textContent = `Tarama: %${state.scan[ev]} · Kaydedilen: ${state.savedFindings.size}/3`;
+      drawLab(280, 180);
+    }
+
+    function drawLab(px, py) {
+      const c = $('labCanvas'), r = c.parentElement.getBoundingClientRect();
+      c.width = Math.max(300, r.width); c.height = Math.max(200, r.height);
+      const ctx = c.getContext('2d');
+      ctx.clearRect(0, 0, c.width, c.height);
+      ctx.fillStyle = 'rgba(5,8,15,0.58)';
+      ctx.fillRect(0, 0, c.width, c.height);
+
+      if (state.ev === 'solvent') {
+        ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2.5;
+        for (let i = 0; i < 5; i++) {
+          ctx.beginPath();
+          for (let x = 0; x < c.width; x += 14) {
+            const y = c.height * 0.52 + Math.sin(x * 0.025 + i) * (14 + i * 6);
+            x === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+          }
+          ctx.stroke();
+        }
+      } else if (state.ev === 'safe') {
+        ctx.strokeStyle = '#e29a3b'; ctx.lineWidth = 3.5;
+        ctx.beginPath();
+        ctx.moveTo(c.width * 0.12, c.height * 0.56);
+        ctx.bezierCurveTo(c.width * 0.36, c.height * 0.22, c.width * 0.64, c.height * 0.84, c.width * 0.88, c.height * 0.44);
+        ctx.stroke();
+      } else {
+        ctx.fillStyle = 'rgba(232,222,200,0.92)';
+        ctx.fillRect(c.width * 0.24, c.height * 0.18, c.width * 0.52, c.height * 0.64);
+        ctx.fillStyle = '#1e293b'; ctx.font = '16px monospace';
+        ctx.fillText('FİŞ #00:40 — KASA', c.width * 0.3, c.height * 0.36);
+        ctx.fillStyle = 'rgba(167,139,250,0.95)';
+        ctx.fillText('UV-STAMP: 00:42', c.width * 0.3, c.height * 0.54);
+      }
+
+      const tint = state.tool === 'uv' ? 'rgba(167,139,250,0.5)' : state.tool === 'magnifier' ? 'rgba(56,178,123,0.38)' : 'rgba(226,154,59,0.42)';
+      const g = ctx.createRadialGradient(px, py, 10, px, py, 105);
+      g.addColorStop(0, tint); g.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = g; ctx.fillRect(0, 0, c.width, c.height);
+    }
+
+    $('labCanvas').addEventListener('pointermove', (e) => {
+      const r = e.currentTarget.getBoundingClientRect();
+      const x = e.clientX - r.left, y = e.clientY - r.top;
+      state.scan[state.ev] = Math.min(100, state.scan[state.ev] + 6);
+      if (state.scan[state.ev] >= 35) $('labFinding').textContent = EVIDENCE[state.ev].finding;
+      $('labStatus').textContent = `Tarama: %${state.scan[state.ev]} · Kaydedilen: ${state.savedFindings.size}/3`;
+      drawLab(x, y);
+    });
+    $('labTabs').querySelectorAll('button').forEach((b) => b.addEventListener('click', () => { state.ev = b.dataset.ev; renderLab(); }));
+    $('btnToolScan').addEventListener('click', () => { state.tool = 'spectrometer'; drawLab(280, 180); });
+    $('btnToolUv').addEventListener('click', () => { state.tool = 'uv'; drawLab(280, 180); });
+    $('btnToolMagnifier').addEventListener('click', () => { state.tool = 'magnifier'; drawLab(280, 180); });
+    $('btnSaveLabFinding').addEventListener('click', () => {
+      if (state.scan[state.ev] < 35) { $('labStatus').textContent = 'Önce cihazı örnek üzerinde gezdirip en az %35 tara.'; return; }
+      state.savedFindings.add(state.ev);
+      state.stored.add(state.ev);
+      updatePill();
+      $('labStatus').textContent = `${EVIDENCE[state.ev].name} bulgusu kaydedildi.`;
+    });
+    $('btnNextLabEv').addEventListener('click', () => {
+      const idx = LAB_ORDER.indexOf(state.ev);
+      state.ev = LAB_ORDER[(idx + 1) % LAB_ORDER.length];
+      renderLab();
+    });
+    $('btnLabToOffice').addEventListener('click', () => showScene('sceneOffice'));
+
+    function setBoardOpen(open) {
+      $('boardPanel').classList.toggle('open', open);
+      if (open) requestAnimationFrame(drawLinks);
+    }
+    $('btnWalk').addEventListener('click', () => {
+      state.walk = state.walk < 3 ? state.walk + 1 : 1;
+      applyCamera();
+      setBoardOpen(state.walk === 3);
+      $('officeMsg').textContent = state.walk === 3 ? 'Pano önünde (3/3) — Kartları bağla.' : `Ofis yürüyüşü (${state.walk}/3)`;
+    });
+    $('btnOpenBoardNow').addEventListener('click', () => { state.walk = 3; applyCamera(); setBoardOpen(true); });
+
+    function drawLinks() {
+      const svg = $('boardSvg'), wrap = $('boardPanel');
+      svg.setAttribute('viewBox', `0 0 ${wrap.clientWidth || 900} ${wrap.clientHeight || 480}`);
+      svg.innerHTML = state.links.map(([a, b], i) => {
+        const ea = wrap.querySelector(`.pin[data-id="${a}"]`), eb = wrap.querySelector(`.pin[data-id="${b}"]`);
+        if (!ea || !eb) return '';
+        return `<line data-i="${i}" x1="${ea.offsetLeft + ea.offsetWidth / 2}" y1="${ea.offsetTop + 6}" x2="${eb.offsetLeft + eb.offsetWidth / 2}" y2="${eb.offsetTop + 6}" stroke="#c93838" stroke-width="3.5" />`;
+      }).join('');
+      svg.querySelectorAll('line').forEach((l) => l.addEventListener('click', () => { state.links.splice(Number(l.dataset.i), 1); drawLinks(); }));
+    }
+
+    $('boardPanel').querySelectorAll('.pin').forEach((p) => {
+      let drag = false, moved = false, ox = 0, oy = 0;
+      p.addEventListener('pointerdown', (e) => { drag = true; moved = false; ox = e.clientX - p.offsetLeft; oy = e.clientY - p.offsetTop; p.setPointerCapture(e.pointerId); });
+      p.addEventListener('pointermove', (e) => {
+        if (!drag) return; moved = true;
+        const wrap = $('boardPanel');
+        p.style.left = `${Math.max(0, Math.min(wrap.clientWidth - p.offsetWidth, e.clientX - ox))}px`;
+        p.style.top = `${Math.max(0, Math.min(wrap.clientHeight - p.offsetHeight, e.clientY - oy))}px`;
+        drawLinks();
+      });
+      p.addEventListener('pointerup', () => {
+        if (!drag) return; drag = false; if (moved) return;
+        const id = p.dataset.id;
+        if (!state.selPin) { state.selPin = id; p.classList.add('sel'); }
+        else if (state.selPin !== id) {
+          state.links.push([state.selPin, id]);
+          $('boardPanel').querySelectorAll('.pin').forEach((x) => x.classList.remove('sel'));
+          state.selPin = null; drawLinks();
+        } else { p.classList.remove('sel'); state.selPin = null; }
+      });
+    });
+
+    function syncSuspect() { const s = SUSPECTS[state.suspectIdx]; $('suspectTitle').textContent = s.name; $('suspectQuote').textContent = s.quote; }
+    $('btnSwitchSuspect').addEventListener('click', () => { state.suspectIdx = (state.suspectIdx + 1) % SUSPECTS.length; syncSuspect(); });
+    $('btnSaveStatement').addEventListener('click', () => {
+      const s = SUSPECTS[state.suspectIdx];
+      if (!state.statements.some((x) => x.id === s.id)) state.statements.push({ ...s, time: '00:40' });
+      renderArchive();
+    });
+    function renderArchive() {
+      const labItems = Array.from(state.savedFindings).map((k) => `<div class="card"><strong>${EVIDENCE[k].name}</strong><div class="muted">Adli Lab Kaydı</div><p>${EVIDENCE[k].finding}</p></div>`);
+      const stmtItems = state.statements.map((x) => `<div class="card"><strong>${x.name}</strong><div class="muted">${x.time}</div><p>${x.quote}</p></div>`);
+      const all = [...stmtItems, ...labItems];
+      $('archiveGrid').innerHTML = all.length
+        ? all.join('')
+        : '<div class="card"><strong>Arşiv boş</strong><div class="muted">Sorgu Odası\'ndan ifade veya Adli Lab\'dan bulgu kaydet.</div></div>';
+    }
+
+    $('btnWorkshop').addEventListener('click', () => showScene('sceneWorkshop'));
+    $('btnAutopsy').addEventListener('click', () => showScene('sceneAutopsy'));
+    $('btnLab').addEventListener('click', () => showScene('sceneLab'));
+    $('btnOffice').addEventListener('click', () => { state.walk = 1; setBoardOpen(false); showScene('sceneOffice'); });
+    $('btnInterrogation').addEventListener('click', () => showScene('sceneInterrogation'));
+    $('btnArchive').addEventListener('click', () => showScene('sceneArchive'));
+
+    syncSuspect();
+    updatePill();
+    applyCamera();
+    finishDoor();
+  </script>
+</body>
+</html>
