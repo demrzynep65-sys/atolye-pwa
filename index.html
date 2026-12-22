@@ -2,11 +2,13 @@
 <html lang="tr">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Atölye Dosyası // 00:40</title>
+  <link rel="icon" href="./icon-192.png" />
+  <link rel="manifest" href="./manifest.webmanifest" />
   <style>
     :root {
-      --bg: #06080c;
+      --bg: #05070b;
       --panel: #0d121a;
       --amber: #e29a3b;
       --slate: #1a2433;
@@ -19,14 +21,14 @@
     * { box-sizing: border-box; }
     body {
       margin: 0;
-      min-height: 100vh;
-      background: radial-gradient(circle at 20% 8%, rgba(226,154,59,0.16), transparent 45%), var(--bg);
+      min-height: 100dvh;
+      background: radial-gradient(circle at 22% 8%, rgba(226,154,59,0.16), transparent 45%), var(--bg);
       color: var(--ink);
       font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
       display: flex;
       flex-direction: column;
       align-items: center;
-      padding: 12px;
+      padding: max(10px, env(safe-area-inset-top)) 12px max(12px, env(safe-area-inset-bottom));
       gap: 10px;
     }
     header {
@@ -37,15 +39,15 @@
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
+      gap: 8px;
       background: rgba(13,18,26,0.96);
       border: 1px solid rgba(226,154,59,0.32);
       border-radius: 10px;
-      padding: 10px 14px;
+      padding: 9px 13px;
     }
-    .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; color: var(--amber); flex-wrap: wrap; }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; color: var(--amber); flex-wrap: wrap; font-size: 0.92rem; }
     .pill {
-      font-size: 0.75rem;
+      font-size: 0.74rem;
       padding: 3px 10px;
       border-radius: 999px;
       background: rgba(56,178,123,0.16);
@@ -58,8 +60,8 @@
       color: var(--ink);
       border: 1px solid rgba(255,255,255,0.14);
       border-radius: 7px;
-      padding: 7px 11px;
-      font-size: 0.83rem;
+      padding: 7px 10px;
+      font-size: 0.82rem;
       cursor: pointer;
     }
     button:hover { border-color: var(--amber); }
@@ -70,32 +72,47 @@
     .stage {
       width: min(1280px, 100%);
       aspect-ratio: 16 / 9;
+      min-height: 320px;
       position: relative;
       overflow: hidden;
       border-radius: 12px;
       border: 1px solid rgba(255,255,255,0.14);
-      box-shadow: 0 24px 60px rgba(0,0,0,0.85);
-      background: #070a10;
+      box-shadow: 0 24px 60px rgba(0,0,0,0.88);
+      background: #060910;
     }
+    /* Sinematik letterbox şeritleri */
+    .stage::before, .stage::after {
+      content: "";
+      position: absolute;
+      left: 0; right: 0;
+      height: 6.5%;
+      background: linear-gradient(180deg, #020305, rgba(2,3,5,0.72));
+      z-index: 32;
+      pointer-events: none;
+    }
+    .stage::before { top: 0; }
+    .stage::after { bottom: 0; transform: rotate(180deg); }
+
     #worldCanvas {
       width: 100%;
       height: 100%;
       display: block;
       cursor: grab;
+      touch-action: none;
     }
     #worldCanvas.dragging { cursor: grabbing; }
 
     .hud-ev {
       position: absolute;
       left: 14px;
-      top: 14px;
-      z-index: 25;
+      top: 9.5%;
+      z-index: 35;
       display: flex;
       gap: 6px;
       align-items: center;
       flex-wrap: wrap;
       background: rgba(7,11,17,0.9);
-      border: 1px solid rgba(226,154,59,0.38);
+      border: 1px solid rgba(226,154,59,0.4);
       border-radius: 9px;
       padding: 6px 10px;
     }
@@ -105,9 +122,9 @@
     .side-drawer {
       position: absolute;
       right: 14px;
-      top: 14px;
-      width: 325px;
-      z-index: 30;
+      top: 9.5%;
+      width: min(325px, calc(100% - 28px));
+      z-index: 38;
       display: none;
       flex-direction: column;
       gap: 8px;
@@ -115,18 +132,18 @@
       border: 1px solid rgba(226,154,59,0.55);
       border-radius: 10px;
       padding: 12px;
-      box-shadow: 0 14px 36px rgba(0,0,0,0.65);
+      box-shadow: 0 14px 36px rgba(0,0,0,0.72);
     }
     .side-drawer.open { display: flex; }
-    .side-drawer img { width: 100%; height: 98px; object-fit: cover; border-radius: 6px; border: 1px solid rgba(255,255,255,0.12); }
+    .side-drawer img { width: 100%; height: 94px; object-fit: cover; border-radius: 6px; }
 
     .overlay {
       position: absolute;
       inset: 0;
-      z-index: 35;
+      z-index: 36;
       display: none;
-      padding: 16px 16px 74px;
-      background: rgba(6,9,14,0.92);
+      padding: 12% 16px 76px;
+      background: rgba(6,9,14,0.93);
       overflow: auto;
     }
     .overlay.open { display: block; }
@@ -135,7 +152,7 @@
       position: relative;
       width: 100%;
       height: 100%;
-      min-height: 390px;
+      min-height: 360px;
       border: 2px solid rgba(226,154,59,0.55);
       border-radius: 10px;
       background: rgba(24,16,11,0.96);
@@ -143,7 +160,7 @@
     .board svg { position: absolute; inset: 0; width: 100%; height: 100%; }
     .pin {
       position: absolute;
-      width: 196px;
+      width: 192px;
       background: #ede3cc;
       color: #16181d;
       padding: 8px 10px;
@@ -155,12 +172,12 @@
       z-index: 2;
     }
     .pin.suspect { background: #121924; color: var(--ink); border-top-color: var(--amber); }
-    .pin img { width: 100%; height: 64px; object-fit: cover; border-radius: 4px; margin-bottom: 4px; }
+    .pin img { width: 100%; height: 60px; object-fit: cover; border-radius: 4px; margin-bottom: 4px; }
     .pin.sel { outline: 2px solid var(--amber); }
 
     .archive-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
       gap: 12px;
     }
     .card {
@@ -168,15 +185,15 @@
       border: 1px solid rgba(226,154,59,0.36);
       border-radius: 10px;
       padding: 14px;
-      font-size: 0.86rem;
+      font-size: 0.85rem;
     }
 
     .bottom-bar {
       position: absolute;
       left: 14px;
       right: 14px;
-      bottom: 14px;
-      z-index: 40;
+      bottom: 8.5%;
+      z-index: 42;
       background: rgba(7,11,17,0.94);
       border: 1px solid rgba(226,154,59,0.38);
       border-radius: 10px;
@@ -187,28 +204,27 @@
       align-items: center;
       gap: 10px;
     }
-    .muted { color: var(--muted); font-size: 0.83rem; }
+    .subtitle { color: #f6e7cb; font-size: 0.86rem; font-style: italic; }
+    .muted { color: var(--muted); font-size: 0.82rem; }
 
-    .door-layer {
+    /* Öyküleme açılış perdesi (kilitlenmez, tek tıkla veya otomatik kapanır) */
+    .story-layer {
       position: absolute;
       inset: 0;
       z-index: 55;
       display: none;
-      pointer-events: none;
-      overflow: hidden;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      padding: 24px;
+      text-align: center;
+      background: radial-gradient(circle at center, rgba(226,154,59,0.16), rgba(4,6,10,0.96) 72%);
+      transition: opacity 0.55s ease;
     }
-    .door-layer.open { display: block; pointer-events: auto; }
-    .door-leaf {
-      position: absolute; top: 0; bottom: 0; width: 50%;
-      background: linear-gradient(180deg, #1b222e, #0c1017);
-      border-color: rgba(226,154,59,0.65);
-      transition: transform 0.72s cubic-bezier(0.22,1,0.36,1), opacity 0.6s ease;
-    }
-    .door-leaf.left { left: 0; border-right: 3px solid rgba(226,154,59,0.65); transform-origin: left center; }
-    .door-leaf.right { right: 0; border-left: 3px solid rgba(226,154,59,0.65); transform-origin: right center; }
-    .door-layer.go .door-leaf.left { transform: rotateY(-92deg) translateX(-18%); opacity: 0; }
-    .door-layer.go .door-leaf.right { transform: rotateY(92deg) translateX(18%); opacity: 0; }
-    .door-layer.done { display: none !important; pointer-events: none !important; }
+    .story-layer.open { display: flex; }
+    .story-layer.fade { opacity: 0; pointer-events: none; }
+    .story-layer.done { display: none !important; pointer-events: none !important; }
   </style>
 </head>
 <body>
@@ -224,7 +240,7 @@
       <button data-scene="office" type="button">Ofis / Pano</button>
       <button data-scene="interrogation" type="button">Sorgu Odası</button>
       <button data-scene="archive" type="button">İfadeler</button>
-      <button id="btnDoor" class="primary" type="button">Kapı Girişi</button>
+      <button id="btnStory" class="primary" type="button">Öyküyü Aç</button>
     </nav>
   </header>
 
@@ -278,21 +294,32 @@
     </section>
 
     <div class="bottom-bar">
-      <span id="hudMsg">WASD/Ok: 3D odada yürü · Sürükle: Bakış · Tekerlek: FOV · 1/2/3 veya 3D nokta: Delil seç</span>
+      <span class="subtitle" id="subtitle">"Saat 00:40. Atölyenin kapısı aralık; ilk iz kasanın menteşesinde."</span>
       <div id="interrogationActions" style="display:none;gap:8px;">
         <button id="btnSwitchSuspect" type="button">Şüpheli Değiştir</button>
         <button id="btnSaveStatement" class="ok" type="button">İfadeyi Arşivle</button>
       </div>
     </div>
 
-    <div class="door-layer done" id="doorLayer">
-      <div class="door-leaf left"></div>
-      <div class="door-leaf right"></div>
-      <button id="btnSkipDoor" style="position:absolute;right:16px;top:16px;z-index:57;" type="button">Geç</button>
+    <div class="story-layer done" id="storyLayer">
+      <div class="muted" style="letter-spacing:0.18em;color:var(--amber);">BÖLÜM I · 00:40</div>
+      <div id="storyLine" style="font-size:clamp(1.05rem,2.2vw,1.45rem);max-width:680px;line-height:1.5;">
+        Yağmur atölye camına vururken kasanın kilidi henüz soğumamıştı.
+      </div>
+      <div style="display:flex;gap:10px;">
+        <button id="btnStoryEnter" class="primary" type="button">Sahneye Gir</button>
+      </div>
     </div>
   </main>
 
-  <script>
+  <script type="module">
+    let AudioEngineClass = class { playClick() {} };
+    try {
+      const mod = await import('./audio-engine.js');
+      if (mod?.NoirAudioEngine) AudioEngineClass = mod.NoirAudioEngine;
+    } catch {}
+    const audio = new AudioEngineClass();
+
     const EVIDENCE = {
       safe: {
         num: '1',
@@ -300,6 +327,7 @@
         name: '1 · Kasa (Saç & Lif)',
         desc: 'Kasa menteşesinde saç teli / lif kalıntısı.',
         finding: 'Koyu keratin saç teli tespit edildi; vardiya saatine uyuyor.',
+        line: '"Kasadaki tek tel saç, gece vardiyasının anlatısını bozuyor."',
         pos: [-1.5, -0.15, -3.3]
       },
       solvent: {
@@ -308,6 +336,7 @@
         name: '2 · Çözücü / Şişe',
         desc: 'Yerdeki şişede uçucu çözücü izi.',
         finding: 'Aseton/tiner bazlı çözücü kalıntısı bulundu.',
+        line: '"Şişedeki buhar, olaydan dakikalar önce açıldığını söylüyor."',
         pos: [0.05, -0.78, -2.5]
       },
       note: {
@@ -316,15 +345,16 @@
         name: '3 · Not / Fiş',
         desc: 'Tezgahtaki belgede gizli saat damgası.',
         finding: '00:42 UV mürekkep damgası ve kasa kodu okundu.',
+        line: '"Fişin arkasındaki UV damga, saat 00:42\'yi işaret ediyor."',
         pos: [1.55, -0.15, -3.3]
       }
     };
 
-    const SCENE_IMG = {
-      workshop: './scene-intro-entry.jpeg',
-      autopsy: './scene-autopsy.jpeg',
-      lab: './scene-lab.jpeg',
-      interrogation: './scene-interrogation.jpeg'
+    const SCENE_META = {
+      workshop: { img: './scene-intro-entry.jpeg', line: '"Saat 00:40. Atölyenin kapısı aralık; 1, 2 ve 3 numaralı izleri topla."' },
+      autopsy: { img: './scene-autopsy.jpeg', line: '"Soğuk masa. Cesetteki temas noktaları kasa ve çözücüyle örtüşüyor."' },
+      lab: { img: './scene-lab.jpeg', line: '"Cihazlar hazır. Örneği seç, tara ve gerçeği dosyaya işle."' },
+      interrogation: { img: './scene-interrogation.jpeg', line: '"Tek bir cümle, bütün geceyi ele verebilir."' }
     };
 
     const SUSPECTS = [
@@ -350,8 +380,9 @@
       pitch: 0,
       fov: 0.72,
       drag: null,
-      doorTimer: null,
-      markers: []
+      storyTimer: null,
+      markers: [],
+      gyro: { x: 0, y: 0 }
     };
 
     const $ = (id) => document.getElementById(id);
@@ -359,9 +390,9 @@
     const ctx = canvas.getContext('2d');
 
     const bgImages = {};
-    Object.entries(SCENE_IMG).forEach(([k, src]) => {
+    Object.entries(SCENE_META).forEach(([k, meta]) => {
       const im = new Image();
-      im.src = src;
+      im.src = meta.img;
       bgImages[k] = im;
     });
 
@@ -385,8 +416,10 @@
     function selectEvidence(ev, openDrawer = true) {
       if (!EVIDENCE[ev]) return;
       state.selectedEv = ev;
+      audio.playClick?.();
       updatePill();
       const spec = EVIDENCE[ev];
+      $('subtitle').textContent = spec.line;
       if (openDrawer && (state.scene === 'workshop' || state.scene === 'autopsy')) {
         $('pickupImg').src = spec.img;
         $('pickupTitle').textContent = spec.name;
@@ -407,6 +440,13 @@
       }
     });
     window.addEventListener('keyup', (e) => state.keys.delete(e.code));
+
+    // Mobil jiroskop paralaksı (izin varsa)
+    window.addEventListener('deviceorientation', (e) => {
+      if (e.gamma == null || e.beta == null) return;
+      state.gyro.x = Math.max(-1, Math.min(1, e.gamma / 28));
+      state.gyro.y = Math.max(-1, Math.min(1, (e.beta - 45) / 28));
+    });
 
     canvas.addEventListener('pointerdown', (e) => {
       state.drag = { x: e.clientX, y: e.clientY, moved: false };
@@ -431,7 +471,7 @@
       const r = canvas.getBoundingClientRect();
       const px = (e.clientX - r.left) * (canvas.width / r.width);
       const py = (e.clientY - r.top) * (canvas.height / r.height);
-      const hit = state.markers.find((m) => Math.hypot(px - m.x, py - m.y) <= m.radius + 12);
+      const hit = state.markers.find((m) => Math.hypot(px - m.x, py - m.y) <= m.radius + 14);
       if (hit) {
         selectEvidence(hit.ev, true);
         if (state.scene === 'lab') scanStep(25);
@@ -439,10 +479,11 @@
     });
     $('stage').addEventListener('wheel', (e) => {
       e.preventDefault();
-      state.fov = Math.max(0.52, Math.min(0.96, state.fov + (e.deltaY > 0 ? 0.04 : -0.04)));
+      state.fov = Math.max(0.54, Math.min(0.94, state.fov + (e.deltaY > 0 ? 0.04 : -0.04)));
     }, { passive: false });
 
     function showScene(name) {
+      finishStory();
       state.scene = name;
       state.cam = { x: 0, y: 0.12, z: 0 };
       state.yaw = 0;
@@ -454,6 +495,7 @@
       $('interrogationActions').style.display = name === 'interrogation' ? 'flex' : 'none';
       $('evBar').style.display = (name === 'workshop' || name === 'autopsy' || name === 'lab') ? 'flex' : 'none';
       if (name !== 'workshop' && name !== 'autopsy') $('pickupDrawer').classList.remove('open');
+      if (SCENE_META[name]) $('subtitle').textContent = SCENE_META[name].line;
       if (name === 'lab') syncLabDrawer();
       if (name === 'office') requestAnimationFrame(drawBoard);
       if (name === 'archive') renderArchive();
@@ -464,7 +506,7 @@
     $('btnStore').addEventListener('click', () => {
       state.stored.add(state.selectedEv);
       updatePill();
-      $('hudMsg').textContent = `${EVIDENCE[state.selectedEv].name} Lab Deposuna kaldırıldı.`;
+      $('subtitle').textContent = `${EVIDENCE[state.selectedEv].name} Lab Deposuna kaldırıldı.`;
     });
     $('btnGoLab').addEventListener('click', () => showScene('lab'));
 
@@ -499,6 +541,7 @@
       state.findings.add(ev);
       updatePill();
       $('labFinding').textContent = `KAYDEDİLDİ: ${EVIDENCE[ev].finding}`;
+      $('subtitle').textContent = EVIDENCE[ev].line;
     });
 
     function drawBoard() {
@@ -536,7 +579,7 @@
     function syncInterrogation() {
       if (state.scene !== 'interrogation') return;
       const s = SUSPECTS[state.suspectIdx];
-      $('hudMsg').textContent = `${s.name}: ${s.quote}`;
+      $('subtitle').textContent = `${s.name}: ${s.quote}`;
     }
     $('btnSwitchSuspect').addEventListener('click', () => { state.suspectIdx = (state.suspectIdx + 1) % SUSPECTS.length; syncInterrogation(); });
     $('btnSaveStatement').addEventListener('click', () => {
@@ -550,26 +593,28 @@
       $('archiveGrid').innerHTML = [...stCards, ...evCards].join('') || '<div class="card"><strong>Arşiv boş</strong></div>';
     }
 
-    function finishDoor() {
-      clearTimeout(state.doorTimer);
-      $('doorLayer').classList.remove('open', 'go');
-      $('doorLayer').classList.add('done');
+    function finishStory() {
+      clearTimeout(state.storyTimer);
+      $('storyLayer').classList.remove('open', 'fade');
+      $('storyLayer').classList.add('done');
     }
-    $('btnDoor').addEventListener('click', () => {
-      finishDoor();
-      const dl = $('doorLayer');
-      dl.classList.remove('done', 'go');
-      dl.classList.add('open');
-      requestAnimationFrame(() => setTimeout(() => dl.classList.add('go'), 70));
-      state.doorTimer = setTimeout(finishDoor, 850);
+    $('btnStory').addEventListener('click', () => {
+      finishStory();
+      const sl = $('storyLayer');
+      sl.classList.remove('done', 'fade');
+      sl.classList.add('open');
+      state.storyTimer = setTimeout(() => sl.classList.add('fade'), 2600);
+      state.storyTimer = setTimeout(finishStory, 3200);
     });
-    $('btnSkipDoor').addEventListener('click', finishDoor);
+    $('btnStoryEnter').addEventListener('click', finishStory);
 
     function project3D(x, y, z) {
       const dx = x - state.cam.x, dy = y - state.cam.y, dz = z - state.cam.z;
-      const cosY = Math.cos(state.yaw), sinY = Math.sin(state.yaw);
+      const yaw = state.yaw + state.gyro.x * 0.14;
+      const pitch = state.pitch + state.gyro.y * 0.08;
+      const cosY = Math.cos(yaw), sinY = Math.sin(yaw);
       const rx = dx * cosY - dz * sinY, rz = dx * sinY + dz * cosY;
-      const cosP = Math.cos(state.pitch), sinP = Math.sin(state.pitch);
+      const cosP = Math.cos(pitch), sinP = Math.sin(pitch);
       const ry = dy * cosP - rz * sinP;
       const depth = Math.max(0.45, dy * sinP + rz * cosP);
       const scale = canvas.width * state.fov;
@@ -587,8 +632,8 @@
 
       const img = bgImages[state.scene];
       if (img && img.complete && img.naturalWidth > 0) {
-        const px = -state.cam.x * 52 - state.yaw * 170;
-        const py = -state.cam.y * 40 + state.pitch * 130;
+        const px = -state.cam.x * 52 - (state.yaw + state.gyro.x * 0.14) * 170;
+        const py = -state.cam.y * 40 + (state.pitch + state.gyro.y * 0.08) * 130;
         const zoom = (1.14 - state.cam.z * 0.08) * (0.72 / state.fov);
         const w = canvas.width * zoom, h = canvas.height * zoom;
         ctx.drawImage(img, (canvas.width - w) * 0.5 + px, (canvas.height - h) * 0.5 + py, w, h);
@@ -598,18 +643,18 @@
         ctx.fillStyle = grad; ctx.fillRect(0, 0, canvas.width, canvas.height);
       }
 
-      // 3D perspektif zemin ızgarası
-      ctx.strokeStyle = 'rgba(226,154,59,0.22)';
+      // Sinematik kehribar / UV atmosfer ışığı
+      const vig = ctx.createRadialGradient(canvas.width * 0.5, canvas.height * 0.45, canvas.width * 0.12, canvas.width * 0.5, canvas.height * 0.5, canvas.width * 0.65);
+      vig.addColorStop(0, 'rgba(226,154,59,0.06)');
+      vig.addColorStop(1, 'rgba(3,5,9,0.68)');
+      ctx.fillStyle = vig;
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      ctx.strokeStyle = 'rgba(226,154,59,0.2)';
       ctx.lineWidth = 1;
       for (let z = -6.5; z <= -1.4; z += 1.0) {
         const a = project3D(-4.5, -1.15, z), b = project3D(4.5, -1.15, z);
         ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
-      }
-
-      if (state.scene === 'autopsy') {
-        const t1 = project3D(-2.0, -0.68, -2.9), t2 = project3D(2.0, -0.68, -2.9);
-        ctx.strokeStyle = 'rgba(219,226,234,0.85)'; ctx.lineWidth = 16;
-        ctx.beginPath(); ctx.moveTo(t1.x, t1.y); ctx.lineTo(t2.x, t2.y); ctx.stroke();
       }
 
       if (state.scene === 'lab') {
@@ -653,7 +698,7 @@
     }
 
     updatePill();
-    finishDoor();
+    finishStory();
     renderLoop();
   </script>
 </body>
