@@ -78,7 +78,7 @@
       border-radius: 12px;
       border: 1px solid rgba(255, 255, 255, 0.14);
       box-shadow: 0 24px 60px rgba(0, 0, 0, 0.78);
-      background: #07090d;
+      background: #0d1118;
     }
 
     .plate {
@@ -91,7 +91,7 @@
       z-index: 1;
       pointer-events: none;
       transform-origin: 50% 54%;
-      transition: opacity 0.45s ease;
+      transition: opacity 0.45s ease, transform 1.2s ease;
     }
     .plate.active-plate { opacity: 1; z-index: 2; }
 
@@ -139,7 +139,7 @@
       z-index: 45;
       display: none;
       overflow: hidden;
-      background: transparent;
+      background: #07090d;
       perspective: 1400px;
     }
     .door-overlay.open { display: block; }
@@ -152,6 +152,11 @@
       transform-origin: 50% 54%;
       filter: contrast(1.08) brightness(0.88);
       pointer-events: none;
+      animation: doorZoom 2.2s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    @keyframes doorZoom {
+      from { transform: scale(1); opacity: 1; }
+      to { transform: scale(1.22); opacity: 0.15; }
     }
     .door-leaf-left, .door-leaf-right {
       position: absolute;
@@ -161,6 +166,7 @@
       z-index: 2;
       pointer-events: none;
       box-shadow: inset 0 0 80px rgba(0, 0, 0, 0.85);
+      transition: transform 1.6s cubic-bezier(0.22, 1, 0.36, 1);
     }
     .door-leaf-left {
       left: 0;
@@ -174,6 +180,8 @@
       background: linear-gradient(270deg, rgba(6, 8, 12, 0.92), rgba(18, 14, 11, 0.72) 85%, rgba(226, 154, 59, 0.32));
       border-left: 2px solid rgba(226, 154, 59, 0.55);
     }
+    .door-overlay.swing .door-leaf-left { transform: rotateY(-78deg); }
+    .door-overlay.swing .door-leaf-right { transform: rotateY(78deg); }
     .door-light-gap {
       position: absolute;
       inset: 0;
@@ -280,4 +288,338 @@
       top: 64.5%;
       width: 21%;
       height: 8%;
+      border-radius: 50%;
+      background: radial-gradient(ellipse, rgba(0, 0, 0, 0.65), transparent 72%);
       transform: translate(-50%, -50%);
+      z-index: 13;
+    }
+
+    .uv-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 16;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.25s ease;
+    }
+    .uv-canvas.active { opacity: 1; pointer-events: auto; cursor: crosshair; }
+
+    .hud-drawer {
+      width: min(1280px, 100%);
+      background: var(--panel-noir);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 10px;
+      padding: 14px 16px;
+      display: grid;
+      grid-template-columns: 1.35fr 1fr;
+      gap: 14px;
+    }
+    @media (max-width: 900px) { .hud-drawer { grid-template-columns: 1fr; } }
+
+    .panel-title { font-size: 0.92rem; font-weight: 700; color: var(--amber); margin-bottom: 6px; }
+    .muted { color: var(--muted); font-size: 0.85rem; line-height: 1.5; }
+    .evidence-list { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+    .ev-chip {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 0.8rem;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .ev-chip.verified { border-color: var(--ok); color: #c8f7e1; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <span>ATÖLYE DOSYASI // 00:40</span>
+      <span class="sw-badge" id="swBadge">SW: kontrol</span>
+      <span class="case-pill" id="caseStatus">Kanıt: 0/3 · Doğrulanmış: 0/3</span>
+    </div>
+    <nav>
+      <button id="btnWorkshop" class="active" type="button">Atölye</button>
+      <button id="btnBoard" type="button">Kırmızı İp Panosu</button>
+      <button id="btnInterrogation" type="button">Sorgu Odası</button>
+      <button id="btnUv" type="button">UV Fener</button>
+      <button id="btnAudio" type="button">Ses: Kapalı</button>
+      <button id="btnReplayDoor" class="primary" type="button">Kapı Girişi</button>
+    </nav>
+  </header>
+
+  <main class="stage-wrap" id="stage">
+    <img class="plate active-plate" id="plateWorkshop" src="./scene-intro-entry.jpeg" alt="Atölye Sahnesi" />
+    <img class="plate" id="plateInterrogation" src="./scene-intro.jpeg" alt="Sorgu Odası" />
+
+    <div class="film-grain"></div>
+
+    <div class="door-overlay open" id="doorOverlay">
+      <img src="./scene-intro.jpeg" alt="Kapı Yaklaşımı" />
+      <div class="door-leaf-left"></div>
+      <div class="door-leaf-right"></div>
+      <div class="door-light-gap"></div>
+      <button class="skip-door-btn" id="btnSkipDoor" type="button">Geç</button>
+    </div>
+    <div class="cinema-caption open" id="cinemaCaption">Kapı aralanıyor… Atölyeye tek çekimde giriş</div>
+
+    <div id="hotspots">
+      <button class="hotspot" data-ev="fingerprint" style="left: 26%; top: 63%;" type="button" title="Parmak İzi">1</button>
+      <button class="hotspot" data-ev="hair" style="left: 58%; top: 44%;" type="button" title="Lif / Saç">2</button>
+      <button class="hotspot" data-ev="ledger" style="left: 74%; top: 68%;" type="button" title="Defter Notu">3</button>
+    </div>
+
+    <div class="board-layer hidden-layer" id="boardScene">
+      <svg class="board-strings" id="boardStrings"></svg>
+      <div class="pin-card" data-id="fingerprint" style="left: 10%; top: 20%;"><strong>#1 Parmak İzi</strong><br/>Tezgah kenarında yağlı iz.</div>
+      <div class="pin-card" data-id="hair" style="left: 42%; top: 18%;"><strong>#2 Sentetik Lif</strong><br/>UV altında mor yansıma.</div>
+      <div class="pin-card" data-id="ledger" style="left: 72%; top: 26%;"><strong>#3 Defter Notu</strong><br/>00:40 sevkiyat kaydı.</div>
+    </div>
+
+    <div class="suspect-layer hidden-layer" id="suspectLayer">
+      <div class="chair-shadow"></div>
+      <img class="suspect-bust" id="suspectBust" src="./suspect-bust.png" alt="Şüpheli" />
+    </div>
+
+    <canvas class="uv-canvas" id="uvCanvas" width="1280" height="720"></canvas>
+  </main>
+
+  <section class="hud-drawer" id="hudDrawer">
+    <div>
+      <div class="panel-title" id="sceneTitle">Atölye İncelemesi</div>
+      <div class="muted" id="sceneDesc">
+        Numaralı noktalara tıklayarak kanıt topla; UV fenerle gizli izleri ortaya çıkar ve Kırmızı İp Panosu'nda kartları bağla.
+      </div>
+      <div class="evidence-list" id="evidenceList"></div>
+    </div>
+    <div>
+      <div class="panel-title">Soruşturma İşlemleri</div>
+      <div style="display:flex; flex-wrap:wrap; gap:8px;">
+        <button id="btnVerifyEv" class="ok" type="button">Seçili Kanıtı Doğrula</button>
+        <button id="btnResetBoard" type="button">İpleri Sıfırla</button>
+      </div>
+      <div class="muted" id="actionLog" style="margin-top:8px;">Hazır.</div>
+    </div>
+  </section>
+
+  <script type="module">
+    let AudioEngineClass = class FallbackAudioEngine {
+      constructor() { this.enabled = false; }
+      toggle() { this.enabled = !this.enabled; return this.enabled; }
+      playClick() {}
+    };
+
+    try {
+      const mod = await import('./audio-engine.js');
+      if (mod?.NoirAudioEngine) AudioEngineClass = mod.NoirAudioEngine;
+    } catch (err) {
+      console.warn('audio-engine.js yedeğe düştü:', err);
+    }
+
+    const audio = new AudioEngineClass();
+    const state = {
+      scene: 'workshop',
+      uv: false,
+      collected: new Set(),
+      verified: new Set(),
+      selectedEv: 'fingerprint',
+      links: [
+        ['fingerprint', 'hair'],
+        ['hair', 'ledger']
+      ],
+      selectedPin: null
+    };
+
+    const $ = (id) => document.getElementById(id);
+    const doorOverlay = $('doorOverlay');
+    const cinemaCaption = $('cinemaCaption');
+    const hotspots = $('hotspots');
+    const boardScene = $('boardScene');
+    const suspectLayer = $('suspectLayer');
+    const uvCanvas = $('uvCanvas');
+    const ctx = uvCanvas.getContext('2d');
+
+    const evMeta = {
+      fingerprint: 'Parmak İzi',
+      hair: 'Sentetik Lif',
+      ledger: 'Defter Notu'
+    };
+
+    function updateHud() {
+      $('caseStatus').textContent = `Kanıt: ${state.collected.size}/3 · Doğrulanmış: ${state.verified.size}/3`;
+      $('evidenceList').innerHTML = Object.entries(evMeta).map(([id, label]) => {
+        const col = state.collected.has(id);
+        const ver = state.verified.has(id);
+        return `<div class="ev-chip ${ver ? 'verified' : ''}">${label} · ${ver ? 'Doğrulandı' : col ? 'Toplandı' : 'Bekliyor'}</div>`;
+      }).join('');
+    }
+
+    function playDoorSequence() {
+      doorOverlay.classList.remove('swing');
+      doorOverlay.classList.add('open');
+      cinemaCaption.classList.add('open');
+      setTimeout(() => doorOverlay.classList.add('swing'), 260);
+      setTimeout(() => {
+        doorOverlay.classList.remove('open', 'swing');
+        cinemaCaption.classList.remove('open');
+      }, 2100);
+    }
+
+    function setScene(next) {
+      state.scene = next;
+      $('btnWorkshop').classList.toggle('active', next === 'workshop');
+      $('btnBoard').classList.toggle('active', next === 'board');
+      $('btnInterrogation').classList.toggle('active', next === 'interrogation');
+
+      $('plateWorkshop').classList.toggle('active-plate', next === 'workshop');
+      $('plateInterrogation').classList.toggle('active-plate', next === 'interrogation');
+
+      hotspots.classList.toggle('hidden-layer', next !== 'workshop');
+      boardScene.classList.toggle('hidden-layer', next !== 'board');
+      suspectLayer.classList.toggle('hidden-layer', next !== 'interrogation');
+
+      if (next === 'workshop') {
+        $('sceneTitle').textContent = 'Atölye İncelemesi';
+        $('sceneDesc').textContent = '1, 2 ve 3 numaralı kanıt noktalarını topla; UV Fener ile tezgah üzerindeki izleri tara.';
+      } else if (next === 'board') {
+        $('sceneTitle').textContent = 'Kırmızı İp Panosu';
+        $('sceneDesc').textContent = 'Kartları sürükle veya iki karta tıklayarak kırmızı iplerle bağla.';
+        drawStrings();
+      } else {
+        $('sceneTitle').textContent = 'Sorgu Odası';
+        $('sceneDesc').textContent = 'Şüphelinin 00:40 sevkiyatı sırasındaki çelişkilerini doğrulanmış kanıtlarla karşılaştır.';
+      }
+    }
+
+    function drawStrings() {
+      const svg = $('boardStrings');
+      const rect = boardScene.getBoundingClientRect();
+      svg.setAttribute('viewBox', `0 0 ${rect.width || 1280} ${rect.height || 720}`);
+      svg.innerHTML = state.links.map(([a, b]) => {
+        const elA = boardScene.querySelector(`.pin-card[data-id="${a}"]`);
+        const elB = boardScene.querySelector(`.pin-card[data-id="${b}"]`);
+        if (!elA || !elB) return '';
+        const x1 = elA.offsetLeft + elA.offsetWidth / 2;
+        const y1 = elA.offsetTop + 14;
+        const x2 = elB.offsetLeft + elB.offsetWidth / 2;
+        const y2 = elB.offsetTop + 14;
+        return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#c93838" stroke-width="3" />`;
+      }).join('');
+    }
+
+    function drawUvHints() {
+      ctx.clearRect(0, 0, uvCanvas.width, uvCanvas.height);
+      ctx.save();
+      ctx.strokeStyle = 'rgba(139, 92, 246, 0.72)';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.arc(332, 454, 48, 0, Math.PI * 1.4);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(742, 316);
+      ctx.lineTo(860, 360);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    hotspots.querySelectorAll('.hotspot').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const ev = btn.dataset.ev;
+        state.collected.add(ev);
+        state.selectedEv = ev;
+        btn.classList.add('collected');
+        audio.playClick?.();
+        $('actionLog').textContent = `${evMeta[ev]} toplandı.`;
+        updateHud();
+      });
+    });
+
+    boardScene.querySelectorAll('.pin-card').forEach((card) => {
+      let dragging = false;
+      let ox = 0, oy = 0;
+
+      card.addEventListener('pointerdown', (e) => {
+        dragging = true;
+        card.classList.add('dragging');
+        ox = e.clientX - card.offsetLeft;
+        oy = e.clientY - card.offsetTop;
+        card.setPointerCapture(e.pointerId);
+
+        const id = card.dataset.id;
+        if (!state.selectedPin) {
+          state.selectedPin = id;
+          card.classList.add('selected');
+        } else if (state.selectedPin !== id) {
+          state.links.push([state.selectedPin, id]);
+          boardScene.querySelectorAll('.pin-card').forEach((c) => c.classList.remove('selected'));
+          state.selectedPin = null;
+          drawStrings();
+        }
+      });
+
+      card.addEventListener('pointermove', (e) => {
+        if (!dragging) return;
+        card.style.left = `${Math.max(0, e.clientX - ox)}px`;
+        card.style.top = `${Math.max(0, e.clientY - oy)}px`;
+        drawStrings();
+      });
+
+      card.addEventListener('pointerup', () => {
+        dragging = false;
+        card.classList.remove('dragging');
+      });
+    });
+
+    $('btnWorkshop').addEventListener('click', () => setScene('workshop'));
+    $('btnBoard').addEventListener('click', () => setScene('board'));
+    $('btnInterrogation').addEventListener('click', () => setScene('interrogation'));
+    $('btnReplayDoor').addEventListener('click', playDoorSequence);
+    $('btnSkipDoor').addEventListener('click', () => {
+      doorOverlay.classList.remove('open', 'swing');
+      cinemaCaption.classList.remove('open');
+    });
+
+    $('btnUv').addEventListener('click', () => {
+      state.uv = !state.uv;
+      $('btnUv').classList.toggle('active', state.uv);
+      uvCanvas.classList.toggle('active', state.uv);
+      if (state.uv) drawUvHints();
+      $('actionLog').textContent = state.uv ? 'UV Fener aktif.' : 'UV Fener kapatıldı.';
+    });
+
+    $('btnAudio').addEventListener('click', () => {
+      const on = audio.toggle?.() ?? false;
+      $('btnAudio').textContent = on ? 'Ses: Açık' : 'Ses: Kapalı';
+      $('btnAudio').classList.toggle('active', on);
+    });
+
+    $('btnVerifyEv').addEventListener('click', () => {
+      const ev = state.selectedEv;
+      state.collected.add(ev);
+      state.verified.add(ev);
+      const hs = hotspots.querySelector(`.hotspot[data-ev="${ev}"]`);
+      hs?.classList.add('collected', 'verified');
+      $('actionLog').textContent = `${evMeta[ev]} doğrulandı.`;
+      updateHud();
+    });
+
+    $('btnResetBoard').addEventListener('click', () => {
+      state.links = [];
+      drawStrings();
+      $('actionLog').textContent = 'İpler sıfırlandı.';
+    });
+
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.getRegistrations().then((regs) => {
+        $('swBadge').textContent = regs.length ? 'SW: aktif' : 'SW: yok';
+      }).catch(() => { $('swBadge').textContent = 'SW: yok'; });
+    }
+
+    updateHud();
+    playDoorSequence();
+  </script>
+</body>
+</html>
