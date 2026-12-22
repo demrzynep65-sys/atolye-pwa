@@ -115,7 +115,7 @@
       justify-content: space-between; align-items: center; gap: 10px;
     }
 
-    /* Kapı girişi: asla takılı kalmaz */
+    /* Kapı girişi: yalnızca butona basılınca kısa oynar, sonra tamamen kalkar */
     .door-layer {
       position: absolute; inset: 0; z-index: 40; display: none; pointer-events: none;
       perspective: 1500px; overflow: hidden;
@@ -123,7 +123,7 @@
     .door-layer.open { display: block; pointer-events: auto; }
     .door-leaf {
       position: absolute; top: 0; bottom: 0; width: 50%; overflow: hidden;
-      transition: transform 0.9s cubic-bezier(0.22,1,0.36,1), opacity 0.8s ease;
+      transition: transform 0.85s cubic-bezier(0.22,1,0.36,1), opacity 0.75s ease;
       box-shadow: inset 0 0 60px rgba(0,0,0,0.85);
     }
     .door-leaf img { position: absolute; top: 0; bottom: 0; width: 200%; height: 100%; object-fit: cover; }
@@ -228,17 +228,17 @@
   </header>
 
   <main class="stage" id="stage">
-    <!-- ATÖLYE -->
+    <!-- ATÖLYE (1: Kasa, 2: Çözücü/Şişe, 3: Not/Fiş) -->
     <section class="scene active" id="sceneWorkshop">
       <div class="room-world" data-room="workshop">
         <img class="bg-img" src="./scene-intro-entry.jpeg" alt="Atölye" />
-        <button class="hotspot" data-ev="solvent" style="left:56%;top:77%;" type="button" title="1 · Şişe / Çözücü">1</button>
-        <button class="hotspot" data-ev="safe" style="left:55%;top:47%;" type="button" title="2 · Kasa / Saç">2</button>
-        <button class="hotspot" data-ev="note" style="left:75%;top:52%;" type="button" title="3 · Fiş / Not">3</button>
+        <button class="hotspot" data-ev="safe" style="left:55%;top:47%;" type="button" title="1 · Kasa (Saç & Lif)">1</button>
+        <button class="hotspot" data-ev="solvent" style="left:56%;top:77%;" type="button" title="2 · Çözücü / Şişe">2</button>
+        <button class="hotspot" data-ev="note" style="left:75%;top:52%;" type="button" title="3 · Not / Fiş">3</button>
       </div>
 
       <div class="pickup-modal" id="pickupModal">
-        <img id="pickupImg" src="./evidence-solvent.jpeg" alt="Delil" />
+        <img id="pickupImg" src="./evidence-safe.jpeg" alt="Delil" />
         <strong id="pickupTitle">Delil</strong>
         <div class="muted" id="pickupDesc"></div>
         <div style="display:flex;gap:8px;margin-top:4px;">
@@ -248,7 +248,7 @@
       </div>
 
       <div class="bar">
-        <span id="workshopMsg">WASD/Fare ile gez · 1 Şişe · 2 Kasa (Saç) · 3 Fiş — Dokun, depola ve Lab'a geç.</span>
+        <span id="workshopMsg">WASD/Fare ile gez · 1 Kasa · 2 Çözücü · 3 Not/Fiş</span>
         <div style="display:flex;gap:8px;">
           <button id="btnResetMove" type="button">Konumu Sıfırla</button>
           <button id="btnGoLab" class="primary" type="button">Adli Lab'a Git</button>
@@ -256,7 +256,7 @@
       </div>
     </section>
 
-    <!-- OTOPSİ -->
+    <!-- OTOPSİ (1: Şakak/Kasa, 2: El/Çözücü, 3: Yaka/Not) -->
     <section class="scene" id="sceneAutopsy">
       <div class="room-world" data-room="autopsy">
         <img class="bg-img" src="./scene-autopsy.jpeg" alt="Otopsi" />
@@ -290,7 +290,7 @@
       </div>
     </section>
 
-    <!-- ADLİ LAB -->
+    <!-- ADLİ LAB (1: Kasa, 2: Çözücü, 3: Not/Fiş) -->
     <section class="scene" id="sceneLab">
       <div class="room-world" data-room="lab">
         <img class="bg-img" src="./scene-lab.jpeg" alt="Adli Lab" />
@@ -300,12 +300,12 @@
           </div>
           <div class="lab-side">
             <div style="display:flex;gap:6px;flex-wrap:wrap;" id="labTabs">
-              <button data-ev="solvent" class="active" type="button">1 · Şişe</button>
-              <button data-ev="safe" type="button">2 · Kasa (Saç)</button>
-              <button data-ev="note" type="button">3 · Fiş</button>
+              <button data-ev="safe" class="active" type="button">1 · Kasa</button>
+              <button data-ev="solvent" type="button">2 · Çözücü</button>
+              <button data-ev="note" type="button">3 · Not / Fiş</button>
             </div>
-            <img class="lab-thumb" id="labThumb" src="./evidence-solvent.jpeg" alt="Örnek" />
-            <strong id="labTitle">Şişe / Çözücü Analizi</strong>
+            <img class="lab-thumb" id="labThumb" src="./evidence-safe.jpeg" alt="Örnek" />
+            <strong id="labTitle">1 · Kasa (Saç &amp; Lif)</strong>
             <div class="muted" id="labDesc"></div>
             <div style="display:flex;gap:6px;flex-wrap:wrap;">
               <button id="btnToolScan" type="button">Cihaz: Spektrometre</button>
@@ -322,7 +322,7 @@
         </div>
       </div>
       <div class="bar">
-        <span>Sıra: <strong>1. Şişe</strong> → <strong>2. Kasa (Saç)</strong> → <strong>3. Fiş</strong> · WASD/Fare ile labda gez.</span>
+        <span>Sıra: <strong>1. Kasa (Saç)</strong> → <strong>2. Çözücü</strong> → <strong>3. Not/Fiş</strong> · WASD/Fare ile labda gez.</span>
         <button id="btnLabToOffice" type="button">Ofise Geç</button>
       </div>
     </section>
@@ -334,9 +334,9 @@
       </div>
       <div class="board-panel" id="boardPanel">
         <svg id="boardSvg"></svg>
-        <div class="pin" data-id="solvent" style="left:5%;top:12%;"><img src="./evidence-solvent.jpeg" alt="Şişe" /><strong>#1 Şişe (Çözücü)</strong></div>
-        <div class="pin" data-id="safe" style="left:5%;top:54%;"><img src="./evidence-safe.jpeg" alt="Kasa" /><strong>#2 Kasa (Saç)</strong></div>
-        <div class="pin" data-id="note" style="left:36%;top:54%;"><img src="./evidence-note.jpeg" alt="Fiş" /><strong>#3 Fiş</strong></div>
+        <div class="pin" data-id="safe" style="left:5%;top:12%;"><img src="./evidence-safe.jpeg" alt="Kasa" /><strong>#1 Kasa (Saç)</strong></div>
+        <div class="pin" data-id="solvent" style="left:5%;top:54%;"><img src="./evidence-solvent.jpeg" alt="Çözücü" /><strong>#2 Çözücü</strong></div>
+        <div class="pin" data-id="note" style="left:36%;top:54%;"><img src="./evidence-note.jpeg" alt="Not" /><strong>#3 Not / Fiş</strong></div>
         <div class="pin suspect" data-id="suspect_k" style="left:70%;top:8%;"><strong>Kenan D.</strong><div class="muted">Vardiya amiri</div></div>
         <div class="pin suspect" data-id="suspect_m" style="left:70%;top:42%;"><strong>Mert K.</strong><div class="muted">Gece kuryesi</div></div>
         <div class="pin suspect" data-id="suspect_s" style="left:70%;top:74%;"><strong>Selin T.</strong><div class="muted">Muhasebe / Arşiv</div></div>
@@ -372,7 +372,7 @@
       <div class="archive-grid" id="archiveGrid"></div>
     </section>
 
-    <!-- KAPI GİRİŞİ (Varsayılan kapalı; butona basınca açılıp biter) -->
+    <!-- KAPI GİRİŞİ (Başlangıçta kapalı, menüyü asla engellemez) -->
     <div class="door-layer done" id="doorLayer">
       <div class="door-leaf left"><img src="./scene-intro.jpeg" alt="Sol Kapı" /></div>
       <div class="door-leaf right"><img src="./scene-intro.jpeg" alt="Sağ Kapı" /></div>
@@ -389,26 +389,26 @@
     } catch {}
     const audio = new AudioEngineClass();
 
-    const LAB_ORDER = ['solvent', 'safe', 'note'];
+    const LAB_ORDER = ['safe', 'solvent', 'note'];
     const EVIDENCE = {
-      solvent: {
-        img: './evidence-solvent.jpeg',
-        name: '1 · Şişe (Çözücü)',
-        desc: 'Yerdeki şişe; uçucu çözücü ve eldiven kalıntısı.',
-        finding: 'Bulgu: Aseton/tiner bazlı çözücü kalıntısı tespit edildi (00:40 öncesi).',
-        deviceHint: 'Spektrometre veya UV ile şişe kalıntısını tara.'
-      },
       safe: {
         img: './evidence-safe.jpeg',
-        name: '2 · Kasa (Saç & Lif)',
+        name: '1 · Kasa (Saç & Lif)',
         desc: 'Kasa menteşesinde sıkışmış saç teli örneği.',
         finding: 'Bulgu: Kasa kilidinde koyu keratin saç teli bulundu; mikroskopta kök yapısı netleşti.',
         deviceHint: 'Mikroskop ile saç telini büyütüp tara.'
       },
+      solvent: {
+        img: './evidence-solvent.jpeg',
+        name: '2 · Çözücü / Şişe',
+        desc: 'Yerdeki şişe; uçucu çözücü ve eldiven kalıntısı.',
+        finding: 'Bulgu: Aseton/tiner bazlı çözücü kalıntısı tespit edildi (00:40 öncesi).',
+        deviceHint: 'Spektrometre veya UV ile şişe kalıntısını tara.'
+      },
       note: {
         img: './evidence-note.jpeg',
-        name: '3 · Fiş / Not',
-        desc: 'Tezgahtaki fiş; gizli saat damgası ihtimali.',
+        name: '3 · Not / Fiş',
+        desc: 'Tezgahtaki not/fiş; gizli saat damgası ihtimali.',
         finding: 'Bulgu: Fişte 00:42 UV mürekkep damgası ve kasa kodu okundu.',
         deviceHint: 'UV Lamba ile fişteki gizli damgayı ortaya çıkar.'
       }
@@ -416,30 +416,30 @@
 
     const BODY_MAP = {
       head: { title: '1 · Şakak (Kasa Bağlantısı)', text: 'Küt darbe izi; 00:35–00:50 aralığı.', ev: 'safe' },
-      hand: { title: '2 · El (Şişe Bağlantısı)', text: 'Avuçta uçucu çözücü kalıntısı.', ev: 'solvent' },
-      neck: { title: '3 · Yaka (Fiş Bağlantısı)', text: 'Kağıt/mürekkep lifi izi.', ev: 'note' }
+      hand: { title: '2 · El (Çözücü Bağlantısı)', text: 'Avuçta uçucu çözücü kalıntısı.', ev: 'solvent' },
+      neck: { title: '3 · Yaka (Not/Fiş Bağlantısı)', text: 'Kağıt/mürekkep lifi izi.', ev: 'note' }
     };
 
     const SUSPECTS = [
       { id: 'k', name: 'Kenan D. (Vardiya Amiri)', quote: '"00:40\'ta kasanın yanına bile yaklaşmadım."' },
-      { id: 'm', name: 'Mert K. (Gece Kuryesi)', quote: '"Şişedeki çözücü ve fiş eski sevkiyattan kalma."' },
+      { id: 'm', name: 'Mert K. (Gece Kuryesi)', quote: '"Çözücü ve not eski sevkiyattan kalma."' },
       { id: 's', name: 'Selin T. (Muhasebe / Arşiv)', quote: '"00:40 fişini ben onaylamadım; kasanın saç teli kayıtlardaki vardiya saatine uymuyor."' }
     ];
 
     const state = {
       activeScene: 'sceneWorkshop',
-      ev: 'solvent',
+      ev: 'safe',
       tool: 'spectrometer',
-      pickupEv: 'solvent',
+      pickupEv: 'safe',
       body: 'head',
       uvOn: false,
       stored: new Set(),
       savedFindings: new Set(),
-      scan: { solvent: 0, safe: 0, note: 0 },
+      scan: { safe: 0, solvent: 0, note: 0 },
       walk: 1,
       suspectIdx: 0,
       statements: [],
-      links: [['solvent', 'suspect_m'], ['safe', 'suspect_s'], ['note', 'suspect_k']],
+      links: [['safe', 'suspect_s'], ['solvent', 'suspect_m'], ['note', 'suspect_k']],
       selPin: null,
       doorTimers: [],
       keys: new Set(),
@@ -469,10 +469,10 @@
           $('doorCaption').textContent = 'Atölye tamamen açıldı';
         }, 120));
       });
-      state.doorTimers.push(setTimeout(finishDoor, 1100));
+      state.doorTimers.push(setTimeout(finishDoor, 1050));
     }
 
-    $('doorLayer').addEventListener('transitionend', finishDoor, { once: false });
+    $('doorLayer').addEventListener('transitionend', finishDoor);
     $('doorLayer').addEventListener('click', finishDoor);
     $('btnDoor').addEventListener('click', () => { showScene('sceneWorkshop'); openDoor(); });
     $('btnSkipDoor').addEventListener('click', finishDoor);
@@ -564,7 +564,7 @@
       $('workshopMsg').textContent = `${EVIDENCE[state.pickupEv].name} Lab Deposuna kaldırıldı.`;
     });
     $('btnClosePickup').addEventListener('click', () => $('pickupModal').classList.remove('open'));
-    $('btnGoLab').addEventListener('click', () => { state.ev = 'solvent'; showScene('sceneLab'); });
+    $('btnGoLab').addEventListener('click', () => { state.ev = 'safe'; showScene('sceneLab'); });
 
     document.querySelectorAll('.spot').forEach((b) => b.addEventListener('click', () => {
       state.body = b.dataset.body;
@@ -606,7 +606,13 @@
       ctx.fillStyle = 'rgba(5,8,15,0.58)';
       ctx.fillRect(0, 0, c.width, c.height);
 
-      if (state.ev === 'solvent') {
+      if (state.ev === 'safe') {
+        ctx.strokeStyle = '#e29a3b'; ctx.lineWidth = 3.5;
+        ctx.beginPath();
+        ctx.moveTo(c.width * 0.12, c.height * 0.56);
+        ctx.bezierCurveTo(c.width * 0.36, c.height * 0.22, c.width * 0.64, c.height * 0.84, c.width * 0.88, c.height * 0.44);
+        ctx.stroke();
+      } else if (state.ev === 'solvent') {
         ctx.strokeStyle = '#38bdf8'; ctx.lineWidth = 2.5;
         for (let i = 0; i < 5; i++) {
           ctx.beginPath();
@@ -616,12 +622,6 @@
           }
           ctx.stroke();
         }
-      } else if (state.ev === 'safe') {
-        ctx.strokeStyle = '#e29a3b'; ctx.lineWidth = 3.5;
-        ctx.beginPath();
-        ctx.moveTo(c.width * 0.12, c.height * 0.56);
-        ctx.bezierCurveTo(c.width * 0.36, c.height * 0.22, c.width * 0.64, c.height * 0.84, c.width * 0.88, c.height * 0.44);
-        ctx.stroke();
       } else {
         ctx.fillStyle = 'rgba(232,222,200,0.92)';
         ctx.fillRect(c.width * 0.24, c.height * 0.18, c.width * 0.52, c.height * 0.64);
