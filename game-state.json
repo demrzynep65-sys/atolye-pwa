@@ -1,7 +1,7 @@
 {
   "meta": {
     "project": "0040-atolye-dosyasi",
-    "version": "1.0.0",
+    "version": "1.1.0",
     "aspectRatio": "16:9",
     "defaultLocale": "tr",
     "fallbackImage": "assets/scenes/scene-workshop.webp"
@@ -30,6 +30,7 @@
       "file": "assets/scenes/scene-lab.webp",
       "audioCue": "amb-lab-hum",
       "hotspots": [
+        { "id": "hs-back-workshop", "x": 0.06, "y": 0.48, "w": 0.10, "h": 0.22, "kind": "exit", "target": "scene-workshop" },
         { "id": "hs-office", "x": 0.84, "y": 0.50, "w": 0.12, "h": 0.25, "kind": "exit", "target": "scene-office" }
       ]
     },
@@ -37,6 +38,7 @@
       "file": "assets/scenes/scene-office.webp",
       "audioCue": "amb-typewriter",
       "hotspots": [
+        { "id": "hs-back-lab", "x": 0.06, "y": 0.48, "w": 0.10, "h": 0.22, "kind": "exit", "target": "scene-lab" },
         { "id": "hs-interrogation", "x": 0.85, "y": 0.50, "w": 0.12, "h": 0.25, "kind": "exit", "target": "scene-interrogation" }
       ]
     },
