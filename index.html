@@ -3,703 +3,353 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>Atölye Dosyası // 00:40</title>
-  <link rel="icon" href="./icon-192.png" />
-  <link rel="manifest" href="./manifest.webmanifest" />
+  <title>00:40 Atölye Dosyası</title>
   <style>
     :root {
-      --bg: #05070b;
-      --panel: #0d121a;
-      --amber: #e29a3b;
-      --slate: #1a2433;
-      --ink: #eef2f7;
-      --muted: #9aa7ba;
-      --ok: #38b27b;
-      --crimson: #c93838;
-      --uv: #a78bfa;
+      --bg: #0b0d10;
+      --panel: #14181f;
+      --line: #29303d;
+      --text: #e7e9ee;
+      --muted: #98a2b3;
+      --amber: #d99b38;
+      --danger: #c94a4a;
+      --ok: #3f9d72;
     }
     * { box-sizing: border-box; }
     body {
       margin: 0;
-      min-height: 100dvh;
-      background: radial-gradient(circle at 22% 8%, rgba(226,154,59,0.16), transparent 45%), var(--bg);
-      color: var(--ink);
-      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, sans-serif;
       display: flex;
       flex-direction: column;
-      align-items: center;
-      padding: max(10px, env(safe-area-inset-top)) 12px max(12px, env(safe-area-inset-bottom));
-      gap: 10px;
+      min-height: 100vh;
     }
     header {
-      position: relative;
-      z-index: 80;
-      width: min(1280px, 100%);
       display: flex;
       flex-wrap: wrap;
+      gap: 10px;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
-      background: rgba(13,18,26,0.96);
-      border: 1px solid rgba(226,154,59,0.32);
-      border-radius: 10px;
-      padding: 9px 13px;
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--line);
+      background: var(--panel);
     }
-    .brand { display: flex; align-items: center; gap: 10px; font-weight: 700; color: var(--amber); flex-wrap: wrap; font-size: 0.92rem; }
-    .pill {
-      font-size: 0.74rem;
-      padding: 3px 10px;
-      border-radius: 999px;
-      background: rgba(56,178,123,0.16);
-      border: 1px solid rgba(56,178,123,0.45);
-      color: #d7f7e8;
-    }
-    nav { display: flex; flex-wrap: wrap; gap: 6px; }
+    .stats { display: flex; gap: 14px; font-size: 13px; color: var(--muted); }
+    .stats strong { color: var(--amber); }
     button {
-      background: var(--slate);
-      color: var(--ink);
-      border: 1px solid rgba(255,255,255,0.14);
-      border-radius: 7px;
-      padding: 7px 10px;
-      font-size: 0.82rem;
+      background: #1e2430;
+      color: var(--text);
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      padding: 7px 11px;
       cursor: pointer;
+      font-size: 13px;
     }
     button:hover { border-color: var(--amber); }
-    button.active { background: rgba(226,154,59,0.28); border-color: var(--amber); color: #ffe3b8; }
-    button.primary { background: rgba(226,154,59,0.36); border-color: var(--amber); font-weight: 600; }
-    button.ok { background: rgba(56,178,123,0.26); border-color: var(--ok); color: #c7f8e2; }
-
-    .stage {
-      width: min(1280px, 100%);
-      aspect-ratio: 16 / 9;
-      min-height: 320px;
-      position: relative;
-      overflow: hidden;
-      border-radius: 12px;
-      border: 1px solid rgba(255,255,255,0.14);
-      box-shadow: 0 24px 60px rgba(0,0,0,0.88);
-      background: #060910;
-    }
-    /* Sinematik letterbox şeritleri */
-    .stage::before, .stage::after {
-      content: "";
-      position: absolute;
-      left: 0; right: 0;
-      height: 6.5%;
-      background: linear-gradient(180deg, #020305, rgba(2,3,5,0.72));
-      z-index: 32;
-      pointer-events: none;
-    }
-    .stage::before { top: 0; }
-    .stage::after { bottom: 0; transform: rotate(180deg); }
-
-    #worldCanvas {
-      width: 100%;
-      height: 100%;
-      display: block;
-      cursor: grab;
-      touch-action: none;
-    }
-    #worldCanvas.dragging { cursor: grabbing; }
-
-    .hud-ev {
-      position: absolute;
-      left: 14px;
-      top: 9.5%;
-      z-index: 35;
-      display: flex;
-      gap: 6px;
-      align-items: center;
-      flex-wrap: wrap;
-      background: rgba(7,11,17,0.9);
-      border: 1px solid rgba(226,154,59,0.4);
-      border-radius: 9px;
-      padding: 6px 10px;
-    }
-    .ev-btn.selected { outline: 2px solid #fff; background: rgba(226,154,59,0.48); }
-    .ev-btn.stored { border-color: var(--ok); color: #c7f8e2; }
-
-    .side-drawer {
-      position: absolute;
-      right: 14px;
-      top: 9.5%;
-      width: min(325px, calc(100% - 28px));
-      z-index: 38;
-      display: none;
-      flex-direction: column;
-      gap: 8px;
-      background: rgba(9,13,20,0.95);
-      border: 1px solid rgba(226,154,59,0.55);
-      border-radius: 10px;
-      padding: 12px;
-      box-shadow: 0 14px 36px rgba(0,0,0,0.72);
-    }
-    .side-drawer.open { display: flex; }
-    .side-drawer img { width: 100%; height: 94px; object-fit: cover; border-radius: 6px; }
-
-    .overlay {
-      position: absolute;
-      inset: 0;
-      z-index: 36;
-      display: none;
-      padding: 12% 16px 76px;
-      background: rgba(6,9,14,0.93);
-      overflow: auto;
-    }
-    .overlay.open { display: block; }
-
-    .board {
-      position: relative;
-      width: 100%;
-      height: 100%;
-      min-height: 360px;
-      border: 2px solid rgba(226,154,59,0.55);
-      border-radius: 10px;
-      background: rgba(24,16,11,0.96);
-    }
-    .board svg { position: absolute; inset: 0; width: 100%; height: 100%; }
-    .pin {
-      position: absolute;
-      width: 192px;
-      background: #ede3cc;
-      color: #16181d;
-      padding: 8px 10px;
-      border-radius: 6px;
-      font-size: 0.78rem;
-      border-top: 5px solid var(--crimson);
-      cursor: grab;
-      user-select: none;
-      z-index: 2;
-    }
-    .pin.suspect { background: #121924; color: var(--ink); border-top-color: var(--amber); }
-    .pin img { width: 100%; height: 60px; object-fit: cover; border-radius: 4px; margin-bottom: 4px; }
-    .pin.sel { outline: 2px solid var(--amber); }
-
-    .archive-grid {
+    button.active { border-color: var(--amber); color: var(--amber); }
+    main {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-      gap: 12px;
-    }
-    .card {
-      background: rgba(17,23,33,0.96);
-      border: 1px solid rgba(226,154,59,0.36);
-      border-radius: 10px;
+      grid-template-columns: 1.6fr 1fr;
+      gap: 14px;
       padding: 14px;
-      font-size: 0.85rem;
+      max-width: 1280px;
+      width: 100%;
+      margin: 0 auto;
     }
-
-    .bottom-bar {
+    @media (max-width: 900px) { main { grid-template-columns: 1fr; } }
+    .stage-wrap {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: radial-gradient(circle at 50% 35%, #1d222c, #080a0d 75%);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      overflow: hidden;
+    }
+    .stage-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .hotspot {
       position: absolute;
-      left: 14px;
-      right: 14px;
-      bottom: 8.5%;
-      z-index: 42;
-      background: rgba(7,11,17,0.94);
-      border: 1px solid rgba(226,154,59,0.38);
-      border-radius: 10px;
-      padding: 9px 14px;
+      border: 1.5px dashed rgba(217, 155, 56, 0.85);
+      background: rgba(217, 155, 56, 0.12);
+      color: var(--text);
+      font-size: 11px;
       display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-    }
-    .subtitle { color: #f6e7cb; font-size: 0.86rem; font-style: italic; }
-    .muted { color: var(--muted); font-size: 0.82rem; }
-
-    /* Öyküleme açılış perdesi (kilitlenmez, tek tıkla veya otomatik kapanır) */
-    .story-layer {
-      position: absolute;
-      inset: 0;
-      z-index: 55;
-      display: none;
-      flex-direction: column;
       align-items: center;
       justify-content: center;
-      gap: 14px;
-      padding: 24px;
-      text-align: center;
-      background: radial-gradient(circle at center, rgba(226,154,59,0.16), rgba(4,6,10,0.96) 72%);
-      transition: opacity 0.55s ease;
+      cursor: pointer;
+      border-radius: 4px;
     }
-    .story-layer.open { display: flex; }
-    .story-layer.fade { opacity: 0; pointer-events: none; }
-    .story-layer.done { display: none !important; pointer-events: none !important; }
+    .hotspot:hover { background: rgba(217, 155, 56, 0.28); }
+    .log-box {
+      margin-top: 10px;
+      padding: 12px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--panel);
+      min-height: 76px;
+      font-size: 14px;
+      line-height: 1.45;
+    }
+    .side { display: flex; flex-direction: column; gap: 12px; }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 12px;
+    }
+    .card h3 { margin: 0 0 10px; font-size: 14px; color: var(--amber); }
+    .item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 0;
+      border-top: 1px solid #1f2530;
+      font-size: 13px;
+    }
+    .item:first-of-type { border-top: 0; }
+    .badge {
+      font-size: 11px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      color: var(--muted);
+    }
+    .badge.ok { border-color: var(--ok); color: var(--ok); }
+    .badge.warn { border-color: var(--danger); color: var(--danger); }
   </style>
 </head>
 <body>
   <header>
-    <div class="brand">
-      <span>ATÖLYE DOSYASI // 00:40</span>
-      <span class="pill" id="statusPill">Seçili: 1 · Depo: 0/3 · Kayıt: 0/3</span>
+    <div>
+      <strong>00:40 ATÖLYE DOSYASI</strong>
+      <span id="sceneLabel" style="margin-left:10px;color:var(--muted);font-size:13px;"></span>
     </div>
-    <nav>
-      <button data-scene="workshop" class="active" type="button">Atölye</button>
-      <button data-scene="autopsy" type="button">Otopsi</button>
-      <button data-scene="lab" type="button">Adli Lab</button>
-      <button data-scene="office" type="button">Ofis / Pano</button>
-      <button data-scene="interrogation" type="button">Sorgu Odası</button>
-      <button data-scene="archive" type="button">İfadeler</button>
-      <button id="btnStory" class="primary" type="button">Öyküyü Aç</button>
-    </nav>
+    <div class="stats">
+      <span>Baskı: <strong id="pressureVal">0</strong></span>
+      <span>Pano: <strong id="boardCount">0</strong></span>
+      <button id="langBtn" type="button">TR / EN</button>
+      <button id="resetBtn" type="button">Sıfırla</button>
+    </div>
   </header>
 
-  <main class="stage" id="stage">
-    <canvas id="worldCanvas"></canvas>
-
-    <div class="hud-ev" id="evBar">
-      <span class="muted">Delil:</span>
-      <button class="ev-btn selected" data-ev="safe" type="button">1 · Kasa</button>
-      <button class="ev-btn" data-ev="solvent" type="button">2 · Çözücü</button>
-      <button class="ev-btn" data-ev="note" type="button">3 · Not/Fiş</button>
-    </div>
-
-    <div class="side-drawer" id="pickupDrawer">
-      <img id="pickupImg" src="./evidence-safe.jpeg" alt="Delil" />
-      <strong id="pickupTitle"></strong>
-      <div class="muted" id="pickupDesc"></div>
-      <div style="display:flex;gap:8px;">
-        <button id="btnStore" class="ok" type="button">Depoya Kaldır</button>
-        <button id="btnGoLab" class="primary" type="button">Lab'a Git</button>
+  <main>
+    <section>
+      <div class="stage-wrap" id="stageWrap">
+        <img id="stageImg" alt="Sahne" />
       </div>
-    </div>
-
-    <div class="side-drawer" id="labDrawer" style="border-color:rgba(167,139,250,0.68);">
-      <strong id="labTitle"></strong>
-      <img id="labImg" src="./evidence-safe.jpeg" alt="Örnek" />
-      <div style="display:flex;gap:6px;flex-wrap:wrap;">
-        <button id="btnToolMicro" class="active" type="button">Mikroskop</button>
-        <button id="btnToolSpec" type="button">Spektrometre</button>
-        <button id="btnToolUv" type="button">UV Lamba</button>
-      </div>
-      <button id="btnScan" class="primary" type="button">Cihazla Tara (+25%)</button>
-      <div class="muted" id="labFinding"></div>
-      <button id="btnSaveLab" class="ok" type="button">Bulguyu Kaydet</button>
-    </div>
-
-    <section class="overlay" id="panelOffice">
-      <div class="board" id="boardWrap">
-        <svg id="boardSvg"></svg>
-        <div class="pin" data-id="safe" style="left:5%;top:12%;"><img src="./evidence-safe.jpeg" alt="Kasa" /><strong>#1 Kasa (Saç)</strong></div>
-        <div class="pin" data-id="solvent" style="left:5%;top:54%;"><img src="./evidence-solvent.jpeg" alt="Çözücü" /><strong>#2 Çözücü</strong></div>
-        <div class="pin" data-id="note" style="left:34%;top:54%;"><img src="./evidence-note.jpeg" alt="Not" /><strong>#3 Not/Fiş</strong></div>
-        <div class="pin suspect" data-id="suspect_k" style="left:70%;top:8%;"><strong>Kenan D.</strong><div class="muted">Vardiya amiri</div></div>
-        <div class="pin suspect" data-id="suspect_m" style="left:70%;top:42%;"><strong>Mert K.</strong><div class="muted">Gece kuryesi</div></div>
-        <div class="pin suspect" data-id="suspect_s" style="left:70%;top:74%;"><strong>Selin T.</strong><div class="muted">Muhasebe / Arşiv</div></div>
-      </div>
+      <div class="log-box" id="logBox">Yükleniyor...</div>
     </section>
 
-    <section class="overlay" id="panelArchive">
-      <div class="archive-grid" id="archiveGrid"></div>
-    </section>
-
-    <div class="bottom-bar">
-      <span class="subtitle" id="subtitle">"Saat 00:40. Atölyenin kapısı aralık; ilk iz kasanın menteşesinde."</span>
-      <div id="interrogationActions" style="display:none;gap:8px;">
-        <button id="btnSwitchSuspect" type="button">Şüpheli Değiştir</button>
-        <button id="btnSaveStatement" class="ok" type="button">İfadeyi Arşivle</button>
+    <aside class="side">
+      <div class="card">
+        <h3>Deliller & Lab</h3>
+        <div id="evidenceList"></div>
       </div>
-    </div>
-
-    <div class="story-layer done" id="storyLayer">
-      <div class="muted" style="letter-spacing:0.18em;color:var(--amber);">BÖLÜM I · 00:40</div>
-      <div id="storyLine" style="font-size:clamp(1.05rem,2.2vw,1.45rem);max-width:680px;line-height:1.5;">
-        Yağmur atölye camına vururken kasanın kilidi henüz soğumamıştı.
+      <div class="card">
+        <h3>Sorgu & Çelişki</h3>
+        <div id="suspectList"></div>
       </div>
-      <div style="display:flex;gap:10px;">
-        <button id="btnStoryEnter" class="primary" type="button">Sahneye Gir</button>
-      </div>
-    </div>
+    </aside>
   </main>
 
-  <script type="module">
-    let AudioEngineClass = class { playClick() {} };
-    try {
-      const mod = await import('./audio-engine.js');
-      if (mod?.NoirAudioEngine) AudioEngineClass = mod.NoirAudioEngine;
-    } catch {}
-    const audio = new AudioEngineClass();
+  <script>
+    const STORAGE_KEY = "atolye_pwa_state_v1";
+    let state = null;
+    let selectedEvidenceId = null;
 
-    const EVIDENCE = {
-      safe: {
-        num: '1',
-        img: './evidence-safe.jpeg',
-        name: '1 · Kasa (Saç & Lif)',
-        desc: 'Kasa menteşesinde saç teli / lif kalıntısı.',
-        finding: 'Koyu keratin saç teli tespit edildi; vardiya saatine uyuyor.',
-        line: '"Kasadaki tek tel saç, gece vardiyasının anlatısını bozuyor."',
-        pos: [-1.5, -0.15, -3.3]
-      },
-      solvent: {
-        num: '2',
-        img: './evidence-solvent.jpeg',
-        name: '2 · Çözücü / Şişe',
-        desc: 'Yerdeki şişede uçucu çözücü izi.',
-        finding: 'Aseton/tiner bazlı çözücü kalıntısı bulundu.',
-        line: '"Şişedeki buhar, olaydan dakikalar önce açıldığını söylüyor."',
-        pos: [0.05, -0.78, -2.5]
-      },
-      note: {
-        num: '3',
-        img: './evidence-note.jpeg',
-        name: '3 · Not / Fiş',
-        desc: 'Tezgahtaki belgede gizli saat damgası.',
-        finding: '00:42 UV mürekkep damgası ve kasa kodu okundu.',
-        line: '"Fişin arkasındaki UV damga, saat 00:42\'yi işaret ediyor."',
-        pos: [1.55, -0.15, -3.3]
+    const fallbackSvg = "data:image/svg+xml," + encodeURIComponent(
+      `<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="720">
+        <rect width="100%" height="100%" fill="#0c0f14"/>
+        <text x="50%" y="50%" fill="#667085" font-size="28" font-family="sans-serif" text-anchor="middle">
+          NOIR FALLBACK — ASSET PENDING
+        </text>
+      </svg>`
+    );
+
+    async function init() {
+      const res = await fetch("./game-state.json", { cache: "no-store" });
+      const fresh = await res.json();
+      const saved = localStorage.getItem(STORAGE_KEY);
+      state = saved ? JSON.parse(saved) : fresh;
+      if (!state.meta) state = fresh;
+      bindControls();
+      render();
+    }
+
+    function save() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function lang() {
+      return state.meta.defaultLocale === "en" ? "en" : "tr";
+    }
+
+    function setLog(msg) {
+      document.getElementById("logBox").textContent = msg;
+    }
+
+    function bindControls() {
+      document.getElementById("langBtn").onclick = () => {
+        state.meta.defaultLocale = lang() === "tr" ? "en" : "tr";
+        save();
+        render();
+      };
+      document.getElementById("resetBtn").onclick = () => {
+        localStorage.removeItem(STORAGE_KEY);
+        selectedEvidenceId = null;
+        init();
+      };
+    }
+
+    function advanceEvidence(evId) {
+      const ev = state.evidence[evId];
+      if (!ev) return;
+      if (!state.runtime.collectedEvidence.includes(evId)) {
+        state.runtime.collectedEvidence.push(evId);
       }
-    };
-
-    const SCENE_META = {
-      workshop: { img: './scene-intro-entry.jpeg', line: '"Saat 00:40. Atölyenin kapısı aralık; 1, 2 ve 3 numaralı izleri topla."' },
-      autopsy: { img: './scene-autopsy.jpeg', line: '"Soğuk masa. Cesetteki temas noktaları kasa ve çözücüyle örtüşüyor."' },
-      lab: { img: './scene-lab.jpeg', line: '"Cihazlar hazır. Örneği seç, tara ve gerçeği dosyaya işle."' },
-      interrogation: { img: './scene-interrogation.jpeg', line: '"Tek bir cümle, bütün geceyi ele verebilir."' }
-    };
-
-    const SUSPECTS = [
-      { id: 'k', name: 'Kenan D.', quote: '"00:40\'ta kasanın yanına bile yaklaşmadım."' },
-      { id: 'm', name: 'Mert K.', quote: '"Çözücü ve not eski sevkiyattan kalma."' },
-      { id: 's', name: 'Selin T.', quote: '"00:40 fişini ben onaylamadım; kasanın saç teli vardiya kaydına uymuyor."' }
-    ];
-
-    const state = {
-      scene: 'workshop',
-      selectedEv: 'safe',
-      tool: 'micro',
-      stored: new Set(),
-      findings: new Set(),
-      scan: { safe: 0, solvent: 0, note: 0 },
-      suspectIdx: 0,
-      statements: [],
-      links: [['safe', 'suspect_s'], ['solvent', 'suspect_m'], ['note', 'suspect_k']],
-      selPin: null,
-      keys: new Set(),
-      cam: { x: 0, y: 0.12, z: 0 },
-      yaw: 0,
-      pitch: 0,
-      fov: 0.72,
-      drag: null,
-      storyTimer: null,
-      markers: [],
-      gyro: { x: 0, y: 0 }
-    };
-
-    const $ = (id) => document.getElementById(id);
-    const canvas = $('worldCanvas');
-    const ctx = canvas.getContext('2d');
-
-    const bgImages = {};
-    Object.entries(SCENE_META).forEach(([k, meta]) => {
-      const im = new Image();
-      im.src = meta.img;
-      bgImages[k] = im;
-    });
-
-    function resize() {
-      const r = $('stage').getBoundingClientRect();
-      canvas.width = Math.max(640, Math.round(r.width));
-      canvas.height = Math.max(360, Math.round(r.height));
-    }
-    window.addEventListener('resize', resize);
-    resize();
-
-    function updatePill() {
-      const n = EVIDENCE[state.selectedEv].num;
-      $('statusPill').textContent = `Seçili: ${n} · Depo: ${state.stored.size}/3 · Kayıt: ${state.findings.size}/3`;
-      document.querySelectorAll('.ev-btn').forEach((b) => {
-        b.classList.toggle('selected', b.dataset.ev === state.selectedEv);
-        b.classList.toggle('stored', state.stored.has(b.dataset.ev));
-      });
-    }
-
-    function selectEvidence(ev, openDrawer = true) {
-      if (!EVIDENCE[ev]) return;
-      state.selectedEv = ev;
-      audio.playClick?.();
-      updatePill();
-      const spec = EVIDENCE[ev];
-      $('subtitle').textContent = spec.line;
-      if (openDrawer && (state.scene === 'workshop' || state.scene === 'autopsy')) {
-        $('pickupImg').src = spec.img;
-        $('pickupTitle').textContent = spec.name;
-        $('pickupDesc').textContent = spec.desc;
-        $('pickupDrawer').classList.add('open');
+      const next = ev.nextState?.[ev.state];
+      if (next) {
+        ev.state = next;
+        if (next === "board_card" && !state.runtime.boardCards.includes(evId)) {
+          state.runtime.boardCards.push(evId);
+        } else if (!state.runtime.analyzedEvidence.includes(evId)) {
+          state.runtime.analyzedEvidence.push(evId);
+        }
       }
-      if (state.scene === 'lab') syncLabDrawer();
+      selectedEvidenceId = evId;
+      setLog(`${ev.label[lang()]} → ${ev.state}`);
+      save();
+      render();
     }
 
-    document.querySelectorAll('.ev-btn').forEach((b) => b.addEventListener('click', () => selectEvidence(b.dataset.ev, true)));
+    function confrontSuspect(susId) {
+      const sus = state.suspects[susId];
+      if (!sus || sus.broken) return;
+      const matches = sus.contradictionEvidence.includes(selectedEvidenceId);
+      const evState = selectedEvidenceId ? state.evidence[selectedEvidenceId]?.state : null;
 
-    window.addEventListener('keydown', (e) => {
-      if (e.key === '1') selectEvidence('safe', true);
-      if (e.key === '2') selectEvidence('solvent', true);
-      if (e.key === '3') selectEvidence('note', true);
-      if (['KeyW', 'KeyA', 'KeyS', 'KeyD', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.code)) {
-        state.keys.add(e.code);
-      }
-    });
-    window.addEventListener('keyup', (e) => state.keys.delete(e.code));
-
-    // Mobil jiroskop paralaksı (izin varsa)
-    window.addEventListener('deviceorientation', (e) => {
-      if (e.gamma == null || e.beta == null) return;
-      state.gyro.x = Math.max(-1, Math.min(1, e.gamma / 28));
-      state.gyro.y = Math.max(-1, Math.min(1, (e.beta - 45) / 28));
-    });
-
-    canvas.addEventListener('pointerdown', (e) => {
-      state.drag = { x: e.clientX, y: e.clientY, moved: false };
-      canvas.classList.add('dragging');
-    });
-    canvas.addEventListener('pointermove', (e) => {
-      if (!state.drag) return;
-      const dx = e.clientX - state.drag.x;
-      const dy = e.clientY - state.drag.y;
-      if (Math.hypot(dx, dy) > 4) state.drag.moved = true;
-      state.yaw = Math.max(-0.55, Math.min(0.55, state.yaw + dx * 0.0024));
-      state.pitch = Math.max(-0.35, Math.min(0.35, state.pitch + dy * 0.002));
-      state.drag.x = e.clientX;
-      state.drag.y = e.clientY;
-    });
-    canvas.addEventListener('pointerup', (e) => {
-      if (!state.drag) return;
-      const wasClick = !state.drag.moved;
-      state.drag = null;
-      canvas.classList.remove('dragging');
-      if (!wasClick) return;
-      const r = canvas.getBoundingClientRect();
-      const px = (e.clientX - r.left) * (canvas.width / r.width);
-      const py = (e.clientY - r.top) * (canvas.height / r.height);
-      const hit = state.markers.find((m) => Math.hypot(px - m.x, py - m.y) <= m.radius + 14);
-      if (hit) {
-        selectEvidence(hit.ev, true);
-        if (state.scene === 'lab') scanStep(25);
-      }
-    });
-    $('stage').addEventListener('wheel', (e) => {
-      e.preventDefault();
-      state.fov = Math.max(0.54, Math.min(0.94, state.fov + (e.deltaY > 0 ? 0.04 : -0.04)));
-    }, { passive: false });
-
-    function showScene(name) {
-      finishStory();
-      state.scene = name;
-      state.cam = { x: 0, y: 0.12, z: 0 };
-      state.yaw = 0;
-      state.pitch = 0;
-      document.querySelectorAll('header nav button[data-scene]').forEach((b) => b.classList.toggle('active', b.dataset.scene === name));
-      $('panelOffice').classList.toggle('open', name === 'office');
-      $('panelArchive').classList.toggle('open', name === 'archive');
-      $('labDrawer').classList.toggle('open', name === 'lab');
-      $('interrogationActions').style.display = name === 'interrogation' ? 'flex' : 'none';
-      $('evBar').style.display = (name === 'workshop' || name === 'autopsy' || name === 'lab') ? 'flex' : 'none';
-      if (name !== 'workshop' && name !== 'autopsy') $('pickupDrawer').classList.remove('open');
-      if (SCENE_META[name]) $('subtitle').textContent = SCENE_META[name].line;
-      if (name === 'lab') syncLabDrawer();
-      if (name === 'office') requestAnimationFrame(drawBoard);
-      if (name === 'archive') renderArchive();
-      syncInterrogation();
-    }
-    document.querySelectorAll('header nav button[data-scene]').forEach((b) => b.addEventListener('click', () => showScene(b.dataset.scene)));
-
-    $('btnStore').addEventListener('click', () => {
-      state.stored.add(state.selectedEv);
-      updatePill();
-      $('subtitle').textContent = `${EVIDENCE[state.selectedEv].name} Lab Deposuna kaldırıldı.`;
-    });
-    $('btnGoLab').addEventListener('click', () => showScene('lab'));
-
-    function setTool(t) {
-      state.tool = t;
-      $('btnToolMicro').classList.toggle('active', t === 'micro');
-      $('btnToolSpec').classList.toggle('active', t === 'spec');
-      $('btnToolUv').classList.toggle('active', t === 'uv');
-    }
-    function scanStep(delta) {
-      const ev = state.selectedEv;
-      state.scan[ev] = Math.min(100, state.scan[ev] + delta);
-      syncLabDrawer();
-    }
-    function syncLabDrawer() {
-      const ev = state.selectedEv;
-      const spec = EVIDENCE[ev];
-      const pct = state.scan[ev];
-      $('labTitle').textContent = spec.name;
-      $('labImg').src = spec.img;
-      $('labFinding').textContent = pct >= 25
-        ? `Tarama: %${pct} · Bulgu: ${spec.finding}`
-        : `Tarama: %${pct} · Cihazla Tara veya 3D noktaya tıkla.`;
-    }
-    $('btnToolMicro').addEventListener('click', () => setTool('micro'));
-    $('btnToolSpec').addEventListener('click', () => setTool('spec'));
-    $('btnToolUv').addEventListener('click', () => setTool('uv'));
-    $('btnScan').addEventListener('click', () => scanStep(25));
-    $('btnSaveLab').addEventListener('click', () => {
-      const ev = state.selectedEv;
-      state.stored.add(ev);
-      state.findings.add(ev);
-      updatePill();
-      $('labFinding').textContent = `KAYDEDİLDİ: ${EVIDENCE[ev].finding}`;
-      $('subtitle').textContent = EVIDENCE[ev].line;
-    });
-
-    function drawBoard() {
-      const svg = $('boardSvg'), wrap = $('boardWrap');
-      svg.setAttribute('viewBox', `0 0 ${wrap.clientWidth || 900} ${wrap.clientHeight || 460}`);
-      svg.innerHTML = state.links.map(([a, b], i) => {
-        const ea = wrap.querySelector(`.pin[data-id="${a}"]`), eb = wrap.querySelector(`.pin[data-id="${b}"]`);
-        if (!ea || !eb) return '';
-        return `<line data-i="${i}" x1="${ea.offsetLeft + ea.offsetWidth / 2}" y1="${ea.offsetTop + 6}" x2="${eb.offsetLeft + eb.offsetWidth / 2}" y2="${eb.offsetTop + 6}" stroke="#c93838" stroke-width="3.5" />`;
-      }).join('');
-      svg.querySelectorAll('line').forEach((l) => l.addEventListener('click', () => { state.links.splice(Number(l.dataset.i), 1); drawBoard(); }));
-    }
-    $('boardWrap').querySelectorAll('.pin').forEach((p) => {
-      let drag = false, moved = false, ox = 0, oy = 0;
-      p.addEventListener('pointerdown', (e) => { drag = true; moved = false; ox = e.clientX - p.offsetLeft; oy = e.clientY - p.offsetTop; p.setPointerCapture(e.pointerId); });
-      p.addEventListener('pointermove', (e) => {
-        if (!drag) return; moved = true;
-        const wrap = $('boardWrap');
-        p.style.left = `${Math.max(0, Math.min(wrap.clientWidth - p.offsetWidth, e.clientX - ox))}px`;
-        p.style.top = `${Math.max(0, Math.min(wrap.clientHeight - p.offsetHeight, e.clientY - oy))}px`;
-        drawBoard();
-      });
-      p.addEventListener('pointerup', () => {
-        if (!drag) return; drag = false; if (moved) return;
-        const id = p.dataset.id;
-        if (!state.selPin) { state.selPin = id; p.classList.add('sel'); }
-        else if (state.selPin !== id) {
-          state.links.push([state.selPin, id]);
-          $('boardWrap').querySelectorAll('.pin').forEach((x) => x.classList.remove('sel'));
-          state.selPin = null; drawBoard();
-        } else { p.classList.remove('sel'); state.selPin = null; }
-      });
-    });
-
-    function syncInterrogation() {
-      if (state.scene !== 'interrogation') return;
-      const s = SUSPECTS[state.suspectIdx];
-      $('subtitle').textContent = `${s.name}: ${s.quote}`;
-    }
-    $('btnSwitchSuspect').addEventListener('click', () => { state.suspectIdx = (state.suspectIdx + 1) % SUSPECTS.length; syncInterrogation(); });
-    $('btnSaveStatement').addEventListener('click', () => {
-      const s = SUSPECTS[state.suspectIdx];
-      if (!state.statements.some((x) => x.id === s.id)) state.statements.push(s);
-      renderArchive();
-    });
-    function renderArchive() {
-      const evCards = Array.from(state.findings).map((k) => `<div class="card"><strong>${EVIDENCE[k].name}</strong><p>${EVIDENCE[k].finding}</p></div>`);
-      const stCards = state.statements.map((s) => `<div class="card"><strong>${s.name}</strong><p>${s.quote}</p></div>`);
-      $('archiveGrid').innerHTML = [...stCards, ...evCards].join('') || '<div class="card"><strong>Arşiv boş</strong></div>';
-    }
-
-    function finishStory() {
-      clearTimeout(state.storyTimer);
-      $('storyLayer').classList.remove('open', 'fade');
-      $('storyLayer').classList.add('done');
-    }
-    $('btnStory').addEventListener('click', () => {
-      finishStory();
-      const sl = $('storyLayer');
-      sl.classList.remove('done', 'fade');
-      sl.classList.add('open');
-      state.storyTimer = setTimeout(() => sl.classList.add('fade'), 2600);
-      state.storyTimer = setTimeout(finishStory, 3200);
-    });
-    $('btnStoryEnter').addEventListener('click', finishStory);
-
-    function project3D(x, y, z) {
-      const dx = x - state.cam.x, dy = y - state.cam.y, dz = z - state.cam.z;
-      const yaw = state.yaw + state.gyro.x * 0.14;
-      const pitch = state.pitch + state.gyro.y * 0.08;
-      const cosY = Math.cos(yaw), sinY = Math.sin(yaw);
-      const rx = dx * cosY - dz * sinY, rz = dx * sinY + dz * cosY;
-      const cosP = Math.cos(pitch), sinP = Math.sin(pitch);
-      const ry = dy * cosP - rz * sinP;
-      const depth = Math.max(0.45, dy * sinP + rz * cosP);
-      const scale = canvas.width * state.fov;
-      return { x: canvas.width * 0.5 + (rx / depth) * scale, y: canvas.height * 0.5 - (ry / depth) * scale, scale: scale / depth };
-    }
-
-    function renderLoop() {
-      const step = 0.045;
-      if (state.keys.has('KeyW') || state.keys.has('ArrowUp')) state.cam.z = Math.max(-1.6, state.cam.z - step);
-      if (state.keys.has('KeyS') || state.keys.has('ArrowDown')) state.cam.z = Math.min(1.6, state.cam.z + step);
-      if (state.keys.has('KeyA') || state.keys.has('ArrowLeft')) state.cam.x = Math.max(-1.8, state.cam.x - step);
-      if (state.keys.has('KeyD') || state.keys.has('ArrowRight')) state.cam.x = Math.min(1.8, state.cam.x + step);
-
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
-
-      const img = bgImages[state.scene];
-      if (img && img.complete && img.naturalWidth > 0) {
-        const px = -state.cam.x * 52 - (state.yaw + state.gyro.x * 0.14) * 170;
-        const py = -state.cam.y * 40 + (state.pitch + state.gyro.y * 0.08) * 130;
-        const zoom = (1.14 - state.cam.z * 0.08) * (0.72 / state.fov);
-        const w = canvas.width * zoom, h = canvas.height * zoom;
-        ctx.drawImage(img, (canvas.width - w) * 0.5 + px, (canvas.height - h) * 0.5 + py, w, h);
+      if (matches && evState === sus.requiredEvidenceState) {
+        sus.broken = true;
+        setLog(`${sus.name}: Çelişki doğrulandı (${selectedEvidenceId}).`);
       } else {
-        const grad = ctx.createLinearGradient(0, 0, 0, canvas.height);
-        grad.addColorStop(0, '#121926'); grad.addColorStop(1, '#070a10');
-        ctx.fillStyle = grad; ctx.fillRect(0, 0, canvas.width, canvas.height);
+        sus.wrongAttempts += 1;
+        state.runtime.pressure += 1;
+        const hint = sus.wrongAttempts >= state.runtime.maxWrongAttemptsBeforeHint
+          ? ` İpucu: ${sus.contradictionEvidence.join(", ")} (board_card)`
+          : "";
+        setLog(`${sus.name}: İfade çürütülemedi. Baskı +1.${hint}`);
       }
-
-      // Sinematik kehribar / UV atmosfer ışığı
-      const vig = ctx.createRadialGradient(canvas.width * 0.5, canvas.height * 0.45, canvas.width * 0.12, canvas.width * 0.5, canvas.height * 0.5, canvas.width * 0.65);
-      vig.addColorStop(0, 'rgba(226,154,59,0.06)');
-      vig.addColorStop(1, 'rgba(3,5,9,0.68)');
-      ctx.fillStyle = vig;
-      ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-      ctx.strokeStyle = 'rgba(226,154,59,0.2)';
-      ctx.lineWidth = 1;
-      for (let z = -6.5; z <= -1.4; z += 1.0) {
-        const a = project3D(-4.5, -1.15, z), b = project3D(4.5, -1.15, z);
-        ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
-      }
-
-      if (state.scene === 'lab') {
-        const top = project3D(0.05, 0.95, -2.8), bot = project3D(0.05, -0.65, -2.8);
-        const grad = ctx.createLinearGradient(top.x, top.y, bot.x, bot.y);
-        const col = state.tool === 'uv' ? 'rgba(167,139,250,0.45)' : state.tool === 'spec' ? 'rgba(56,189,248,0.38)' : 'rgba(226,154,59,0.36)';
-        grad.addColorStop(0, col); grad.addColorStop(1, 'rgba(0,0,0,0)');
-        ctx.fillStyle = grad;
-        ctx.beginPath();
-        ctx.moveTo(top.x - 18, top.y); ctx.lineTo(top.x + 18, top.y);
-        ctx.lineTo(bot.x + 145, bot.y); ctx.lineTo(bot.x - 145, bot.y);
-        ctx.closePath(); ctx.fill();
-      }
-
-      state.markers = [];
-      if (state.scene === 'workshop' || state.scene === 'autopsy' || state.scene === 'lab') {
-        Object.entries(EVIDENCE).forEach(([ev, spec]) => {
-          const p = project3D(...spec.pos);
-          const radius = Math.max(18, Math.min(30, p.scale * 0.085));
-          const selected = state.selectedEv === ev;
-          const stored = state.stored.has(ev);
-          state.markers.push({ ev, x: p.x, y: p.y, radius });
-
-          ctx.beginPath();
-          ctx.arc(p.x, p.y, radius, 0, Math.PI * 2);
-          ctx.fillStyle = stored ? 'rgba(56,178,123,0.9)' : (selected ? 'rgba(226,154,59,0.95)' : 'rgba(16,24,36,0.9)');
-          ctx.fill();
-          ctx.lineWidth = selected ? 4 : 2.5;
-          ctx.strokeStyle = selected ? '#ffffff' : '#e29a3b';
-          ctx.stroke();
-
-          ctx.fillStyle = '#ffffff';
-          ctx.font = `bold ${Math.round(radius * 0.92)}px system-ui`;
-          ctx.textAlign = 'center';
-          ctx.textBaseline = 'middle';
-          ctx.fillText(spec.num, p.x, p.y + 1);
-        });
-      }
-
-      requestAnimationFrame(renderLoop);
+      save();
+      render();
     }
 
-    updatePill();
-    finishStory();
-    renderLoop();
+    function renderStage() {
+      const sceneId = state.runtime.currentScene;
+      const scene = state.scenes[sceneId] || Object.values(state.scenes)[0];
+      const img = document.getElementById("stageImg");
+      img.onerror = () => { img.src = fallbackSvg; };
+      img.src = scene?.file || fallbackSvg;
+      document.getElementById("sceneLabel").textContent = sceneId;
+
+      const wrap = document.getElementById("stageWrap");
+      wrap.querySelectorAll(".hotspot").forEach(el => el.remove());
+
+      (scene?.hotspots || []).forEach(hs => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "hotspot";
+        btn.style.left = `${hs.x * 100}%`;
+        btn.style.top = `${hs.y * 100}%`;
+        btn.style.width = `${hs.w * 100}%`;
+        btn.style.height = `${hs.h * 100}%`;
+        btn.textContent = hs.target;
+        btn.onclick = () => {
+          if (hs.kind === "exit") {
+            state.runtime.currentScene = hs.target;
+            setLog(`Sahne: ${hs.target}`);
+            save();
+            render();
+          } else if (hs.kind === "prop") {
+            if (!state.runtime.visitedProps.includes(hs.target)) {
+              state.runtime.visitedProps.push(hs.target);
+            }
+            setLog(state.props[hs.target]?.note?.[lang()] || hs.target);
+            save();
+          } else if (hs.kind === "evidence") {
+            advanceEvidence(hs.target);
+          }
+        };
+        wrap.appendChild(btn);
+      });
+    }
+
+    function renderLists() {
+      document.getElementById("pressureVal").textContent = state.runtime.pressure;
+      document.getElementById("boardCount").textContent = state.runtime.boardCards.length;
+
+      const evBox = document.getElementById("evidenceList");
+      evBox.innerHTML = "";
+      Object.entries(state.evidence).forEach(([id, ev]) => {
+        const row = document.createElement("div");
+        row.className = "item";
+        const isBoard = ev.state === "board_card";
+        row.innerHTML = `
+          <div>
+            <div>${ev.label[lang()]}</div>
+            <span class="badge ${isBoard ? "ok" : ""}">${ev.state}</span>
+          </div>
+        `;
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = selectedEvidenceId === id ? "active" : "";
+        btn.textContent = isBoard ? "Seç" : "İşle";
+        btn.onclick = () => {
+          if (isBoard) {
+            selectedEvidenceId = id;
+            setLog(`Seçili delil: ${ev.label[lang()]}`);
+            render();
+          } else {
+            advanceEvidence(id);
+          }
+        };
+        row.appendChild(btn);
+        evBox.appendChild(row);
+      });
+
+      const susBox = document.getElementById("suspectList");
+      susBox.innerHTML = "";
+      Object.entries(state.suspects).forEach(([id, sus]) => {
+        const row = document.createElement("div");
+        row.className = "item";
+        row.innerHTML = `
+          <div>
+            <div><strong>${sus.name}</strong> · ${sus.role[lang()]}</div>
+            <div style="color:var(--muted);font-size:12px;">${sus.alibi[lang()]}</div>
+          </div>
+        `;
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.textContent = sus.broken ? "Çözüldü" : "Sun";
+        btn.disabled = sus.broken;
+        btn.onclick = () => confrontSuspect(id);
+        row.appendChild(btn);
+        susBox.appendChild(row);
+      });
+    }
+
+    function render() {
+      renderStage();
+      renderLists();
+    }
+
+    init().catch(() => setLog("game-state.json okunamadı; yerel sunucu veya GitHub Pages üzerinden aç."));
   </script>
 </body>
 </html>
