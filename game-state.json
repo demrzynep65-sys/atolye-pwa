@@ -1,0 +1,136 @@
+{
+  "meta": {
+    "project": "0040-atolye-dosyasi",
+    "version": "1.0.0",
+    "aspectRatio": "16:9",
+    "defaultLocale": "tr",
+    "fallbackImage": "assets/scenes/scene-workshop.webp"
+  },
+  "runtime": {
+    "currentScene": "scene-workshop",
+    "pressure": 0,
+    "maxWrongAttemptsBeforeHint": 3,
+    "collectedEvidence": [],
+    "analyzedEvidence": [],
+    "boardCards": [],
+    "visitedProps": [],
+    "audioEnabled": false
+  },
+  "scenes": {
+    "scene-workshop": {
+      "file": "assets/scenes/scene-workshop.webp",
+      "audioCue": "amb-rain-workshop",
+      "hotspots": [
+        { "id": "hs-safe", "x": 0.62, "y": 0.54, "w": 0.12, "h": 0.18, "kind": "evidence", "target": "evidence-safe" },
+        { "id": "hs-coffee", "x": 0.34, "y": 0.68, "w": 0.08, "h": 0.10, "kind": "prop", "target": "prop-coffee" },
+        { "id": "hs-lab", "x": 0.86, "y": 0.45, "w": 0.11, "h": 0.30, "kind": "exit", "target": "scene-lab" }
+      ]
+    },
+    "scene-lab": {
+      "file": "assets/scenes/scene-lab.webp",
+      "audioCue": "amb-lab-hum",
+      "hotspots": [
+        { "id": "hs-office", "x": 0.84, "y": 0.50, "w": 0.12, "h": 0.25, "kind": "exit", "target": "scene-office" }
+      ]
+    },
+    "scene-office": {
+      "file": "assets/scenes/scene-office.webp",
+      "audioCue": "amb-typewriter",
+      "hotspots": [
+        { "id": "hs-interrogation", "x": 0.85, "y": 0.50, "w": 0.12, "h": 0.25, "kind": "exit", "target": "scene-interrogation" }
+      ]
+    },
+    "scene-interrogation": {
+      "file": "assets/scenes/scene-interrogation.webp",
+      "audioCue": "amb-tension-drone",
+      "hotspots": [
+        { "id": "hs-back-office", "x": 0.08, "y": 0.50, "w": 0.10, "h": 0.20, "kind": "exit", "target": "scene-office" }
+      ]
+    }
+  },
+  "evidence": {
+    "evidence-safe": {
+      "state": "raw",
+      "nextState": { "raw": "lab_micro", "lab_micro": "board_card" },
+      "files": {
+        "raw": "assets/evidence/evidence-safe-raw.webp",
+        "lab_micro": "assets/evidence/evidence-safe-micro.webp"
+      },
+      "label": { "tr": "Kasa Menteşesindeki Lif", "en": "Fiber on Safe Hinge" }
+    },
+    "evidence-solvent": {
+      "state": "raw",
+      "nextState": { "raw": "lab_chem", "lab_chem": "board_card" },
+      "files": {
+        "raw": "assets/evidence/evidence-solvent-raw.webp",
+        "lab_chem": "assets/evidence/evidence-solvent-chem.webp"
+      },
+      "label": { "tr": "Çözücü Şişesi", "en": "Solvent Bottle" }
+    },
+    "evidence-note": {
+      "state": "raw",
+      "nextState": { "raw": "uv_scan", "uv_scan": "board_card" },
+      "files": {
+        "raw": "assets/evidence/evidence-note-raw.webp",
+        "uv_scan": "assets/evidence/evidence-note-uv.webp"
+      },
+      "label": { "tr": "00:40 Not / Fiş", "en": "00:40 Receipt / Note" }
+    },
+    "evidence-wrist-close": {
+      "state": "raw",
+      "nextState": { "raw": "uv_scan", "uv_scan": "board_card" },
+      "files": {
+        "raw": "assets/evidence/evidence-wrist-raw.webp",
+        "uv_scan": "assets/evidence/evidence-wrist-uv.webp"
+      },
+      "label": { "tr": "Bilek / Kimyasal İz", "en": "Wrist Chemical Trace" }
+    }
+  },
+  "props": {
+    "prop-coffee": {
+      "file": "assets/props/prop-coffee.webp",
+      "note": { "tr": "Kahve çoktan soğumuş; vardiya bitmeden aceleyle çıkılmış.", "en": "Cold coffee; someone left before the shift ended." }
+    },
+    "prop-ashtray": {
+      "file": "assets/props/prop-ashtray.webp",
+      "note": { "tr": "Küllük dolu ama saat söylemiyor.", "en": "Overflowing ashtray, no timestamp." }
+    },
+    "prop-watch": {
+      "file": "assets/props/prop-watch.webp",
+      "note": { "tr": "Camı çatlak bir cep saati; tek başına delil sayılmaz.", "en": "Cracked pocket watch; not proof on its own." }
+    },
+    "prop-tools": {
+      "file": "assets/props/prop-tools.webp",
+      "note": { "tr": "Anahtarlar ve kablolar yerli yerinde; panik izi yok.", "en": "Wrenches and cables sit in order." }
+    }
+  },
+  "suspects": {
+    "suspect-kenan": {
+      "name": "Kenan D.",
+      "role": { "tr": "Vardiya Amiri", "en": "Shift Supervisor" },
+      "alibi": { "tr": "O saatte kasa bölgesine hiç yaklaşmadım.", "en": "I never went near the safe at that hour." },
+      "contradictionEvidence": ["evidence-safe"],
+      "requiredEvidenceState": "board_card",
+      "wrongAttempts": 0,
+      "broken": false
+    },
+    "suspect-mert": {
+      "name": "Mert K.",
+      "role": { "tr": "Gece Kuryesi", "en": "Night Courier" },
+      "alibi": { "tr": "Teslimat fişimdeki saat net; atölyeye uğramadım.", "en": "My delivery slip is clear; I skipped the workshop." },
+      "contradictionEvidence": ["evidence-note"],
+      "requiredEvidenceState": "board_card",
+      "wrongAttempts": 0,
+      "broken": false
+    },
+    "suspect-selin": {
+      "name": "Selin T.",
+      "role": { "tr": "Muhasebe / Arşiv", "en": "Accounting / Archive" },
+      "alibi": { "tr": "Kimyasallarla ya da fiziksel bir temasım olmadı.", "en": "I had no chemical or physical contact." },
+      "contradictionEvidence": ["evidence-wrist-close", "evidence-solvent"],
+      "requiredEvidenceState": "board_card",
+      "wrongAttempts": 0,
+      "broken": false
+    }
+  }
+}
